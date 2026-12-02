@@ -21,7 +21,7 @@ import {validateOriginalPostUrl} from '../lib/original-post-url';
 import {metricPatch,metricReading,socialMetricFields,postMetricKeys} from '../lib/social-post-workflow';
 import './social-post-form.css';
 export const emptySocialPost=():Post=>({...blankPost(),status:'draft',show_on_public_site:false,reportedMetrics:[],featuresKnown:false,taggedKnown:false});
-const postEntryMetricFields=(platform:string)=>socialMetricFields(platform).filter(field=>!['engagementTotal','followersGenerated','incentiveCost'].includes(field.key));
+export const postEntryMetricFields=(platform:string)=>socialMetricFields(platform).filter(field=>!['engagementTotal','followersGenerated','incentiveCost'].includes(field.key));
 export function SocialMetricFields({post,onChange}:{post:Post;onChange:(post:Post)=>void;advanced?:boolean}){
  const [metricError,setMetricError]=useState('');
  const fields=postEntryMetricFields(post.platform);

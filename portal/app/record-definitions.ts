@@ -26,8 +26,8 @@ export function recordChoices(key:string,data:Dataset,records:{id:string;kind:st
 }
 export function newManagedRecord(kind:string){const id=crypto.randomUUID(),date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});if(kind==='posts')return {...blankPost(),status:'draft',reportedMetrics:[],featuresKnown:false,taggedKnown:false};const p:any={id};for(const field of recordFields[kind]||[])p[field.key]=field.type==='number'?(field.nullable?null:0):field.type==='multi'?[]:field.type==='boolean'?false:field.type==='date'?date:'';if(kind==='followers')p.origin='manual';if(kind==='interactions'){p.count=1;p.type='Like';p.sector='Partners'}if(kind==='content_plan'){p.kind='Post';p.status='Idea';p.priority='Normal'}if(kind==='planner_idea'){p.status='Open';p.priority='Normal'}if(kind==='public_content'){p.imageUrl='';p.section='Community';p.showInStories=true;p.showOnProgramme=true;}if(kind==='public_event')p.imageUrl='';return p;}
 
-/** Creation hides optional legacy fields; saved-record editing retains the complete schema. */
-export function recordEditorFields(kind:string,existing:boolean):RecordField[]{
+/** Entry and editing hide optional legacy controls without removing stored fields. */
+export function recordEditorFields(kind:string):RecordField[]{
  const fields=recordFields[kind]||[];
- return kind==='posts'&&!existing?fields.filter(field=>!['description','engagementTotal','features','featuresKnown','tagged','taggedKnown','campaign','notes','followersGenerated','incentiveCost'].includes(field.key)):fields;
+ return kind==='posts'?fields.filter(field=>!['description','engagementTotal','features','featuresKnown','tagged','taggedKnown','campaign','notes','followersGenerated','incentiveCost'].includes(field.key)):fields;
 }

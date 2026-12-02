@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import type {StoredRecord} from '../lib/storage-contract';
+import {postEntryMetricFields} from './social-post-form';
+export default function PostMetricHistory({record}:{record:StoredRecord}){
+ const [history,setHistory]=useState<StoredRecord[]|null>(null),[historyError,setHistoryError]=useState('');
+ const fields=postEntryMetricFields(record.payload.platform);
+ return <details className="post-metric-history" onToggle={async event=>{if(!event.currentTarget.open||history!==null)return;setHistory([]);try{const response=await fetch('/api/records?metricHistory='+encodeURIComponent(record.id),{cache:'no-store'}),body=await response.json() as {error?:string;entries?:StoredRecord[]};if(!response.ok)throw Error(body.error||'Metric history could not be loaded.');setHistory(body.entries||[]);}catch(error){setHistoryError(error instanceof Error?error.message:'Try opening the post again to load its history.');}}}><summary>Metric Update History</summary><p className="sp-help">The latest 50 updates are shown. Previous values remain stored for audit and recovery.</p>{historyError&&<p className="error" role="alert">{historyError}</p>}{history?.length?history.map(entry=><section className="sp-review" key={entry.id}><strong>{new Date(entry.updatedAt).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})} / {entry.payload.source}</strong><table className="sp-metric-table"><thead><tr><th>Measurement</th><th>Before</th><th>After</th></tr></thead><tbody>{fields.filter(field=>entry.payload.previous?.[field.key]!==entry.payload.current?.[field.key]).map(field=><tr key={field.key}><td>{field.label}</td><td>{entry.payload.previous?.[field.key]??'Not recorded'}</td><td>{entry.payload.current?.[field.key]??'Not recorded'}</td></tr>)}</tbody></table></section>):<p className="sp-help">No metric update history has been recorded yet.</p>}</details>;
+}
