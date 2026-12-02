@@ -7,6 +7,8 @@ export function reasoningPolicy(model:string,task:'analysis'|'writing'|'dashboar
  return {thinkingConfig:{thinkingBudget:budget,includeThoughts:false}};
 }
 export const aiCachePolicy=(model:string,task:'analysis'|'writing'|'dashboard')=>JSON.stringify([aiQualityPolicy,reasoningPolicy(model,task)]);
+export class GeminiServiceError extends Error{constructor(message:string,public category:'configuration'|'rate_limit'|'unavailable',public retryAfterSeconds=60){super(message);}}
+export const aiRetryDelay=(error:unknown)=>error instanceof GeminiServiceError&&error.category==='rate_limit'?error.retryAfterSeconds*1000:15000;
 /** One guarded request, no retries/new provider. Domain and raw provider errors never reach clients. */
 export async function geminiRequest(fetcher:typeof fetch,url:string,init:RequestInit,task:'analysis'|'writing'|'dashboard'){
  const endpoint=new URL(url);if(endpoint.origin!=='https://generativelanguage.googleapis.com'||!/^\/v1beta\/models\/[^/]+:generateContent$/.test(endpoint.pathname))throw Error('Unsupported AI endpoint.');
@@ -18,7 +20,7 @@ export async function geminiRequest(fetcher:typeof fetch,url:string,init:Request
  delete body.generationConfig.thinkingConfig;Object.assign(body.generationConfig,reasoningPolicy(model,task));
  try{
   const response=await fetcher(url,{...init,redirect:'error',body:JSON.stringify(body)});
-  if(!response.ok)throw Error(response.status===429?'AI rate limit reached. Your work is preserved; try later.':'AI service is temporarily unavailable. Your work is preserved.');
+  if(!response.ok){if(response.status===429){const retry=Number(response.headers.get('retry-after'));throw new GeminiServiceError('AI rate limit reached. '+(Number.isFinite(retry)&&retry>0&&retry<=3600?'Wait at least '+Math.ceil(retry)+' seconds before retrying. ':'Try again later. ')+'Your work is preserved.','rate_limit',Number.isFinite(retry)&&retry>0&&retry<=3600?Math.ceil(retry):60);}if([400,401,403,404].includes(response.status))throw new GeminiServiceError(response.status===404?'AI model is unavailable for this API configuration. Ask the administrator to review GEMINI_MODEL and model access. Your work is preserved.':'AI configuration or API access was rejected. Ask the administrator to check the model, API key restrictions and project access. Your work is preserved.','configuration');throw new GeminiServiceError('AI service is temporarily unavailable. Your work is preserved.','unavailable');}
   const raw=await response.text();if(raw.length>180000)throw Error('AI response is too large. Try a narrower request.');
   let envelope;try{envelope=JSON.parse(raw);}catch{throw Error('AI returned an unreadable response. Your work is preserved.');}
   const candidate=envelope?.candidates?.[0];if(candidate?.finishReason!=='STOP')throw Error('AI did not complete this response. Your work is preserved.');

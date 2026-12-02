@@ -6,6 +6,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "test:december-fixes": "node scripts/test-december-fixes.mjs",
+    "test:december-browser": "node scripts/test-december-browser.mjs",
     "test:muse-fixes": "node scripts/test-muse-fixes.mjs",
     "test:muse-fixes-browser": "node scripts/test-muse-fixes-browser.mjs",
     "test:public-post-delete-browser": "node scripts/test-public-post-delete-browser.mjs",
@@ -48,7 +50,9 @@
     "test:sidebar": "node scripts/test-sidebar-layout.mjs",
     "test:sidebar-browser": "node scripts/test-sidebar-browser.mjs",
     "test:password-login": "node scripts/test-password-login.mjs",
-    "test:password-login-browser": "node scripts/test-password-login-browser.mjs"
+    "test:password-login-browser": "node scripts/test-password-login-browser.mjs",
+    "test:simple-add-post": "node scripts/test-simple-add-post.mjs",
+    "test:simple-add-post-browser": "node scripts/test-simple-add-post-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

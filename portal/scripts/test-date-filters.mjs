@@ -18,7 +18,7 @@ assert.equal(validateFilterDates('','2026-01-01'),'');
 assert(validateFilterDates('31/02/2026','').includes('valid Start Date'));
 assert(validateFilterDates('','31/02/2026').includes('valid End Date'));
 const now=new Date('2026-10-14T16:30:00Z'); // Already 15 October in Singapore.
-const expected={'This Month':['2026-10-01','2026-10-15'],'This Year':['2026-01-01','2026-10-15']};
+const expected={'Last Month':['2026-09-01','2026-09-30'],'This Month':['2026-10-01','2026-10-15'],'This Year':['2026-01-01','2026-10-15']};
 for(const [preset,range] of Object.entries(expected))assert.deepEqual(presetFilterDates(preset,now),range,preset);
 assert.equal(presetFilterDates('Custom Range',now),null);
 
@@ -33,6 +33,6 @@ assert(!html.includes('aria-label="Active date range"'));
 assert(html.includes('Date Range'));assert(html.includes('Quick Filter'));
 assert.equal((html.match(/role="combobox"/g)||[]).length,1);
 assert(html.includes('Custom Range'));
-assert.equal((await load('app/date-filter-utils.ts')).datePresets.length,3);
+assert.equal((await load('app/date-filter-utils.ts')).datePresets.length,4);
 assert(!html.includes('aria-pressed='));
 console.log('PASS: independent date inputs, calendar controls, strict date parsing, invalid and reversed range validation, leap years, current presets, year boundaries and Singapore timezone.');

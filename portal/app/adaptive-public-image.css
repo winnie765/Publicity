@@ -38,3 +38,4 @@
 .ps-image-load-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#edf3ec;color:#536658;font-size:13px}
 .public-site :is(.ps-card-image,.ps-programme-showcase-image,.ps-gallery-image,.ps-event-cover):has(.ps-adaptive-stage[data-reserve-space=true]){display:block}
 .ps-adaptive-stage[data-previewable=false] .ps-adaptive-trigger{cursor:inherit}
+.ps-image-recovery{padding:12px;font-size:12px;line-height:1.7;background:#f4f6f2;color:#294635}.ps-image-recovery button,.ps-image-recovery a{text-decoration:underline;margin-inline:5px}.ps-adaptive-stage[data-image-state=failed] .ps-adaptive-trigger{aspect-ratio:auto!important;min-height:0}.ps-adaptive-stage[data-image-state=failed] .data-image-empty{padding:12px;min-height:0}

@@ -1,4 +1,4 @@
-export const datePresets=['This Month','This Year','Custom Range'] as const;
+export const datePresets=['This Month','Last Month','This Year','Custom Range'] as const;
 export type DatePreset=typeof datePresets[number];
 export function parseFilterDate(input:string):string|null{
  const value=input.trim();if(!value)return '';
@@ -22,7 +22,16 @@ export function presetFilterDates(preset:DatePreset,now=new Date()):[string,stri
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
  const part=(name:string)=>Number(parts.find(p=>p.type===name)!.value),year=part('year'),month=part('month')-1,day=part('day');
  const end=new Date(Date.UTC(year,month,day)),start=new Date(end);
+ if(preset==='Last Month'){const previous=new Date(Date.UTC(year,month,0));return [new Date(Date.UTC(previous.getUTCFullYear(),previous.getUTCMonth(),1)).toISOString().slice(0,10),previous.toISOString().slice(0,10)];}
  if(preset==='This Month')start.setUTCDate(1);
  if(preset==='This Year')start.setUTCMonth(0,1);
  return [start.toISOString().slice(0,10),end.toISOString().slice(0,10)];
 }
+
+/** Singapore calendar selections; current month is explicitly month to date. */
+export function calendarMonthRange(month:string,now=new Date()):[string,string]{
+ if(!/^\d{4}-\d{2}$/.test(month)||!parseFilterDate(month+'-01'))throw Error('Choose a valid reporting month.');
+ const today=presetFilterDates('This Month',now)![1],last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);
+ return [month+'-01',month===today.slice(0,7)?today:last];
+}
+export function shiftReportingMonth(month:string,offset:number){const range=calendarMonthRange(month),date=new Date(range[0]+'T00:00:00Z');date.setUTCMonth(date.getUTCMonth()+offset);return date.toISOString().slice(0,7);}

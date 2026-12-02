@@ -1,19 +1,17 @@
-import {AuthenticatedRequest} from './workspace-test-session.mjs';
+import {testCompiler} from './test-support/compiler.mjs';
+import {verifiedAISessionSource} from './test-support/verified-ai-session.mjs';
 import './test-monthly-reports.mjs';
 import fs from 'node:fs';
-import ts from 'typescript';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 const sql=new DatabaseSync(':memory:');for(const m of JSON.parse(fs.readFileSync('drizzle/meta/_journal.json')).entries)sql.exec(fs.readFileSync('drizzle/'+m.tag+'.sql','utf8'));
 const query=(text,bindings=[])=>({bind:(...values)=>query(text,values),first:async()=>sql.prepare(text).get(...bindings),all:async()=>({results:sql.prepare(text).all(...bindings)}),run:async()=>sql.prepare(text).run(...bindings),execute:()=>/^\s*SELECT/i.test(text)?{results:sql.prepare(text).all(...bindings)}:{results:[],meta:sql.prepare(text).run(...bindings)}});
 globalThis.reportTestEnv={DB:{prepare:text=>query(text),batch:async statements=>{sql.exec('BEGIN');try{const values=statements.map(s=>s.execute());sql.exec('COMMIT');return values}catch(e){sql.exec('ROLLBACK');throw e}}}};
-fs.writeFileSync('.sites-runtime/next-server.mjs','export const after=task=>{globalThis.pendingReportTasks??=[];globalThis.pendingReportTasks.push(task)}');
-for(const file of ['lib/ai-runtime-supabase.ts','lib/storage-supabase.ts','lib/supabase-client.ts','lib/storage-d1.ts','lib/recycle-bin.ts','lib/ai-runtime-d1.ts','app/api/reports/route.ts','app/api/report-automation/route.ts']){
- const name=file.includes('report-automation')?'report-automation-route':file.includes('/reports/')?'report-route':file.split('/').at(-1).replace('.ts','');
- const code=fs.readFileSync(file,'utf8').replace("from 'next/server'","from './next-server.mjs'").replace("import {env} from 'cloudflare:workers';",'const env=globalThis.reportTestEnv;').replace("from '../../../lib/storage'","from './storage-d1.mjs'").replace("from '../../../lib/ai-runtime'","from './ai-runtime-d1.mjs'").replace(/from ['"](?:\.\.\/|\.\/)+(?:lib\/)?([\w-]+)['"]/g,"from './$1.mjs'");
- fs.writeFileSync('.sites-runtime/'+name+'.mjs',ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
-}
-const {GET,POST}=await import('../.sites-runtime/report-route.mjs'),{POST:run}=await import('../.sites-runtime/report-automation-route.mjs');
+process.env.WORKSPACE_PASSWORD='isolated-report-route-password';process.env.REPORT_AUTOMATION_SECRET='isolated-report-automation-secret-longer-than-thirty-two';
+const load=testCompiler('.sites-runtime/report-routes-isolated',{environment:'globalThis.reportTestEnv',transform:(source,file)=>{source=verifiedAISessionSource(source,file);if(file==='app/api/reports/route.ts')source=source.replace("import {after} from 'next/server';",'const after=task=>{globalThis.pendingReportTasks??=[];globalThis.pendingReportTasks.push(task)};');if(file==='app/api/reports/route.ts'||file==='app/api/report-automation/route.ts')source=source.replace("from '../../../lib/ai-runtime'","from '../../../lib/ai-runtime-d1'");return source;}});
+const security=await load('lib/workspace-security.ts'),token=await security.createSession();
+class AuthenticatedRequest extends Request{constructor(input,init={}){const headers=new Headers(init.headers||{});headers.set('cookie',security.sessionCookie+'='+token);if(!headers.has('origin'))headers.set('origin',new URL(input).origin);super(input,{...init,headers});}}
+const {GET,POST}=await load('app/api/reports/route.ts'),{POST:run}=await load('app/api/report-automation/route.ts');
 const request=(body,origin='https://portal.test')=>POST(new AuthenticatedRequest('https://portal.test/api/reports',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)}));
 let response=await GET(new AuthenticatedRequest('https://portal.test/api/reports'));assert.deepEqual((await response.json()).reports,[]);
 assert.equal((await request({action:'generate',year:2026,month:13})).status,400);assert.equal((await request({action:'generate',year:2026,month:9},'https://evil.test')).status,403);

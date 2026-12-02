@@ -37,7 +37,7 @@ export default function AnalyticalDashboards({data,onOpen,revision,receivedAt,on
  const frequencies=useMemo(()=>view==='patterns'?frequencyAssociations(posts,filters.start,filters.end):[],[view,posts,filters.start,filters.end]);
  const growth=useMemo(()=>view==='audience'&&!scope.errors.length?audienceGrowth(data,filters):[],[view,data,filters,scope.errors.length]);
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'}),quality=useMemo(()=>view==='quality'?dataQuality(posts,today):[],[view,posts,today]);
- const changeFilter=(value:Partial<AnalyticalFilters>)=>{setFilters(current=>({...current,...value}));setPage(0);};
+ const changeFilter=(value:Partial<AnalyticalFilters>)=>{if(value.start!==undefined||value.end!==undefined)datesInitialized.current=true;setFilters(current=>({...current,...value}));setPage(0);};
  const sorted=useMemo(()=>performance.filter(row=>(!reviewOnly||row.value===null||row.ratio!==null&&row.ratio<0.75)&&[row.post.title,row.post.account,row.post.brand].some(value=>value.toLowerCase().includes(keyword.toLowerCase()))).sort((a,b)=>{
  const value=(r:typeof a):number|string|null=>sort==='date'?r.post.date:sort==='title'?r.post.title:sort==='relative'?r.ratio:sort==='rate'&&filters.platform?r.rate.value:r.value;
  const x=value(a),y=value(b);if(x===null)return y===null?a.post.id.localeCompare(b.post.id):1;if(y===null)return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*(direction==='asc'?1:-1)||a.post.id.localeCompare(b.post.id);

@@ -10,7 +10,7 @@ export async function publicPostRequest(body?:unknown,fetcher:typeof fetch=fetch
   if(!body&&!Array.isArray(value.posts))throw Error('Saved public posts could not be loaded. Please retry.');
   if(body&&typeof body==='object'&&'action' in body&&body.action==='save'){
    const post=value.post as PublicPost|undefined;
-   if(!post||typeof post.url!=='string'||typeof post.id!=='string'||typeof post.organisation!=='string'||!post.verifiedAt||publicPostIdentity(post.url).id!==post.id)throw Error('The server did not confirm the saved public post. Refresh saved records before retrying.');
+   if(!post||typeof post.url!=='string'||typeof post.id!=='string'||typeof post.organisation!=='string'||(post.source==='Staff verified'?!post.verifiedAt:post.source!=='Unverified')||publicPostIdentity(post.url).id!==post.id)throw Error('The server did not confirm the saved public post. Refresh saved records before retrying.');
    const record='record' in body&&body.record&&typeof body.record==='object'?body.record:null;
    if(!record||!('url' in record)||publicPostIdentity(record.url).id!==post.id)throw Error('The saved response did not match this post. Refresh saved records before retrying.');
   }

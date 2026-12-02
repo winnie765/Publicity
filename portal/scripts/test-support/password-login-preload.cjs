@@ -1,5 +1,5 @@
 // Isolated production-browser fixture; no real database, email or AI connections.
-const original=global.fetch,aiCache=new Map();let records=new Map();
+const original=global.fetch,aiCache=new Map();let records=new Map(process.env.PUBLIC_FIXTURE_FILE?JSON.parse(require('node:fs').readFileSync(process.env.PUBLIC_FIXTURE_FILE,'utf8')).map(r=>[r.id,r]):[]);
 global.fetch=async(input,init)=>{
  const url=String(input instanceof Request?input.url:input);
  if(url.includes('api.resend.com'))throw Error('Email delivery is not part of password login.');
@@ -8,7 +8,10 @@ global.fetch=async(input,init)=>{
   process.send?.({type:'test-ai-request'});return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({title:'Community invitation',draft:'Join GLOW for a proposed community activity. [Confirm details]'})}]}}]});
  }
  if(url.startsWith('https://password-test.invalid/')){
-  const name=new URL(url).pathname.split('/').at(-1),args=JSON.parse(init.body||'{}');
+  const pathname=new URL(url).pathname,name=pathname.split('/').at(-1),args=JSON.parse(init.body||'{}');
+  if(pathname.startsWith('/storage/v1/bucket/'))return Response.json({public:false});
+  if(pathname==='/storage/v1/object/sign/portal-images'){process.send?.({type:'test-image-sign',count:args.paths.length});return Response.json(args.paths.map(path=>({path,signedURL:'/object/sign/portal-images/'+path+'?token=isolated'})));}
+  if(name==='portal_read_report_index')return Response.json([...records.values()].filter(r=>r.kind==='generated_report').map(r=>({id:r.id,label:r.payload.period.label,frequency:'monthly',generatedAt:r.payload.generatedAt,mode:r.payload.ai?.mode||'calculated',posts:r.payload.current.posts})));
   if(name==='portal_read_record')return Response.json(records.get(args.record_id)||null);
   if(name==='portal_read_records_by_ids')return Response.json([...records.values()].filter(r=>args.record_ids.includes(r.id)));
   if(name==='portal_read_records'||name==='portal_read_records_scoped')return Response.json([...records.values()].filter(r=>(!args.record_kinds||args.record_kinds.includes(r.kind))&&r.id>(args.after_id||'')).sort((a,b)=>a.id.localeCompare(b.id)).slice(0,args.page_size||500));
