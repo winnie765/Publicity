@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,CalendarDays,Sparkles,Globe,Database,Settings,Trash2,MessagesSquare,Library} from 'lucide-react';
+import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,Sparkles,Globe,Database,Settings,Trash2,MessagesSquare,Library} from 'lucide-react';
 import SidebarGroup from './sidebar-group';
 import './workspace-navigation.css';
 import {workspaceFeatures as features,type FeatureId} from '../lib/workspace-features';
@@ -19,7 +19,7 @@ export default function WorkspaceNavigation({page,platform,trash=false,postsOnly
   <div className="workspace-nav-section">AI & Content</div>
   {item('analyst',MessagesSquare,page===19)}
   {item('content',ChartNoAxesCombined,page===1)}
-  <SidebarGroup id="content-workspace" label="Content Workspace" icon={CalendarDays} active={page===13||page===14}>{item('planner',CalendarDays,page===13)}{item('studio',Sparkles,page===14)}</SidebarGroup>
+  {item('studio',Sparkles,page===14)}
   {item('reports',FileText,page===12)}
   {item('publicSite',Globe,page===15)}
   <div className="workspace-nav-section">Administration</div>

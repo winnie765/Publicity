@@ -1,0 +1,12 @@
+export const staffPermissions=['analytics','posts','ai','industry','publicSite','reports','dataManagement'] as const;
+export type StaffPermission=typeof staffPermissions[number];
+export type WorkspaceRole='administrator'|'staff';
+export type WorkspaceAccount={id:string;email:string;passwordHash:string;role:WorkspaceRole;active:boolean;permissions:StaffPermission[];revision:string;createdAt:string};
+export type PublicWorkspaceAccount=Omit<WorkspaceAccount,'passwordHash'|'revision'>;
+export const publicAccount=(account:WorkspaceAccount):PublicWorkspaceAccount=>({id:account.id,email:account.email,role:account.role,active:account.active,permissions:account.permissions.filter(permission=>staffPermissions.includes(permission)),createdAt:account.createdAt});
+export function normalizeWorkEmail(value:unknown){
+ if(typeof value!=='string')throw Error('Enter a valid work email.');
+ const email=value.trim().toLowerCase();
+ if(email.length>254||! /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(email)||email.split('@')[0].startsWith('.')||email.split('@')[0].endsWith('.')||email.includes('..'))throw Error('Enter a valid work email.');
+ return email;
+}

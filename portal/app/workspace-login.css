@@ -1,0 +1,14 @@
+.work-email-login{width:100%;max-width:540px;margin:clamp(18px,5vh,56px) auto;padding:20px;box-sizing:border-box}
+.work-email-login>.card{background:#fff;color:#263d30;border:1px solid #e1e7e2;border-radius:20px;padding:32px}
+.work-email-login>.public-brand{margin-bottom:24px}
+.work-email-login h1{font-family:inherit;font-size:clamp(24px,4vw,30px);font-weight:650;line-height:1.25;margin:18px 0 8px}
+.work-email-login h2{font-size:16px;font-weight:550;line-height:1.5;margin:0 0 16px;color:#37634d}
+.work-email-login p{font-size:14px;line-height:1.65;color:#53665a}
+.work-email-login .field{margin-bottom:18px;font-size:14px;color:#263d30}
+.work-email-login input{width:100%;min-height:46px;box-sizing:border-box;background:#fff;color:#263d30;border:1px solid #b9c7bc;border-radius:9px}
+.login-password{position:relative;display:block}.login-password input{padding-right:48px}
+.login-password>button{position:absolute;right:4px;top:4px;bottom:4px;width:40px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#37634d;cursor:pointer}
+.work-email-login :is(input,button,a):focus-visible{outline:3px solid #81ac8a;outline-offset:3px}
+.work-email-login form>.button{min-height:46px;margin-top:8px}.work-email-login .error{font-size:13px;color:#9d342b;overflow-wrap:anywhere}
+.work-email-login .button:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){.work-email-login{padding:14px;margin:12px auto}.work-email-login>.card{padding:24px 20px}.work-email-login .official-logo-full{max-width:340px}}

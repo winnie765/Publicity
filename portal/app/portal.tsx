@@ -59,7 +59,6 @@ const AddToWorkvivo=dynamic(()=>import('./add-to-workvivo'),{loading:()=> <Works
 const RecordManager=dynamic(()=>import('./record-manager'),{loading:()=> <WorkspacePending/>});
 const ConfigurationManager=dynamic(()=>import('./configuration-manager'),{loading:()=> <WorkspacePending/>});
 const PostContentFields=dynamic(()=>import('./post-content-fields'),{loading:()=> <WorkspacePending/>});
-const ContentCreationStudio=dynamic(()=>import('./content-creation-studio'),{loading:()=> <WorkspacePending/>});
 const PublicSiteManager=dynamic(()=>import('./public-site-manager'),{loading:()=> <WorkspacePending/>});
 const AIContentStudio=dynamic(()=>import('./ai-content-studio'),{loading:()=> <WorkspacePending/>});
 const TopHitsPanel=dynamic(()=>import('./top-hits-panel'),{loading:()=> <WorkspacePending/>});
@@ -69,7 +68,6 @@ const AnalyticalDashboards=dynamic(()=>import('./analytical-dashboards'),{loadin
 const FacebookFollowersPanel=dynamic(()=>import('./facebook-followers-panel'),{loading:()=> <WorkspacePending/>});
 const MonthlyReportGenerator=dynamic(()=>import('./monthly-report-generator'),{loading:()=> <WorkspacePending/>});
 const UserGuide=dynamic(()=>import('./user-guide'),{loading:()=> <WorkspacePending/>});
-const ContentPlanner=dynamic(()=>import('./content-planner'),{loading:()=> <WorkspacePending/>});
 const ContentIntelligence=dynamic(()=>import('./content-intelligence'),{loading:()=> <WorkspacePending/>});
 const IndustryTrends=dynamic(()=>import('./industry-trends'),{loading:()=> <WorkspacePending/>});
 const PostContentIntelligence=dynamic(()=>import('./post-content-intelligence'),{loading:()=> <p role="status">Opening post analysis...</p>});
@@ -138,7 +136,7 @@ export default function Portal({initialPage=0,initialAnalyticsPlatform='Overview
  {page===17&&<UserGuide/>}{page===18&&<IndustryTrends/>}
  {page===12&&<MonthlyReportGenerator initialArchive={initialReportsArchive}/>}
  {page===16&&<RecordManager key={initialPostsOnly?'posts':initialRecordsTrash?'trash':'records'} postsOnly={initialPostsOnly} initialTrash={initialRecordsTrash} data={data} onChange={()=>refresh(false,true)}/>}
- {page===13&&<ContentPlanner data={data}/>}
+
  {page===14&&<AIContentStudio brands={data.config.brands}/>}
  {page===15&&<PublicSiteManager data={data}/>}
  {page===11&&(initialAnalyticsPlatform==='Overview'?<AnalyticalDashboards data={data} onOpen={setDetail} revision={aiRevision} receivedAt={analyticsReceivedAt} onRefresh={()=>void refresh(false,true,true)} loading={loading}/>:<SocialMediaAnalytics data={data} initialPlatform={initialAnalyticsPlatform} posts={ps} onOpen={setDetail} filters={aiFilters} revision={aiRevision} enabled={!loading}/>)}

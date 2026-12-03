@@ -4,7 +4,6 @@
 .post-performance>.original-post-link{margin-top:16px;align-self:flex-start}
 .snapshot-table-title>.original-post-link,.dashboard-hit .original-post-link,.dashboard-platform-leaders .original-post-link,.platform-top-post .original-post-link{display:flex;font-size:11px;margin-top:9px}
 .public-site .original-post-link{margin-top:16px}
-.cp-inspiration-card .original-post-link{margin:12px 0}
 .post-public-content input[type=url]{width:100%}
 
 .workvivo-association{padding:20px;border:1px solid var(--border,#dce5da);border-radius:16px;margin-block:16px}.workvivo-association h3{display:flex;align-items:center;gap:10px}.workvivo-drafts{margin-top:16px;display:grid;gap:16px}.workvivo-drafts>div{padding:16px;border:1px solid var(--border,#dce5da);border-radius:12px;overflow-wrap:anywhere}

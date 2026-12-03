@@ -7,7 +7,7 @@ import './executive-presentation.css';
 import './ai-insight-cards.css';
 import './workspace-settings.css';
 import './follower-overview.css';
-import './content-planner.css';
+
 import './record-management.css';
 import './public-site-manager.css';
 import './enterprise-design-system.css';

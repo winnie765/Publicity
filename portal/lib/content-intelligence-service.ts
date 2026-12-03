@@ -24,7 +24,7 @@ export async function contentIntelligenceEvidence(store:Storage,input:any){
   const assessment=assessPost(posts,target);return {assessment,pack:postEvidence(assessment)};
  }
  const filters=contentFilters(input?.filters),portfolio=contentPortfolio(data,filters),industry=await readIndustryTrends(store),pack=calculateEvidence(data,'content',filters),external=industryEvidence(industry);
- pack.scope='content-strategy';pack.plannerContext=portfolio.posts.length>0||!!industry?.articles.length;pack.version='content-strategy-v1';
+ pack.scope='content-strategy';pack.sourceContext=portfolio.posts.length>0||!!industry?.articles.length;pack.version='content-strategy-v1';
  pack.facts.push({id:'CTHEMES',label:'Calculated content theme rankings',text:JSON.stringify(portfolio.themes)},{id:'CFORMATS',label:'Calculated content format rankings',text:JSON.stringify(portfolio.formats)},{id:'CBRANDS',label:'Calculated brand rankings',text:JSON.stringify(portfolio.brands)},{id:'CPOSTS',label:'Post assessment coverage',text:JSON.stringify({high:portfolio.high.length,belowAverageOrLowVisibility:portfolio.low.length,total:portfolio.posts.length})},...external.facts);
  pack.limitations.push(...external.limitations,'Theme and format rankings are within each platform and require at least three measured posts per group. Unclassified themes are not inferred from titles.','Propose a measurable content test rather than inventing a recommended percentage allocation, a guaranteed impact or a cause. External source updates do not establish social-media performance.');
  return {portfolio,industry,pack};

@@ -2,6 +2,10 @@
 
 The public community website and private staff Workspace have separate routes, server access controls and data projections. The latest architecture supersedes the earlier all-public/no-login design.
 
+## Work-email login
+
+The account-based login, administrator provisioning, staff permissions, password recovery and safe Vercel cutover are documented in [the work-email deployment guide](docs/work-email-login.md). Production stays on its existing login until the first administrator is provisioned and the deployment is explicitly switched. No email OTP or public registration is provided.
+
 ## Current workspace
 
 The November 2026 navigation, recovery, AI Analyst and personal Dashboard Builder improvements are documented in [PRODUCT-IMPROVEMENTS.md](PRODUCT-IMPROVEMENTS.md). Use the in-app User Guide for current workflows. Older sections below retain implementation history and may describe public sections or labels that have since been retired. No retired feature is restored by these improvements.
@@ -63,7 +67,7 @@ The reusable HeroSection, HighlightCard, StoryCard, ImpactCard, PartnerCard and 
 
 ## Private Workspace
 
-`/workspace` contains the executive dashboard. `/workspace/analytics`, `/workspace/top-hits`, `/workspace/stakeholders`, `/workspace/workvivo`, `/workspace/followers`, `/workspace/reports`, `/workspace/planner`, `/workspace/advisor` and `/workspace/import` provide the operational tools. Public Publishing sits at `/workspace/publishing`; configuration is `/workspace/settings`. Former analytics URLs redirect to their Workspace equivalents.
+`/workspace` contains the executive dashboard. `/workspace/analytics`, `/workspace/top-hits`, `/workspace/stakeholders`, `/workspace/workvivo`, `/workspace/followers`, `/workspace/reports`, `/workspace/advisor` and `/workspace/import` provide the operational tools. Public Publishing sits at `/workspace/publishing`; configuration is `/workspace/settings`. Former analytics URLs redirect to their Workspace equivalents.
 
 Set WORKSPACE_PASSWORD as a server-only hosting secret of at least 16 characters and redeploy. The Workspace fails closed when it is absent. Sign in at `/workspace/login`. Signed HttpOnly, SameSite=Lax sessions last eight hours, use Secure on HTTPS and become invalid when the password rotates. Login failures are throttled per client. State-changing requests require the same origin. Middleware and server API guards protect reads and writes, including uploads, AI calls and report archives. No registration or individual staff accounts are created. Staff sharing the password share access; audit events identify Workspace actions rather than individual identities.
 
@@ -137,7 +141,7 @@ Run node scripts/test-report-routes.mjs to verify calculations, archives against
 
 The Workspace navigation includes AI Workspace Assistant at `/workspace/assistant`; `/workspace/advisor` remains available. The assistant uses the existing calculated evidence and Gemini provider, resolves this/last month in Asia/Singapore, and can cite fixed KPI snapshots from Reports Archive. Workvivo evidence stays separate from public outreach.
 
-AI Content Studio generates editable Facebook, Instagram and Workvivo drafts in English, Simplified Chinese or both. Actions include captions, hashtags, improvement, translation, rewriting, short and long versions. Copy drafts or save them as unpublished Content Planner drafts. Gemini credentials remain server-side; `/api/content-writing` requires the Workspace session and same-origin requests and shares the existing AI quota/cache. If Gemini is unavailable, source text remains editable and analytics keep working.
+AI Content Studio generates editable Facebook, Instagram and Workvivo drafts in English, Simplified Chinese or both. Actions include captions, hashtags, improvement, translation, rewriting, short and long versions. Copy or download drafts for staff review. Gemini credentials remain server-side; `/api/content-writing` requires the Workspace session and same-origin requests and shares the existing AI quota/cache. If Gemini is unavailable, source text remains editable and analytics keep working.
 
 Brand configuration includes GLOW, SEEN and Longevity Courtyard. Each configured brand receives independent Facebook and Instagram accounts and follower selectors; future brands can be added in Configuration. Missing Longevity Courtyard snapshots remain unavailable, not zero. All-account totals require complete account coverage. Existing imported posts and follower histories are not reassigned.
 
@@ -152,3 +156,7 @@ Analytical AI outputs use Title, Observation, What This Means, Recommended Actio
 Confidence is a qualitative assessment of evidence limitations, not a statistical score. The application assigns Moderate only when the generated interpretation cites an existing within-platform format-cohort or matched-content comparison; other observations and calculated fallbacks remain Limited. No causal or High-confidence claim is generated from observational metrics. Provider prompts request professional, decision-oriented narratives and the prompt cache version changes independently of the daily request budget. Archived report records are not rewritten; their presentation adapts the existing fields.
 
 Additional validation: `node scripts/test-executive-briefings.mjs`.
+
+Public showcases use automatic all-time Featured Posts (up to six) and one persisted Monthly Top Post from the previous completed Singapore calendar month. Both use recorded likes/reactions plus comments, requiring both components. Existing internal KPI formulas are unchanged. The public homepage has only Featured Posts and Monthly Top Post; chronological post management remains available internally. See [public ranking setup and verification](docs/public-post-rankings.md), including the additive Supabase function migration required before deployment.
+
+See [Most Recent Posts homepage removal](docs/remove-most-recent-posts.md) for the targeted UI/payload cleanup and verification.

@@ -7,7 +7,7 @@ import {getAIRuntime} from '../../../lib/ai-runtime';
 import {createProvider} from '../../../lib/intelligence/provider';
 import {intelligenceResponse} from '../../../lib/intelligence/service';
 import {analystAnalysis,analystEvidence,opportunityKinds,approvedCaption} from '../../../lib/social-analyst';
-import {createAnalystPlan,linkExperimentPosts,evaluateExperiment,experimentScope} from '../../../lib/analyst-experiments';
+import {linkExperimentPosts,evaluateExperiment,experimentScope} from '../../../lib/analyst-experiments';
 import {generateWriting} from '../../../lib/content-writing';
 import type {AnalyticalFilters} from '../../../lib/analytical-dashboards';
 export const dynamic='force-dynamic';
@@ -15,18 +15,18 @@ export const maxDuration=60;
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export async function GET(request:Request){
  const denied=await workspaceGuard(request);if(denied)return denied;
- try{const store=getStorage();await Promise.all([store.readRecords(['config','posts','analyst_experiment','content_plan']),store.readAudit()]);const url=new URL(request.url),focusId=url.searchParams.get('executiveInsight'),data=await loadData(store,focusId?'core':'social'),focusFilters=Object.fromEntries(['platform','account','brand','start','end','location'].filter(k=>url.searchParams.has(k)).map(k=>[k,url.searchParams.get(k)])),executiveFocus=focusId?await resolveExecutiveFocus(data,focusId,focusFilters,url.searchParams.get('executiveComparison')||'custom'):null,focusMessage=focusId&&!executiveFocus?'This finding no longer qualifies under these filters. Review the current Executive Dashboard evidence.':undefined,filters=Object.fromEntries(['platform','account','brand','start','end'].filter(k=>url.searchParams.has(k)).map(k=>[k,url.searchParams.get(k)])) as Partial<AnalyticalFilters>;
+ try{const store=getStorage();await Promise.all([store.readRecords(['config','posts','analyst_experiment']),store.readAudit()]);const url=new URL(request.url),focusId=url.searchParams.get('executiveInsight'),data=await loadData(store,focusId?'core':'social'),focusFilters=Object.fromEntries(['platform','account','brand','start','end','location'].filter(k=>url.searchParams.has(k)).map(k=>[k,url.searchParams.get(k)])),executiveFocus=focusId?await resolveExecutiveFocus(data,focusId,focusFilters,url.searchParams.get('executiveComparison')||'custom'):null,focusMessage=focusId&&!executiveFocus?'This finding no longer qualifies under these filters. Review the current Executive Dashboard evidence.':undefined,filters=Object.fromEntries(['platform','account','brand','start','end'].filter(k=>url.searchParams.has(k)).map(k=>[k,url.searchParams.get(k)])) as Partial<AnalyticalFilters>;
  const config={accounts:data.config.accounts.filter(a=>['Facebook','Instagram'].includes(a.platform)),brands:data.config.brands,types:data.config.types};
  if(filters.platform==='Workvivo'||!data.posts.some(p=>p.status!=='draft'&&['Facebook','Instagram'].includes(p.platform)))return json({analysis:null,config,experiments:[],executiveFocus,focusMessage,message:'No published Facebook or Instagram records are available. Record posts before analysing performance.'});
- const analysis=await analystAnalysis(data,filters),rows=await store.readRecords(['analyst_experiment','content_plan']);
- const experiments=rows.filter(r=>r.kind==='analyst_experiment').map(row=>{const experiment=experimentScope(row.payload,data);return {experiment,updatedAt:row.updatedAt,planExists:rows.some(p=>p.kind==='content_plan'&&p.id===experiment.planId),result:evaluateExperiment(experiment,data.posts),choices:data.posts.filter(p=>p.status!=='draft'&&p.platform===experiment.platform&&p.account===experiment.account&&p.brand===experiment.brand&&p.type===experiment.format&&p.date>=experiment.start&&p.date<=experiment.end).map(p=>({id:p.id,title:p.title,date:p.date}))};}).filter(r=>(!analysis.filters.platform||r.experiment.platform===analysis.filters.platform)&&(!analysis.filters.account||r.experiment.account===analysis.filters.account)&&(!analysis.filters.brand||r.experiment.brand===analysis.filters.brand));
+ const analysis=await analystAnalysis(data,filters),rows=await store.readRecords(['analyst_experiment']);
+ const experiments=rows.filter(r=>r.kind==='analyst_experiment').map(row=>{const experiment=experimentScope(row.payload,data);return {experiment,updatedAt:row.updatedAt,result:evaluateExperiment(experiment,data.posts),choices:data.posts.filter(p=>p.status!=='draft'&&p.platform===experiment.platform&&p.account===experiment.account&&p.brand===experiment.brand&&p.type===experiment.format&&p.date>=experiment.start&&p.date<=experiment.end).map(p=>({id:p.id,title:p.title,date:p.date}))};}).filter(r=>(!analysis.filters.platform||r.experiment.platform===analysis.filters.platform)&&(!analysis.filters.account||r.experiment.account===analysis.filters.account)&&(!analysis.filters.brand||r.experiment.brand===analysis.filters.brand));
  return json({analysis,config,experiments,executiveFocus,focusMessage});
  }catch(e){return json({error:e instanceof Error?e.message:'The analyst data could not be loaded. Try Refresh Analysis.'},400);}
 }
 export async function POST(request:Request){
  const denied=await workspaceGuard(request);if(denied)return denied;
  try{const raw=await request.text();if(raw.length>10000)return json({error:'Shorten the analyst request.'},413);const body=JSON.parse(raw),store=getStorage();
- if(body.action==='create-plan')return json(await createAnalystPlan(store,body));
+ if(body.action==='create-plan')return json({error:'This action is no longer available.'},404);
  if(body.action==='follow-up')return json(await linkExperimentPosts(store,body));
  if(body.action==='interpret-executive'){
   const focus=await resolveExecutiveFocus(await loadData(store),body.id,body.filters,body.mode);if(!focus||focus.revision!==body.revision)return json({error:'Executive evidence changed. Refresh Analysis to review the current finding.'},409);
@@ -44,7 +44,7 @@ export async function POST(request:Request){
   const caption=approvedCaption(body.caption??'',body.privacyApproved);if(['Improved Caption','Alternative Caption Versions'].includes(body.kind)&&!caption)throw Error('Enter a reviewed, anonymised caption first.');
   const runtime=getAIRuntime(),result=await generateWriting({analystRequest:body.kind,action:body.kind==='Improved Caption'?'Improve Caption':body.kind==='Alternative Caption Versions'?'Rewrite':'Generate Captions',language:'English',event:'Community programme draft',description:body.kind+'. Topic: '+body.topic+'. These are proposed ideas, not claims about an existing event. Offer practical Singapore community-care ideas; alternative caption requests should offer distinct warm, concise and invitation-led versions.',audience:'Singapore community-care participants, including older adults as an intended communication audience, not an inferred demographic. Use plain respectful language, accessible calls to action, no age stereotypes and no medical promises.',message:body.cta+'. Do not invent programme names, dates, attendance, personal stories or performance statistics. Use placeholders where details are needed.',caption,brand:'Community Care'},runtime);
   const text=result.output[body.platform==='Facebook'?'facebook':'instagram'].english;
-  if(text.length>5000)throw Error('The generated draft was too long for a content plan. Try a shorter caption or a narrower idea request.');
+  if(text.length>5000)throw Error('The generated draft was too long for a draft. Try a shorter caption or a narrower idea request.');
   const allowed=new Set(caption.match(/\d+(?:[.,:\/-]\d+)*/g)||[]);if((text.match(/\d+(?:[.,:\/-]\d+)*/g)||[]).some(n=>!allowed.has(n)))throw Error('The generated draft included unsupported numbers. Nothing was saved; try another draft.');
   return json({text,cached:result.cached,notice:'AI draft only. Review the facts, consent, wording and accessibility before saving or publishing.'});
  }

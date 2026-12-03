@@ -41,12 +41,6 @@
 .public-site .ps-post-composition .ps-card-meta time{grid-column:1/-1}
 .public-site .ps-post-composition>.ps-card-copy h3{word-break:normal;line-break:strict;overflow-wrap:anywhere;hyphens:auto;text-wrap:pretty;font-size:19px;line-height:1.5;margin:0}
 .public-site .ps-post-composition>.ps-card-copy>.ps-link{min-height:44px;margin-top:0;align-self:flex-start}
-@container public-post-card (min-width:560px){
- .public-site .ps-post-composition[data-title-density=short]:has(>.ps-card-image .ps-adaptive-stage:is([data-orientation=portrait],[data-orientation=poster],[data-orientation=square])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:center}
-}
-@container public-post-card (min-width:760px){
- .public-site .ps-post-composition[data-title-density=long]:has(>.ps-card-image .ps-adaptive-stage:is([data-orientation=portrait],[data-orientation=poster],[data-orientation=square])){display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:center}
-}
 @container public-post-card (max-width:559px){
  .public-site .ps-post-composition>.ps-card-copy{padding:18px}
  .public-site .ps-post-composition>.ps-card-copy h3{font-size:18px;line-height:1.5}

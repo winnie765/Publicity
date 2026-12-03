@@ -1,3 +1,5 @@
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
 # Industry Trends article cards
 
 Reviewed: 19 November 2026.

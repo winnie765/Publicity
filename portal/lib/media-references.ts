@@ -1,5 +1,6 @@
 import type {StoredRecord} from './storage-contract';
 import {assetKey} from './content-media';
+// Retained historical rows still protect their original media from accidental deletion.
 export const mediaReferenceKinds=['posts','public_home','public_content','programme_profile','public_partner','public_event','content_plan','generated_report','public_social_account'] as const;
 export type MediaReference={contentType:string;recordId:string;title:string;fields:string[]};
 export type MediaTarget={key:string;id?:string;url?:string;name?:string};
@@ -19,7 +20,7 @@ export function mediaReferences(rows:StoredRecord[],target:MediaTarget):MediaRef
   else if(row.kind==='generated_report'){// Reports render explicit cover/attachment images, not copied analytics/source data.
    for(const field of ['coverImageUrl','cover_image_url'])url(p[field],field);if(Array.isArray(p.images))p.images.forEach((item:any,index:number)=>image(item,'images.'+index));
   }else{content(p);for(const field of ['body','public_article'])if(typeof p[field]==='string'){for(const match of p[field].matchAll(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi))url(match[1],field+'.image');for(const match of p[field].matchAll(/!\[[^\]]*\]\(\s*([^\s)]+)(?:\s+[^)]*)?\)/g))url(match[1],field+'.image');}}
-  if(!fields.size)continue;const contentType=row.kind==='public_home'?'Hero Banner':row.kind==='programme_profile'?'Brand Page':row.kind==='public_partner'?'Partner':row.kind==='public_event'?'Event':row.kind==='generated_report'?'Report':row.kind==='content_plan'?'Planned Content':row.kind==='posts'?'Post':row.kind==='public_social_account'?'Social Account':p.featured?'Community Highlight':'Story';
+  if(!fields.size)continue;const contentType=row.kind==='public_home'?'Hero Banner':row.kind==='programme_profile'?'Brand Page':row.kind==='public_partner'?'Partner':row.kind==='public_event'?'Event':row.kind==='generated_report'?'Report':row.kind==='content_plan'?'Retained historical content':row.kind==='posts'?'Post':row.kind==='public_social_account'?'Social Account':p.featured?'Community Highlight':'Story';
   found.push({contentType,recordId:row.id,title:String(p.displayName||p.title||p.brand||p.heroTitle||p.period?.label||p.name||row.id),fields:[...fields]});
  }
  return found;

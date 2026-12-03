@@ -1,4 +1,6 @@
-# Site-wide image presentation review — 20 November 2026
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
+# Site-wide image presentation review ï¿½ 20 November 2026
 
 ## Outcome
 

@@ -6,8 +6,9 @@ import './public-masonry.css';
 /** Progressive enhancement: normal Grid remains readable without JS/ResizeObserver. */
 export default function PublicCardGrid({children,className='ps-card-grid'}:{children:ReactNode;className?:string}){
  const ref=useRef<HTMLDivElement>(null);
+ const posts=className.split(/\s+/).includes('ps-card-grid');
  useEffect(()=>{
-  const grid=ref.current;if(!grid||typeof ResizeObserver==='undefined')return;
+  const grid=ref.current;if(posts||!grid||typeof ResizeObserver==='undefined')return;
   let frame=0,disposed=false;
   const resetCard=(card:HTMLElement)=>{for(const key of ['position','width','left','top'])card.style.removeProperty(key);};
   const layout=()=>{
@@ -32,6 +33,6 @@ export default function PublicCardGrid({children,className='ps-card-grid'}:{chil
   const observe=()=>{observer.disconnect();observer.observe(grid);Array.from(grid.children).forEach(card=>observer.observe(card));schedule();};
   const mutation=new MutationObserver(observe);mutation.observe(grid,{childList:true});observe();
   return()=>{disposed=true;cancelAnimationFrame(frame);mutation.disconnect();observer.disconnect();delete grid.dataset.balanced;grid.style.removeProperty('height');grid.style.removeProperty('--ps-balanced-columns');Array.from(grid.children).forEach(card=>{if(card instanceof HTMLElement)resetCard(card);});};
- },[]);
- return <div ref={ref} className={className+' ps-masonry'}>{children}</div>;
+ },[posts]);
+ return <div ref={ref} className={className+(posts?' ps-post-grid':' ps-masonry')}>{children}</div>;
 }

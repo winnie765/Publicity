@@ -1,3 +1,5 @@
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
 # Product audit and release-readiness report
 
 Reviewed 18 November 2026. Baseline checkout: `ad15aa9` (`update 41`). The workspace has no manifest identifying a release named **Publicity-main Version 5**; this report describes the checked-out repository plus the changes listed below, not an independently identified archive or the deployed website.

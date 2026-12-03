@@ -1,6 +1,10 @@
+# Work-email login rollout
+
+For the new authorised work-email login, follow [the staged account provisioning and cutover guide](docs/work-email-login.md). Do not remove the current shared password before provisioning and verifying the administrator. The password-only instructions below describe the temporary pre-cutover deployment; after cutover, use WORKSPACE_AUTH_MODE=accounts and WORKSPACE_SESSION_SECRET.
+
 # Public deployment
 
-The Public Portal is open at `/`, `/showcase`, `/programmes` and `/impact`. All analytics, imports, data management, reports and planning live under `/workspace` and require the Workspace password. Legacy analytics paths redirect to the protected Workspace.
+The Public Portal is open at `/`, `/showcase`, `/programmes` and `/impact`. All analytics, imports, data management, reports live under `/workspace` and require the Workspace password. Legacy analytics paths redirect to the protected Workspace.
 
 ## Vercel + Supabase
 
@@ -17,7 +21,7 @@ The Public Portal is open at `/`, `/showcase`, `/programmes` and `/impact`. All 
 
 Import historical Excel/CSV once through Data Management, review the preview and approve any measurement changes. Thereafter use Social Media Posts to add new records, edit captions or update recorded metrics. Published records from both routes use the same shared dataset; Draft records remain excluded from published analytics. A metric update does not publish anything to an external Facebook or Instagram account. Repeat Excel uploads are optional bulk updates, not a daily prerequisite.
 
-Use Analytics for detailed comparisons, the Executive Dashboard for management summaries, AI Social Media Analyst for evidence-linked interpretations, Content Planner for reviewed ideas, and Reports for monthly report generation and archive access. Instagram Reach is optional. Never substitute Views or missing readings for Reach. Report archives retain their saved figures after later source edits.
+Use Analytics for detailed comparisons, the Executive Dashboard for management summaries, AI Social Media Analyst for evidence-linked interpretations, and Reports for monthly report generation and archive access. Instagram Reach is optional. Never substitute Views or missing readings for Reach. Report archives retain their saved figures after later source edits.
 
 The repository-wide verification and outstanding test/deployment limitations are documented in [the product audit](docs/version5-product-audit.md). A successful build alone does not verify production database access, Storage policies, Gemini quota or deployed scheduling.
 
@@ -56,3 +60,5 @@ The existing automatic-report dispatcher cannot use anonymous calls after the pr
 Run `node scripts/test-workspace-boundary.mjs` for access, CSRF, signed-session, rate-limit, public-data isolation, planner CRUD and impact privacy checks.
 
 For background report generation, configure a separate REPORT_AUTOMATION_SECRET of at least 32 characters and send it as `Authorization: Bearer <token>` only to POST `/api/report-automation`. It grants no access to data, uploads or report archives. The automation switch stays disabled until its server secret is configured; setting the secret alone does not configure the external scheduler.
+
+Public post ranking update (3 December 2026): before deploying, apply `supabase/migrations/20261203000000_public_monthly_selection.sql` on Supabase. Featured Posts now uses automatic all-time recorded likes/reactions plus comments; Monthly Top Post freezes the previous completed Singapore month at its first public source check. See `docs/public-post-rankings.md` for eligibility, retention, preview and rollback details.

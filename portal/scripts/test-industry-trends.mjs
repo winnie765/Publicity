@@ -58,10 +58,6 @@ await assert.rejects(()=>industryOpportunityEvidence(getStorage(),{},['unknown-a
 const {GeminiProvider}=await mod('lib/intelligence/provider.ts');let providerCalls=0;
 const provider=new GeminiProvider('test-only','gemini-2.5-flash',async(_url,init)=>{providerCalls++;const body=JSON.parse(init.body);assert(body.generationConfig.responseSchema.properties.insights.items.required.includes('trendOpportunity'));return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(report)}]}}]});});
 assert.equal((await provider.interpret(opportunity.pack)).insights[0].trendOpportunity.brand,'GLOW');assert.equal(providerCalls,1);
-const {saveContentIdea}=await mod('app/content-strategy-actions.ts');let saved;
-globalThis.window={dispatchEvent:()=>{},localStorage:{setItem:()=>{}}};globalThis.fetch=async(_url,init)=>{saved=JSON.parse(init.body);return Response.json({ok:true})};
-await saveContentIdea(insight,{title:'Reviewed title',description:'Reviewed notes',sourceRefs:[{title:'Publisher source',url:opportunity.articles[0].url}]});globalThis.fetch=originalFetch;
-assert.equal(saved.kind,'idea');assert.equal(saved.record.status,'Open');assert(saved.record.description.includes(opportunity.articles[0].url));assert(saved.record.description.includes('Reviewed notes'));assert.equal(saved.record.title,'Reviewed title');
 console.log('PASS: six-source retrieval, relevance, dates, regions, updates/deduplication, concurrency, cache/outages/rate limits, scheduled auth/status and AI source/config validation. Mocked sources, isolated SQLite.');
 
 const {readableHeadline,default:ArticleCard}=await mod('app/industry-article-card.tsx');

@@ -52,7 +52,16 @@
     "test:password-login": "node scripts/test-password-login.mjs",
     "test:password-login-browser": "node scripts/test-password-login-browser.mjs",
     "test:simple-add-post": "node scripts/test-simple-add-post.mjs",
-    "test:simple-add-post-browser": "node scripts/test-simple-add-post-browser.mjs"
+    "test:simple-add-post-browser": "node scripts/test-simple-add-post-browser.mjs",
+    "test:work-email-login": "node scripts/test-work-email-login.mjs",
+    "test:work-email-browser": "node scripts/test-work-email-browser.mjs",
+    "accounts:admin": "node scripts/workspace-account-admin.mjs",
+    "test:planner-removal": "node scripts/test-planner-removal.mjs",
+    "test:planner-removal-browser": "node scripts/test-planner-removal-browser.mjs",
+    "test:public-corporate-preview": "node scripts/test-public-corporate-preview.mjs",
+    "test:public-ranking": "node scripts/test-public-ranking.mjs",
+    "test:public-ranking-browser": "node scripts/test-public-ranking-browser.mjs",
+    "test:remove-recent-posts": "node scripts/test-remove-recent-posts.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

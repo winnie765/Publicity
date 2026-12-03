@@ -8,10 +8,10 @@ const {default:Navigation}=await load('app/workspace-navigation.tsx');
 const render=(Component,props)=>renderToStaticMarkup(React.createElement(Component,props));
 for(const [page,platform,href] of [[0,'Overview','/workspace'],[19,'Overview','/workspace/analyst'],[11,'Instagram','/workspace/analytics/instagram']]){
  const html=render(Navigation,{page,platform});
- assert(html.includes('Staff Workspace'));assert(html.includes('Analytics Dashboard'));assert(html.includes('Administration'));assert(html.includes('Social Media Posts'));assert(html.includes('Content Workspace'));
+ assert(html.includes('Staff Workspace'));assert(html.includes('Analytics Dashboard'));assert(html.includes('Administration'));assert(html.includes('Social Media Posts'));assert(html.includes('AI Content Studio'));assert(!html.includes('Content Planner'));assert(!html.includes('Content Workspace'));
  assert(html.includes('href="'+href+'"'));assert(html.includes('aria-current="page"'));
- for(const route of ['/workspace/reports','/workspace/import','/workspace/settings','/workspace/posts','/workspace/trash','/workspace/assistant','/workspace/planner','/workspace/site-manager'])assert(html.includes('href="'+route+'"'),route);
- assert(html.indexOf('Content Intelligence')<html.indexOf('Content Workspace'));assert(!html.includes('Reports Archive'));assert(!html.includes('AI Dashboard Builder'));assert(!html.includes('/workspace/dashboard-builder'));assert(!html.includes('Brand Comparison'));assert(!html.includes('More Analysis'));
+ for(const route of ['/workspace/reports','/workspace/import','/workspace/settings','/workspace/posts','/workspace/trash','/workspace/assistant','/workspace/site-manager'])assert(html.includes('href="'+route+'"'),route);
+ assert(html.indexOf('Content Intelligence')<html.indexOf('AI Content Studio'));assert(!html.includes('Reports Archive'));assert(!html.includes('AI Dashboard Builder'));assert(!html.includes('/workspace/dashboard-builder'));assert(!html.includes('Brand Comparison'));assert(!html.includes('More Analysis'));
 }
 const {defaultDashboardLayout,parseDashboardLayout}=await load('lib/dashboard-layout.ts');
 assert.deepEqual(parseDashboardLayout(defaultDashboardLayout),defaultDashboardLayout);

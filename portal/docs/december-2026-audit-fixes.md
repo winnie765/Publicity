@@ -1,3 +1,5 @@
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
 # Muse audit implementation review - 1 December 2026
 
 This review covers the current repository, read-only production requests, isolated database tests and local production-build browser tests. It is not a deployment certificate. No production business records, uploaded files, credentials, analytics formulas or database schemas were changed.

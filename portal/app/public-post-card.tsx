@@ -1,3 +1,4 @@
+import './public-post-preview.css';
 import type {ReactNode} from 'react';
 import {publicTitleDensity} from '../lib/public-title-layout';
 

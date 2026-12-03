@@ -1,5 +1,5 @@
 import type {Storage,StoredRecord,Change} from './storage-contract';
-export const managedKinds=['posts','followers','interactions','workvivo_interaction','kpis','content_plan','planner_idea','planner_campaign','planner_note','public_content','public_event','public_partner','programme_profile','community_impact'] as const;
+export const managedKinds=['posts','followers','interactions','workvivo_interaction','kpis','public_content','public_event','public_partner','programme_profile','community_impact'] as const;
 export const recoverableKinds=new Set<string>([...managedKinds,'generated_report']);
 export type RecycledRecord={original:StoredRecord;deletedAt:string;expiresAt:string|null;batchId:string;rootId:string};
 export function retentionDays(rows:StoredRecord[]){const n=rows.find(r=>r.kind==='recycle_settings')?.payload.retentionDays;return Number.isInteger(n)&&n>=1&&n<=365?n:30;}

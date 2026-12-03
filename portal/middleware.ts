@@ -1,9 +1,13 @@
+import {retiredPlannerPath} from './lib/retired-content-planner';
 import {industryCronAuthorized} from './lib/industry-cron-security';
 import {NextResponse,type NextRequest} from 'next/server';
-import {authenticated,automationAuthorized} from './lib/workspace-security';
+import {authenticated,automationAuthorized,requestAccount} from './lib/workspace-security';
+import {workspaceAuthMode} from './lib/workspace-env';
+import {accountRequestAllowed} from './lib/workspace-permissions';
 const publicPages=new Set(['/','/community','/showcase','/programmes','/stories','/impact','/activities','/partners','/what-were-doing','/workspace/login']);
 export async function middleware(request:NextRequest){
  const path=request.nextUrl.pathname;
+ if(retiredPlannerPath(path))return new NextResponse('Not Found',{status:404,headers:{'Cache-Control':'no-store'}});
  if(path.startsWith('/_next/')||path.startsWith('/assets/')||(!path.startsWith('/workspace')&&!path.startsWith('/api/')&&/\.(?:ico|svg|png|jpg|jpeg|webp|css|js|woff2?)$/.test(path)))return NextResponse.next();
  if(publicPages.has(path)||/^\/(stories|programmes|activities)\/[^/]+$/.test(path)||path==='/api/media'||path==='/api/public'||path==='/api/session'){
   const response=NextResponse.next();response.headers.set('Cache-Control','no-store');response.headers.set('Content-Security-Policy',path==='/workspace/login'?"frame-ancestors 'none'":"frame-ancestors *");return response;
@@ -11,6 +15,10 @@ export async function middleware(request:NextRequest){
  if(!await authenticated(request)&&!await automationAuthorized(request)&&!await industryCronAuthorized(request)){
   if(path.startsWith('/api/'))return NextResponse.json({error:'Workspace sign-in required.'},{status:401,headers:{'Cache-Control':'no-store'}});
   const url=new URL('/workspace/login',request.url);url.searchParams.set('next',path.startsWith('/workspace')?path:'/workspace'+path);return NextResponse.redirect(url);
+ }
+ if(workspaceAuthMode()==='accounts'&&!await automationAuthorized(request)&&!await industryCronAuthorized(request)){
+  const account=await requestAccount(request),permissionRequest=!path.startsWith('/workspace')&&!path.startsWith('/api/')?new Request(new URL('/workspace'+path+request.nextUrl.search,request.url),{method:request.method,headers:request.headers}):request;
+  if(!account||!await accountRequestAllowed(permissionRequest,account))return path.startsWith('/api/')?NextResponse.json({error:'Your account does not have permission for this action.'},{status:403,headers:{'Cache-Control':'no-store'}}):new NextResponse('Your account does not have permission to open this page.',{status:403,headers:{'Cache-Control':'private, no-store'}});
  }
  if(!path.startsWith('/workspace')&&!path.startsWith('/api/'))return NextResponse.redirect(new URL('/workspace'+path+request.nextUrl.search,request.url));
  const response=NextResponse.next();response.headers.set('Cache-Control','private, no-store');response.headers.set('X-Frame-Options','DENY');response.headers.set('Content-Security-Policy',"frame-ancestors 'none'");return response;

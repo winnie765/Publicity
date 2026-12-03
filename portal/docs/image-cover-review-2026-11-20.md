@@ -1,4 +1,6 @@
-# Image-cover revision — 20 November 2026
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
+# Image-cover revision ï¿½ 20 November 2026
 
 Implemented locally. This supersedes the earlier whole-image/neutral-fill treatment for normal card and banner display. Original uploads, URLs, records, post titles/captions, ranking/selection logic, source links, publishing and analytics are unchanged. No migration, dependency or deployment was performed.
 
@@ -45,16 +47,16 @@ Raw results under .sites-runtime: image-cover-real-before.json, image-cover-real
 
 ## Files modified
 
-- app/adaptive-public-image.css — cover sizing, portrait focal position, overlay preview control; viewer contain retained.
-- app/content-image.css — scoped card-thumbnail cover rules; original inspection remains contain.
-- app/public-site-manager.css — public-card preview cover rules.
-- app/content-planner.css — inspiration thumbnails.
-- app/executive-presentation.css — existing analytical thumbnails.
-- app/image-publishing.css — performance thumbnail cover.
-- lib/user-guide.ts — current card-vs-preview policy reviewed 2026-11-20.
-- scripts/test-adaptive-public-images.mjs — cover/preview regression assertions.
-- scripts/test-support/public-image-browser.mjs — cover geometry and preview contain checks.
-- scripts/test-support/whole-site-image-browser.mjs — current cover policy and visible-image screenshot readiness.
-- docs/image-cover-review-2026-11-20.md — this report.
+- app/adaptive-public-image.css ï¿½ cover sizing, portrait focal position, overlay preview control; viewer contain retained.
+- app/content-image.css ï¿½ scoped card-thumbnail cover rules; original inspection remains contain.
+- app/public-site-manager.css ï¿½ public-card preview cover rules.
+- app/content-planner.css ï¿½ inspiration thumbnails.
+- app/executive-presentation.css ï¿½ existing analytical thumbnails.
+- app/image-publishing.css ï¿½ performance thumbnail cover.
+- lib/user-guide.ts ï¿½ current card-vs-preview policy reviewed 2026-11-20.
+- scripts/test-adaptive-public-images.mjs ï¿½ cover/preview regression assertions.
+- scripts/test-support/public-image-browser.mjs ï¿½ cover geometry and preview contain checks.
+- scripts/test-support/whole-site-image-browser.mjs ï¿½ current cover policy and visible-image screenshot readiness.
+- docs/image-cover-review-2026-11-20.md ï¿½ this report.
 
 Deploy through the existing Next/Vercel workflow. No new keys or database operations are required. Production deployment and production performance verification remain outstanding.

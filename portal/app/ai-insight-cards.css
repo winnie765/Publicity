@@ -73,7 +73,6 @@
 @media print{.strategic-insight-card{box-shadow:none!important;break-inside:avoid}.strategic-insight-grid{gap:16px}}
 
 @media(min-width:641px){.follower-intelligence.ai-card-experience .strategic-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cp-strategic-item{display:flex;flex-direction:column;min-width:0;gap:12px}.cp-strategic-item>.strategic-insight-card{flex:1}.cp-strategic-item>.button{align-self:flex-start}
 
 /* Calculated follower evidence shares the executive insight card design. */
 .follower-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:0 26px 24px}

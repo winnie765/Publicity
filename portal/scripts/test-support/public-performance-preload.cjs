@@ -11,6 +11,7 @@ global.fetch=async(input,init)=>{
  else if(name==='portal_read_record')result=rows.find(r=>r.id===args.record_id)||null;
  else if(name==='portal_read_records_by_ids')result=rows.filter(r=>args.record_ids.includes(r.id));
  else if(name==='portal_apply_changes'){for(const c of args.changes){if(c.type==='upsert'||c.type==='insert'){rows=rows.filter(r=>r.id!==c.record.id);rows.push(c.record);}else if(c.type==='delete')rows=rows.filter(r=>r.id!==c.id);}fs.writeFileSync(process.env.PUBLIC_FIXTURE_FILE,JSON.stringify(rows));result=null;}
+ else if(name==='portal_freeze_public_month'){const existing=rows.find(r=>r.id===args.entry.id);if(existing)result=existing;else {rows.push(args.entry);fs.writeFileSync(process.env.PUBLIC_FIXTURE_FILE,JSON.stringify(rows));result=args.entry;}}
  else throw Error('Unexpected test RPC '+name);
  fs.appendFileSync(process.env.PUBLIC_FIXTURE_LOG,JSON.stringify({name,ms:Date.now()-start})+'\n');
  return Response.json(result);

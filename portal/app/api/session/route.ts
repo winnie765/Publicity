@@ -1,10 +1,14 @@
-import {authenticated,cookieHeader,createSession,passwordConfigured,passwordMatches,sessionCookie} from '../../../lib/workspace-security';
+import {authenticated,cookieHeader,createSession,createAccountSession,passwordConfigured,passwordMatches,sessionCookie,workspaceConfigured,requestAccount} from '../../../lib/workspace-security';
 import {passwordAttempt,revokeSession} from '../../../lib/workspace-auth-state';
+import {workspaceAuthMode} from '../../../lib/workspace-env';
+import {verifyWorkspaceAccount} from '../../../lib/workspace-accounts';
+import {normalizeWorkEmail,publicAccount} from '../../../lib/workspace-account-types';
+import {getStorage} from '../../../lib/storage';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export const maxDuration=60;
 function json(value:unknown,status=200,cookie?:string){return Response.json(value,{status,headers:{'Cache-Control':'no-store',...(cookie?{'Set-Cookie':cookie}:{})}});}
-export async function GET(request:Request){return json({authenticated:await authenticated(request),configured:passwordConfigured()});}
+export async function GET(request:Request){const account=await requestAccount(request);return json({authenticated:account?true:await authenticated(request),configured:workspaceConfigured(),mode:workspaceAuthMode(),...(account?{account:publicAccount(account)}:{})});}
 export async function POST(request:Request){
  if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Open Workspace access on this website.'},403);
  try{
@@ -15,6 +19,18 @@ export async function POST(request:Request){
    const token=request.headers.get('cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(sessionCookie+'='))?.slice(sessionCookie.length+1)||'';
    await revokeSession(token);console.info('workspace_access',{outcome:'logout'});
    return json({ok:true},200,cookieHeader(request,'',true));
+  }
+  if(workspaceAuthMode()==='accounts'){
+   if(!workspaceConfigured())return json({error:'Staff sign-in is not configured. Contact your administrator.'},503);
+   if(body.action!==undefined&&body.action!=='login')return json({error:'Choose a supported sign-in action.'},400);
+   let email:string;try{email=normalizeWorkEmail(body.email);}catch{return json({error:'Invalid email or password.'},400);}
+   if(typeof body.password!=='string'||!body.password||body.password.length>128)return json({error:'Invalid email or password.'},400);
+   if(!await passwordAttempt(request,Date.now(),undefined,email))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
+   const account=await verifyWorkspaceAccount(email,body.password);
+   if(!account){console.info('workspace_access',{outcome:'rejected'});return json({error:'Invalid email or password.'},401);}
+   const session=await createAccountSession(account);
+   await getStorage().apply([{type:'audit',entry:{id:crypto.randomUUID(),actor:account.id,action:'Security: Successful account sign-in',record_id:account.id,date:new Date().toISOString()}}]);
+   return json({ok:true},200,cookieHeader(request,session));
   }
   if(body.action!==undefined&&body.action!=='password')return json({error:'Choose a supported sign-in action.'},400);
   if(!passwordConfigured())return json({error:'Workspace access is locked until WORKSPACE_PASSWORD is configured as a hosting secret (at least 8 characters).'},503);

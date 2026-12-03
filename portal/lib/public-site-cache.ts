@@ -1,3 +1,4 @@
+import {singaporeDate} from './public-monthly-selection';
 import {unstable_cache,revalidateTag} from 'next/cache.js';
 import {createHash} from 'node:crypto';
 import {getStorage} from './storage';
@@ -9,12 +10,13 @@ export function publicResponseRevision(revision:string,view?:string|null,slug=''
  return view?revision+'-'+createHash('sha256').update(view+'|'+slug).digest('hex').slice(0,16):revision;
 }
 /** Cache only the final allowlisted public projection, never workspace rows or previews. */
-export const publishedPublicSnapshot=unstable_cache(async()=>{
+const cachedPublishedSnapshot=unstable_cache(async(displayMonth:string)=>{
+ void displayMonth;
  const started=performance.now();
  let timings={readMs:0,transformMs:0};
- const data=await publicPortalData(getStorage(),undefined,false,value=>{timings=value;});
+ const data=await publicPortalData(getStorage(),undefined,false,value=>{timings=value;},true);
  return {data,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex'),generatedAt:new Date().toISOString(),timings:{...timings,totalMs:performance.now()-started}};
-},['published-public-site-v1'],{tags:[publicSiteCacheTag],revalidate:publicSiteCacheSeconds});
+},['published-public-site-v3-two-showcases'],{tags:[publicSiteCacheTag],revalidate:publicSiteCacheSeconds});
 
 /** Called only after an authorised successful write; draft previews never use this cache. */
 export function invalidatePublishedPublicData(){
@@ -23,3 +25,6 @@ export function invalidatePublishedPublicData(){
   console.warn('Public cache invalidation unavailable in this runtime.');
  }
 }
+
+// A new Singapore month uses a fresh cache key, never the prior month's stale winner.
+export function publishedPublicSnapshot(){return cachedPublishedSnapshot(singaporeDate().slice(0,7));}

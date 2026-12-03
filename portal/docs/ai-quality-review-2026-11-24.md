@@ -1,3 +1,5 @@
+> Historical implementation record: Content Planner was retired on 3 December 2026. Its routes, actions and tests described below are no longer available; see `content-planner-retirement.md`. Other findings remain historical evidence.
+
 # AI architecture and quality review
 
 Reviewed 24 November 2026. Changes are local, not deployed. No live Gemini calls, production data edits, model replacement, subscription changes or new AI dashboards were made. This is a completed code/validation review with offline evidence; live language quality and reasoning effectiveness remain unverified.

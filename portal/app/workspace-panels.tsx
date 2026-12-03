@@ -6,27 +6,22 @@ import PublicContentManagement from './public-content-management';
 import RecordActions from './record-actions';
 import ImageUpload from './image-upload';
 import {useEffect,useRef,useState} from 'react';
-import {CalendarDays,ChevronLeft,ChevronRight,Plus,Sparkles,Globe,Check} from 'lucide-react';
 import type {Dataset} from './model';
-import type {Plan,Publication,Impact} from '../lib/workspace-service';
+import type {Publication,Impact} from '../lib/workspace-service';
 import {storySections} from '../lib/workspace-service';
 import {DatePicker} from './date-picker';
 import ThemedSelect from './themed-select';
-import AIIntelligence from './ai-intelligence';
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});
-const blankPlan=(date=today()):Plan=>({id:crypto.randomUUID(),title:'',date,kind:'Post',status:'Idea',platform:'',account:'',brand:'',format:'',notes:''});
+
 function useWorkspaceRecords(){
- const [records,setRecords]=useState<{plans:Plan[];publications:Publication[];impacts:Impact[]}>({plans:[],publications:[],impacts:[]}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
+ const [records,setRecords]=useState<{publications:Publication[];impacts:Impact[]}>({publications:[],impacts:[]}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  async function refresh(){try{const r=await fetch('/api/workspace');if(r.status===401){window.location.href='/workspace/login';return;}if(!r.ok)throw Error('Workspace records could not be loaded.');setRecords(await r.json());setError('')}catch(e){setError(e instanceof Error?e.message:'Please retry.')}finally{setLoading(false)}}
  useEffect(()=>{refresh()},[]);
  async function save(kind:string,record:unknown,action='save'){setBusy(true);try{const r=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,record,action})}),result:any=await r.json();if(!r.ok)throw Error(result.error);await refresh();return true;}catch(e){setError(e instanceof Error?e.message:'Please retry.');return false;}finally{setBusy(false)}}
  return {...records,error,busy,loading,save,refresh};
 }
-export {default as ContentPlanner} from './content-planner';
-export function ContentAdvisor({revision}:{revision:string}){
- const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0);
- return <><section className="summary-banner"><div><span className="eyebrow">AI CONTENT ADVISOR</span><h2>What should we post next?</h2><p>Turn Top Hits, stakeholder patterns, engagement and follower evidence into a focused content test.</p></div><button className="button" onClick={()=>setRefresh(v=>v+1)}>Review Latest Evidence</button></section>{message&&<p className="notice" role="status">{message} <a href="/workspace/planner">Open Content Planner</a></p>}<AIIntelligence scope="insights" filters={{}} revision={revision+'-'+refresh} onPlan={async item=>{if(busy)return;setBusy(true);try{const plan={...blankPlan(),title:item.recommendation.slice(0,300),notes:item.finding+'\n\n'+item.explanation+'\n\nEvidence:\n'+item.evidence};const r=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'plan',action:'save',record:plan})});if(!r.ok)throw Error();setMessage('Content idea saved to your planner.');}catch{setMessage('The idea could not be saved. Please retry.')}finally{setBusy(false)}}}/></>;
-}
+
+
 export function PublicPublishing({data,promotePostId=''}:{data:Dataset;promotePostId?:string}){
  const preparedPromotion=useRef('');const [imageBusy,setImageBusy]=useState(false);
  const store=useWorkspaceRecords(),[editor,setEditor]=useState<Publication|null>(null),[impact,setImpact]=useState<Impact|null>(null),[search,setSearch]=useState('');
