@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {testCompiler} from './test-support/compiler.mjs';
+const load=testCompiler('.sites-runtime/public-showcase-copy'),{default:UI}=await load('app/public-content-showcases.tsx');
+const story={id:'visible',title:'Approved community story',platform:'Facebook',brand:'GLOW',date:'2026-11-01',imageUrl:''};
+const render=(ids,status,featured=['visible'],stories=[story])=>renderToStaticMarkup(React.createElement(UI,{stories,showcases:{automatic:{featured},monthlyTop:{storyIds:ids,status,label:'November 2026',withdrawnCount:2},engagementMethod:'PRIVATE TECHNICAL EXPLANATION'}}));
+for(const status of ['empty','unavailable','withdrawn','preview','selected']){const html=render([],status);assert(html.includes('Featured Posts'));assert(!html.includes('Monthly Top Posts'));assert(!html.includes('November 2026'));for(const text of ['eligible','readings','retained','How posts are selected','PRIVATE TECHNICAL','ps-showcase-empty'])assert(!html.includes(text));}
+assert.equal(render([],'empty',[]),'');assert(!render(['not-in-public-feed'],'selected').includes('Monthly Top Posts'));
+const html=render(['visible','visible'],'selected',[]);assert(html.includes('Monthly Top Posts'));assert(html.includes('November 2026'));assert.equal((html.match(/class="ps-content-card/g)||[]).length,1);assert(!html.includes('Featured Posts'));assert(!html.includes('substitutes'));
+console.log('PASS: visitor-safe copy, empty/unavailable/withdrawn sections omitted, missing public cards omitted, no empty containers, month label and approved cards retained, duplicate cards prevented.');

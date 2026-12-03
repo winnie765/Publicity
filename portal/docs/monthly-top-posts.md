@@ -4,11 +4,11 @@ Reviewed 3 December 2026.
 ## Behaviour
 Monthly Top Posts replaces the single-winner section. Up to six eligible Facebook/Instagram posts from the previous completed Singapore calendar month are ranked by recorded likes/reactions plus recorded comments. Zero is valid; both components must be recorded. A missing component is not converted to zero, and views/reach/shares are not substituted. This retains the public ranking formula and every internal analytics calculation. Configured GLOW, SEEN, Longevity Courtyard and other eligible configured accounts follow existing public eligibility rules.
 
-The initial public source check of each display month freezes the list. This is demand-driven selection at the first request, not a newly introduced midnight cron. December selects November and January selects December. Later metric edits cannot change its membership or order. Hidden, unpublished, deleted or otherwise ineligible selections disappear without replacements. If all are withdrawn, an explanation appears; an empty initial selection remains empty. No previous-month measurements are fabricated.
+The initial public source check of each display month freezes the list. This is demand-driven selection at the first request, not a newly introduced midnight cron. December selects November and January selects December. Later metric edits cannot change its membership or order. Hidden, unpublished, deleted or otherwise ineligible selections disappear without replacements. If all are withdrawn or the selection is empty/unavailable, the monthly section is omitted from the public page. Staff-facing explanations remain in Public Site Manager; an empty initial selection remains empty. No previous-month measurements are fabricated.
 
 Monthly cards reuse the existing 16:9 cover preview, full-original viewer, source links and metadata. Three desktop columns, two tablet columns and one mobile column use the shared post-card system. Most Recent Posts remains removed.
 
-Featured Posts retains all-time ranking. When six non-monthly alternatives exist, it displays the next all-time leaders without overlapping monthly selections and explains the adjustment. Otherwise overlap remains, preserving six available leaders. Neither underlying rank nor stored engagement is changed.
+Featured Posts retains all-time ranking. When six non-monthly alternatives exist, it displays the next all-time leaders without overlapping monthly selections with the adjustment explained only in management guidance. Otherwise overlap remains, preserving six available leaders. Neither underlying rank nor stored engagement is changed.
 
 ## Persistence and rollout
 Version-2 lists use public-monthly-selection-top-six-YYYY-MM in the existing generic records table. Historical version-1 single-winner snapshots and all business records are untouched. A new list is selected on the first check after upgrading, including when an old single winner was already frozen for that month. It cannot reconstruct measurements from the start of a month before deployment.
@@ -25,7 +25,7 @@ Rollback: redeploy the prior application, then optionally run supabase/rollback/
 - lib/public-page-data.ts: include every monthly card in server-rendered homepage projection.
 - lib/storage-supabase.ts: route v2 inserts to the new atomic function.
 - lib/public-site-cache.ts: versioned public cache namespace.
-- app/public-content-showcases.tsx, app/public-post-preview.css: plural heading, shared grid, eligibility/withdrawal explanation; retired single-winner styles removed.
+- app/public-content-showcases.tsx, app/public-post-preview.css: plural heading, shared grid, visitor-facing month label and conditional section visibility; technical selection descriptions and retired single-winner styles removed.
 - app/cms-showcase-settings.tsx, lib/user-guide.ts: current labels, selection method and workflow.
 - Supabase migration and rollback listed above.
 - scripts/test-monthly-top-six.mjs; scripts/test-public-ranking.mjs; scripts/test-content-intelligence.mjs; scripts/test-public-ranking-browser.mjs; scripts/test-support/public-ranking-browser.mjs; scripts/test-support/public-performance-preload.cjs: regression and isolated browser fixtures.
@@ -40,3 +40,6 @@ Browser verification passed at 1440/768/390 pixels, with 3/2/1 columns, six mont
 - [390-monthly.png](../.sites-runtime/public-ranking-browser-monthly-top-six-1796285341243/390-monthly.png)
 - [monthly-full-original.png](../.sites-runtime/public-ranking-browser-monthly-top-six-1796285341243/monthly-full-original.png)
 - [automatic-showcase-management.png](../.sites-runtime/public-ranking-browser-monthly-top-six-1796285341243/automatic-showcase-management.png)
+
+## Public copy cleanup ? 3 December 2026
+Public visitors no longer see ranking formulas, frozen-selection explanations, missing-metric messages, withdrawn-selection messages or How posts are selected. Monthly Top Posts appears only when selected cards exist in the approved feed. Featured Posts is also omitted when empty, and the complete showcase wrapper is omitted when neither collection contains visible cards. This changes presentation only: hidden posts remain hidden, saved selections and rankings are unchanged, and no production records were updated. The User Guide and presentation regression tests cover the new behaviour.
