@@ -41,14 +41,7 @@
 .public-site .ps-ranking-method summary{cursor:pointer;color:#2f644b;padding:10px 0;font-weight:600}
 .public-site #content-showcases{padding-bottom:clamp(24px,3vw,40px)}
 .public-site #content-showcases>.ps-ranking-method:last-child{margin-bottom:0}
-.public-site .ps-monthly-feature>.ps-content-card{border-radius:16px;border:1px solid #dfe6de;box-shadow:none;transform:none}
-.public-site .ps-monthly-feature .ps-post-composition{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
-.public-site .ps-monthly-feature .ps-card-image{width:100%;height:auto;aspect-ratio:16 / 9;border-radius:0}
-.public-site .ps-monthly-feature .ps-card-copy{padding:28px;gap:14px}
-.public-site .ps-monthly-feature .ps-card-copy h3{font-size:clamp(23px,2.3vw,30px);line-height:1.4;overflow-wrap:anywhere}
-.public-site .ps-monthly-feature .ps-card-copy>.ps-link{min-height:44px;font-weight:600;margin-top:0}
-.public-site .ps-monthly-feature .ps-post-composition:not(:has(.ps-card-image)){display:flex}
-@media(max-width:760px){.public-site .ps-monthly-feature .ps-post-composition{display:flex;flex-direction:column}.public-site .ps-monthly-feature .ps-card-copy{padding:22px}}
 .public-site .community-showcase-slide:not(:has(.community-showcase-image)){grid-template-columns:minmax(0,1fr)}
+.public-site .ps-showcase-monthly{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.public-site .ps-post-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.public-site .ps-post-grid .ps-card-copy{padding:18px}.public-site .ps-post-grid .ps-card-copy h3{font-size:19px}}
 @media(max-width:580px){.public-site .ps-post-grid{grid-template-columns:minmax(0,1fr);gap:24px}.public-site .ps-post-grid .ps-card-copy{padding:20px}.public-site .ps-section-heading{margin-bottom:22px}.public-site .community-showcase-copy{padding:22px}}

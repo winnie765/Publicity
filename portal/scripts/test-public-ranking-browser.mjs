@@ -1,6 +1,6 @@
 import {publicRankingBrowser as imageBrowserProfile} from './test-support/public-ranking-browser.mjs';
 import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import {testCompiler} from './test-support/compiler.mjs';
-const label=process.env.PUBLIC_RANKING_LABEL||'ranking',build=process.env.PUBLIC_RANKING_BUILD||'.sites-runtime/remove-recent-next',port=3152,base='http://localhost:'+port;
+const label=process.env.PUBLIC_RANKING_LABEL||'ranking',build=process.env.PUBLIC_RANKING_BUILD||'.sites-runtime/monthly-top-six-next',port=3152,base='http://localhost:'+port;
 const dir=path.resolve('.sites-runtime/public-ranking-browser-'+label+'-'+Date.now());fs.mkdirSync(dir,{recursive:true});
 const load=testCompiler('.sites-runtime/public-profile-fixtures'),{defaultConfig,blankPost}=await load('app/model.ts'),{defaultPublicHome}=await load('lib/public-site-config.ts');
 const {withMasterRegistry}=await load('lib/master-relationships.ts');

@@ -1,3 +1,4 @@
+import {previousFollowerMonth} from './follower-months';
 import {publicationAnalyticsPosts} from './post-identity';
 import {compatibleInteractions,measurementAgeLimitation} from './comparison-policy';
 import {metricReading} from './post-measurements';
@@ -31,7 +32,7 @@ export function calculateMonthlyReport(data:Dataset,year:number,month:number,fre
  const current=reportStats(external),previous=reportStats(oldExternal),selected=topHits(external),oldHits=topHits(oldExternal);
  const followers=followerAccounts(data).map(a=>{const raw=data.followers.filter(f=>f.account===a.name),baseline=latestFollower(raw,period.previousEnd),ending=latestFollower(raw,period.end),currentSnapshot=!!ending&&ending.date>=period.start,growth=baseline&&ending&&currentSnapshot&&baseline.date>=period.previousStart?ending.followers-baseline.followers:null;return {account:a.name,brand:a.brand,start:baseline?.followers??null,end:ending?.followers??null,startDate:baseline?.date??null,endDate:ending?.date??null,growth,rate:baseline&&growth!==null&&baseline.followers>0?growth/baseline.followers*100:null,currentSnapshot};});
  const followerTotal=(key:'start'|'end')=>followers.length&&followers.every(f=>f[key]!==null)?followers.reduce((n,f)=>n+f[key]!,0):null,growthTotal=followers.length&&followers.every(f=>f.growth!==null)?followers.reduce((n,f)=>n+f.growth!,0):null;
- const oldGrowth=followers.map(a=>{const raw=data.followers.filter(f=>f.account===a.account),base=latestFollower(raw,date(Number(period.previousStart.slice(0,4)),Number(period.previousStart.slice(5,7))-1,0)),end=latestFollower(raw,period.previousEnd);return base&&end&&end.date>=period.previousStart?end.followers-base.followers:null});
+ const oldGrowth=followers.map(a=>{const raw=data.followers.filter(f=>f.account===a.account),base=latestFollower(raw,date(Number(period.previousStart.slice(0,4)),Number(period.previousStart.slice(5,7))-1,0)),end=latestFollower(raw,period.previousEnd);return base&&end&&end.date>=period.previousStart&&base.date>=previousFollowerMonth(period.previousStart.slice(0,7))+'-01'?end.followers-base.followers:null});
  const oldGrowthTotal=oldGrowth.length&&oldGrowth.every(v=>v!==null)?oldGrowth.reduce<number>((n,v)=>n+v!,0):null;
  const metric=(label:string,a:number|null,b:number|null,note:string)=>({label,current:a,previous:b,change:changeRate(a,b),note});
  const accountsNote='Sum of independent platform-account counts, not unique people. Older saved records are carried forward; see account dates below.';

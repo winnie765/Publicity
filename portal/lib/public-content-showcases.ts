@@ -1,5 +1,5 @@
 import {rankPublicPosts,publicEngagementMethod} from './public-engagement-ranking';
-import {completedPublicMonth,featuredPublicIds,type MonthlyPublicSelection} from './public-monthly-selection';
+import {completedPublicMonth,monthlyCandidates,featuredPublicIds,type MonthlyPublicSelection} from './public-monthly-selection';
 import type {Post} from '../app/model';
 import type {PublicStory} from '../app/public-components';
 import {contentMetricValue} from './post-content-intelligence';
@@ -27,8 +27,8 @@ export function publicContentShowcases(stories:PublicStory[],posts:Post[],source
   selections[period]={performance,engagement:ranked('engagement'),reach:ranked('reach'),views:ranked('views'),featured:[],trending};
  }
  const {all:automatic,...periods}=selections;
- const ranked=rankPublicPosts(stories,posts,sourceByStory,today),period=completedPublicMonth(today),winner=ranked.find(row=>row.publicationDate>=period.start&&row.publicationDate<=period.end);
- const monthlyTop:MonthlyPublicSelection={...period,storyId:winner?.storyId||null,status:'preview',selectedAt:null};
- automatic.featured=featuredPublicIds(ranked,monthlyTop);automatic.engagement=ranked.slice(0,6).map(row=>row.storyId);automatic.performance=monthlyTop.storyId?[monthlyTop.storyId]:[];
- return {featuredAdjustment:!!monthlyTop.storyId&&ranked.slice(0,6).some(row=>row.storyId===monthlyTop.storyId)&&!automatic.featured.includes(monthlyTop.storyId),monthlyTop,engagementMethod:publicEngagementMethod,automatic,asOf:today,latestStories:latest(approved.filter(story=>story.showInStories!==false)),latestHighlights:latest(approved.filter(story=>story.featured)),periods};
+ const ranked=rankPublicPosts(stories,posts,sourceByStory,today),period=completedPublicMonth(today),winners=monthlyCandidates(ranked,period);
+ const monthlyTop:MonthlyPublicSelection={...period,storyIds:winners.map(row=>row.storyId),storyId:winners[0]?.storyId||null,status:'preview',selectedAt:null};
+ automatic.featured=featuredPublicIds(ranked,monthlyTop);automatic.engagement=ranked.slice(0,6).map(row=>row.storyId);automatic.performance=monthlyTop.storyIds;
+ return {featuredAdjustment:ranked.slice(0,6).some(row=>monthlyTop.storyIds.includes(row.storyId)&&!automatic.featured.includes(row.storyId)),monthlyTop,engagementMethod:publicEngagementMethod,automatic,asOf:today,latestStories:latest(approved.filter(story=>story.showInStories!==false)),latestHighlights:latest(approved.filter(story=>story.featured)),periods};
 }

@@ -1,4 +1,7 @@
 .follower-platform-overview{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;max-width:100%;gap:26px;margin:24px 0 28px}
+.follower-observation-note{display:block;max-width:230px;margin-top:5px;font-size:11px;line-height:1.6;color:var(--muted)}
+.follower-period-toolbar>.field{min-width:160px;flex:1}
+.followers-dashboard .modal input[type=month]{width:100%;min-height:44px}
 .follower-platform-section{width:100%;min-width:0;max-width:100%}
 .follower-platform-heading{display:flex;align-items:center;gap:13px;margin-bottom:19px}
 .follower-platform-heading h2{font-size:22px;letter-spacing:-.4px;color:var(--dark)}

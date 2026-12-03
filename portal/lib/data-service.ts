@@ -1,3 +1,5 @@
+import {followerAccounts} from '../app/follower-accounts';
+import {followerMonthEnd} from './follower-months';
 import {isMonthlySelectionId} from './public-monthly-selection';
 import {isRetiredPlannerRecord} from './retired-content-planner';
 import {publicAccountBindings} from './public-account-links';
@@ -29,7 +31,23 @@ export async function applyDataAction(store:Storage,body:any,historicalImport=tr
   for(const row of rawKnown){if(!['config','posts','followers','kpis','public_event','programme_profile'].includes(row.kind))continue;const payload=row.kind==='config'?renameLegacyBrandConfig(row.payload):renameLegacyBrand(row.payload);if(JSON.stringify(payload)!==JSON.stringify(row.payload))changes.push({type:'upsert',record:{...row,payload,updatedAt:now}});}
   const count=changes.length;if(count){audit('Rename LC to Longevity Courtyard','configuration');await store.apply(changes);}return {ok:true,count};
  }
- if(action==='followerSnapshot'||action==='facebookFollower'){const account=body.account;if(typeof account!=='string'||!account.trim())throw Error('Select a follower account.');const selected=[...(config.followerAccounts||[]),...['Facebook','Instagram'].flatMap(platform=>config.brands.map(brand=>({name:platform+' '+brand,platform,brand})))].find(a=>a.name===account);if(!selected)throw Error('Choose a configured follower account.');const date=body.snapshotDate;const existing=loaded.followers.find(f=>f.account===account&&f.date===date&&f.origin==='manual');const requested=body.id?loaded.followers.find(f=>f.id===body.id&&f.origin==='manual'):undefined;if(body.id&&!requested)throw Error('Choose an existing manual follower record.');const record={id:requested?.id||existing?.id||(byId.has('manual-follower-'+encodeURIComponent(account)+'-'+date)?crypto.randomUUID():'manual-follower-'+encodeURIComponent(account)+'-'+date),date,account,platform:selected.platform,accountBrand:selected.brand,followers:body.followerCount,origin:'manual',audienceScope:'account'};return applyDataAction(store,{action:'upsert',kind:'followers',items:[record]});}
+ if(action==='followerSnapshot'||action==='facebookFollower'){
+  const account=body.account;if(typeof account!=='string'||!account.trim())throw Error('Select a follower account.');
+  const selected=followerAccounts(loaded).find(a=>a.name===account);if(!selected)throw Error('Choose a configured follower account.');
+  const requested=body.id?loaded.followers.find(f=>f.id===body.id&&f.origin==='manual'):undefined;if(body.id&&!requested)throw Error('Choose an existing manual follower record.');
+  let date=body.snapshotDate;
+  if(body.reportingMonth!==undefined){
+   const monthEnd=followerMonthEnd(body.reportingMonth),today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});
+   if(monthEnd>today)throw Error('Enter a month-end total only when the selected month has ended.');
+   if(requested&&(requested.account!==account||requested.date.slice(0,7)!==body.reportingMonth))throw Error('Keep the original account and reporting month when correcting a saved total.');
+   if(body.observationDate!==undefined){if(typeof body.observationDate!=='string'||body.observationDate.slice(0,7)!==body.reportingMonth||!loaded.followers.some(f=>f.account===account&&f.date===body.observationDate))throw Error('Choose an existing historical observation date.');}
+   date=requested?.date||body.observationDate||monthEnd;
+  }
+  const existing=loaded.followers.find(f=>f.account===account&&f.date===date&&f.origin==='manual');
+  const ordinaryId='manual-follower-'+encodeURIComponent(account)+'-'+date,id=requested?.id||existing?.id||(byId.has(ordinaryId)?body.reportingMonth?'manual-month-end-'+encodeURIComponent(account)+'-'+date:crypto.randomUUID():ordinaryId);
+  const record={...existing,...requested,id,date,account,platform:selected.platform,accountBrand:selected.brand,followers:body.followerCount,origin:'manual',audienceScope:'account',...(body.reportingMonth?{reportingMonth:body.reportingMonth}:{})};
+  return applyDataAction(store,{action:'upsert',kind:'followers',items:[record]});
+ }
  if(action==='deleteFollowerSnapshot'||action==='deleteFacebookFollower'){if(typeof body.account!=='string'||!body.account.trim())throw Error('Select a follower account.');if(typeof body.snapshotDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.snapshotDate)||new Date(body.snapshotDate).toISOString().slice(0,10)!==body.snapshotDate)throw Error('Choose a valid saved record date.');for(const row of loaded.followers.filter(f=>f.date===body.snapshotDate&&f.account===body.account))changes.push({type:'delete',id:row.id,kind:'followers'});audit('Delete follower saved record',body.account+' '+body.snapshotDate);await store.apply(changes);return {ok:true};}
  if(action==='syncFacebookFollowers')throw Error('Follower history is now maintained per account.');
  if(action==='upgradeStructure'){const current=await loadData(store);const groups=['posts','followers','interactions','kpis'].map(kind=>({kind,items:(current as any)[kind]||[]})).filter(b=>b.items.length);if(!groups.length)return {ok:true,count:0};return applyDataAction(store,{action:'import',batches:groups},false);}

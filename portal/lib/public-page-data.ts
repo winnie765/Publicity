@@ -9,7 +9,7 @@ export function publicPageData(data:PublicData,page='home',slug=''):PublicData{
   for(const story of data.stories.filter(story=>story.showInStories!==false&&story.id!==slug).slice(0,3))ids.add(story.id);
  }else if(page==='home'){
   for(const id of data.showcases?.automatic.featured||[])ids.add(id);
-  const winner=data.showcases?.monthlyTop?.storyId;if(winner)ids.add(winner);
+  for(const id of data.showcases?.monthlyTop?.storyIds||[])ids.add(id);
  }else{
   const collect=(value:unknown)=>{if(Array.isArray(value)){for(const id of value)if(typeof id==='string')ids.add(id);}else if(value&&typeof value==='object')for(const item of Object.values(value))collect(item);};
   collect(data.showcases);

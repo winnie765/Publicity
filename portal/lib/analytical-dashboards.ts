@@ -1,3 +1,4 @@
+import {previousFollowerMonth} from './follower-months';
 import {publicationAnalyticsPosts} from './post-identity';
 import {matchedPeerStatistics,compatibleInteractions,interactionDefinition,recordedMeasurementAge} from './comparison-policy';
 import {benchmarkPeriod} from './benchmark-period';
@@ -82,7 +83,7 @@ export function audienceGrowth(data:Dataset,filters:AnalyticalFilters){
  return [...new Map(accounts.filter(a=>['Facebook','Instagram'].includes(a.platform)&&(!filters.platform||a.platform===filters.platform)&&(!filters.account||a.name===filters.account)&&(!filters.brand||a.brand===filters.brand)).map(a=>[a.platform+'|'+a.name,a])).values()].map(a=>{
  const raw=data.followers.filter(f=>f.account===a.name&&(!f.platform||f.platform===a.platform)&&validDate(f.date)&&Number.isFinite(f.followers)&&f.followers>=0),verified=raw.filter(f=>!f.dateInferred),eligible=verified.filter(f=>f.date<=filters.end),inPeriod=eligible.filter(f=>f.date>=filters.start),latestDate=inPeriod.map(f=>f.date).sort().at(-1),latest=latestDate?latestFollower(inPeriod.filter(f=>f.date===latestDate)):undefined,prior=latestFollower(verified.filter(f=>f.date<filters.start));
  const rows=monthKeys(filters.start,filters.end).map(month=>{const group=inPeriod.filter(f=>f.date.startsWith(month)),date=group.map(f=>f.date).sort().at(-1),snapshot=date?latestFollower(group.filter(f=>f.date===date)):undefined;return {month,followers:snapshot?.followers??null,date:snapshot?.date||'',growth:null as number|null};});
- for(let i=1;i<rows.length;i++)if(rows[i].followers!==null&&rows[i-1].followers!==null)rows[i].growth=rows[i].followers!-rows[i-1].followers!;
+ for(const row of rows){const priorMonth=previousFollowerMonth(row.month),priorMonthRecord=latestFollower(verified.filter(f=>f.date.startsWith(priorMonth)));if(row.followers!==null&&priorMonthRecord)row.growth=row.followers-priorMonthRecord.followers;}
  const changes=rows.filter(r=>r.growth!==null),avg=mean(changes.map(r=>r.growth!)),variance=avg!==null&&changes.length>=3?mean(changes.map(r=>(r.growth!-avg)**2)):null,sd=variance!==null?Math.sqrt(variance):null;
  return {...a,latest,prior,change:latest&&prior?latest.followers-prior.followers:null,rows,excludedInferred:raw.filter(f=>f.dateInferred&&f.date>=filters.start&&f.date<=filters.end).length,conflicts:[...new Set(inPeriod.map(f=>f.date))].filter(date=>!latestFollower(inPeriod.filter(f=>f.date===date))).length,unusual:sd&&changes.length>=3?changes.filter(r=>Math.abs(r.growth!-avg!)>2*sd):[]};
  });

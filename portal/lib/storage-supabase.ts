@@ -6,7 +6,7 @@ import {recycleStorage} from './recycle-bin';
 import {supabaseRPC,type SupabaseEnvironment} from './supabase-client';
 export function getSupabaseStorage(env:SupabaseEnvironment,fetcher:typeof fetch=fetch):Storage{
  const rpc=supabaseRPC(env,fetcher);return requestStorage(masterStorage(recycleStorage(requestStorage({
- async insertPublicMonthlySelection(record){return rpc<StoredRecord>('portal_freeze_public_month',{entry:record});},
+ async insertPublicMonthlySelection(record){return rpc<StoredRecord>(record.payload.version===2?'portal_freeze_public_month_top_six':'portal_freeze_public_month',{entry:record});},
  async readRecordsByIds(ids){return ids.length?rpc<StoredRecord[]>('portal_read_records_by_ids',{record_ids:[...ids]}):[];},
  async readReportIndex(){return rpc<ReportIndexRow[]>('portal_read_report_index');},
  async readRecord(id){return rpc<StoredRecord|null>('portal_read_record',{record_id:id});},

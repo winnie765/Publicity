@@ -16,7 +16,7 @@ const cachedPublishedSnapshot=unstable_cache(async(displayMonth:string)=>{
  let timings={readMs:0,transformMs:0};
  const data=await publicPortalData(getStorage(),undefined,false,value=>{timings=value;},true);
  return {data,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex'),generatedAt:new Date().toISOString(),timings:{...timings,totalMs:performance.now()-started}};
-},['published-public-site-v3-two-showcases'],{tags:[publicSiteCacheTag],revalidate:publicSiteCacheSeconds});
+},['published-public-site-v4-monthly-top-six'],{tags:[publicSiteCacheTag],revalidate:publicSiteCacheSeconds});
 
 /** Called only after an authorised successful write; draft previews never use this cache. */
 export function invalidatePublishedPublicData(){
