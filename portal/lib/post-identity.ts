@@ -11,7 +11,7 @@ export function platformPostIdentity(post:Pick<Post,'platform'|'url'|'original_p
   if(platform==='instagram'&&host==='instagram.com')id=u.pathname.match(/^\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
   if(platform==='facebook'&&host==='facebook.com'){
    id=u.searchParams.get('story_fbid')||u.searchParams.get('fbid')||u.pathname.match(/\/(?:posts|videos|reel)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
-   if(!id&&u.pathname==='/watch/')id=u.searchParams.get('v')||undefined;
+   if(!id&&/^\/watch\/?$/.test(u.pathname))id=u.searchParams.get('v')||undefined;
    if(!id){const share=u.pathname.match(/^\/share\/(?:p|r|v)\/([A-Za-z0-9_-]+)\/?$/);if(share)id='share-link:'+share[1];}
   }
   if(platform==='facebook'&&host==='fb.watch'){const watch=u.pathname.match(/^\/([A-Za-z0-9_-]+)\/?$/);if(watch)id='watch-link:'+watch[1];}

@@ -1,8 +1,6 @@
 import type {Post} from '../app/model';
 import {normalisedPostUrl,samePublishedPost} from './post-identity';
 const text=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const names=(p:Post)=>new Set((p.collaborating_with||'').split(';').map(text).filter(Boolean));
-const similar=(a:string,b:string)=>{const x=new Set(text(a).split(' ').filter(s=>s.length>2)),y=new Set(text(b).split(' ').filter(s=>s.length>2));return x.size>=2&&y.size>=2&&[...x].filter(v=>y.has(v)).length/Math.max(x.size,y.size)>=.65;};
 export function collaborationMembers(post:Post,posts:Post[]):Post[]{
  const all=[...posts.filter(p=>p.id!==post.id),post],graph=new Map<string,Set<string>>();
  for(const row of all)for(const id of row.linked_post_ids||[]){if(!graph.has(row.id))graph.set(row.id,new Set());if(!graph.has(id))graph.set(id,new Set());graph.get(row.id)!.add(id);graph.get(id)!.add(row.id);}
@@ -17,10 +15,8 @@ export function collaborationMatches(post:Post,posts:Post[]):CollaborationMatch[
   if(confirmed)reasons.push('Same platform post identity');
   const url=normalisedPostUrl(post);if(!confirmed&&url&&row.platform===post.platform&&url===normalisedPostUrl(row))reasons.push('Matching URL; verify publication identity');
   if(members.has(row.id))reasons.push('Linked collaboration');
-  const days=Math.abs(Date.parse(post.date)-Date.parse(row.date))/86400000,near=Number.isFinite(days)&&days<=7;
-  const title=similar(post.title,row.title),caption=similar(post.description||'',row.description||''),stakeholder=[...names(post)].some(n=>names(row).has(n));
-  const exact=!!text(post.title)&&text(post.title)===text(row.title)&&post.date===row.date&&post.account===row.account&&post.platform===row.platform;
-  if(near&&(title||caption)||exact){reasons.push('Similar '+(title||exact?'title':'caption')+' within seven days');if(stakeholder)reasons.push('Shared configured stakeholder names');}
+  const exact=!!text(post.title)&&text(post.title)===text(row.title)&&post.date===row.date&&post.account===row.account&&post.brand===row.brand&&post.platform===row.platform;
+  if(!normalisedPostUrl(post)&&!normalisedPostUrl(row)&&exact)reasons.push('Matching title, brand, account and date without source URLs; confirm whether this is a separate post');
   if(!reasons.length)return [];
   return [{post:row,confirmed,reasons}];
  }).sort((a,b)=>Number(b.confirmed)-Number(a.confirmed)||a.post.id.localeCompare(b.post.id));

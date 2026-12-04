@@ -1,4 +1,4 @@
-console.log('Review browser PID',process.pid);
+﻿console.log('Review browser PID',process.pid);
 import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import {createHmac,randomUUID} from 'node:crypto';import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';import {testCompiler} from './test-support/compiler.mjs';
 const root=process.cwd(),password='isolated-dashboard-test-'+randomUUID(),base='http://127.0.0.1:3143',download=path.resolve('.sites-runtime/dashboard-downloads');fs.mkdirSync(download,{recursive:true});
@@ -37,16 +37,16 @@ const linkCheck='[...document.querySelectorAll(".linked-collaboration input[type
 await click(linkCheck);
 const save='[...document.querySelectorAll("button")].find(e=>e.textContent.trim()==="Save Record")';
 await click(save);
-await wait('document.body.textContent.includes("Possible Existing Collaboration Post")');
-await click('[...document.querySelectorAll("button")].find(e=>e.textContent.trim()==="Record Separate Publication")');
-await click(save);
+assert(!await evaluate('document.body.textContent.includes("Possible Duplicate Post")'),'Distinct source identities must not prompt a title-based collaboration review');
+
 await wait('!document.querySelector(".records-editor")');
 const row=(await store.readRecords(['posts'])).find(r=>r.id==='b-glow');assert(row.payload.linked_brand_ids.includes('master-brands-seen'));assert.equal(row.payload.likes,10);assert.equal((await store.readRecords(['posts'])).length,3);
 await send('Page.navigate',{url:base+'/workspace/posts?edit=b-glow'});await wait('document.querySelector(".linked-collaboration")');
 for(const size of [{width:1440,height:950},{width:390,height:844}]){await send('Emulation.setDeviceMetricsOverride',{...size,deviceScaleFactor:1,mobile:size.width<500});await new Promise(r=>setTimeout(r,250));const layout=await evaluate('(()=>{const e=document.querySelector(".records-editor");return {client:e.clientWidth,scroll:e.scrollWidth}})()');assert(layout.scroll<=layout.client+2,'No horizontal editor overflow');await evaluate('document.querySelector(".linked-collaboration").scrollIntoView({block:"center"})');const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('.sites-runtime/collaboration-'+size.width+'.png',Buffer.from(shot.data,'base64'));}
 await evaluate('(()=>{const input=document.querySelector(".publishing-original-link input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"https://facebook.com/SEEN/posts/111");input.dispatchEvent(new Event("input",{bubbles:true}));})()');
-await click(save);await wait('document.body.textContent.includes("This platform post already exists")');assert(await evaluate('document.body.textContent.includes("Edit Existing Post")'));assert(!await evaluate('[...document.querySelectorAll("button")].some(e=>e.textContent.trim()==="Record Separate Post")'));assert.equal((await store.readRecords(['posts'])).find(r=>r.id==='b-glow').payload.original_post_url,'https://facebook.com/GLOW/posts/222');
+await click(save);await wait('document.body.textContent.includes("This social media post has already been recorded")');assert(await evaluate('document.body.textContent.includes("Edit Existing Post")'));assert(!await evaluate('[...document.querySelectorAll("button")].some(e=>e.textContent.trim()==="Record Separate Post")'));assert.equal((await store.readRecords(['posts'])).find(r=>r.id==='b-glow').payload.original_post_url,'https://facebook.com/GLOW/posts/222');
 await send('Page.navigate',{url:base+'/workspace/posts?brand=SEEN&attribution=linked'});await wait('document.querySelectorAll(".records-list-item").length===1');assert(await evaluate('document.querySelector(".records-list-item").textContent.includes("Facebook GLOW")'));assert(await evaluate('document.querySelector(".records-list-item").textContent.includes("linked record; not separately published by this brand")'));
 console.log('PASS: desktop/mobile internal brand linking and cross-brand library filtering, collaboration editor, active stakeholder options, related-post selection, review dialog, independent saved metrics, no duplicated records and responsive layout. Browser API calls used isolated in-memory SQLite.');
 assert.equal(geminiCalls,0);
 }finally{ws?.close();browser?.kill();server.kill();sql.close();}
+

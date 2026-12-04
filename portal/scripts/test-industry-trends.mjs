@@ -11,11 +11,11 @@ const {getStorage}=await mod('lib/storage-d1.ts'),lib=await mod('lib/industry-tr
 const now=new Date('2026-11-16T04:00:00Z');
 const feed=(s,title='Senior health and digital safety',date='Mon, 16 Nov 2026 02:00:00 GMT')=>`<rss><channel><item><title>${title}</title><link>${s.site}one</link><pubDate>${date}</pubDate><description>Community care and scam awareness</description></item></channel></rss>`;
 const fetcher=async url=>new Response(feed(sources.find(s=>s.url===url)),{headers:{etag:'test'}});
-assert.equal(sources.length,6);assert.equal(sources.filter(s=>s.region==='Singapore').length,3);
+assert.equal(sources.length,8);assert.equal(sources.filter(s=>s.region==='Singapore').length,5);assert.equal(sources.find(s=>s.id==='zaobao').method,'manual');
 assert.throws(()=>parse('<!DOCTYPE x><rss/>',sources[0],now));assert.throws(()=>parse('<html>not a feed</html>',sources[0],now));
 assert.equal(parse(feed(sources[0],'Health','2026-02-30'),sources[0],now).length,0);
 assert.equal(parse('<feed><entry><title>Health</title><link href="https://www.who.int/a"/><updated>2026-11-16</updated></entry></feed>',sources[0],now).length,0);
-assert.equal(parse('<feed><entry><title>Health</title><link href="https://www.who.int/a"/><published>2026-11-16T02:00:00Z</published></entry></feed>',sources[0],now).length,1);
+assert.equal(parse('<feed><entry><title>Older adults and healthy ageing</title><link href="https://www.who.int/a"/><published>2026-11-16T02:00:00Z</published></entry></feed>',sources[0],now).length,1);
 assert.equal(parse(feed(sources[3],'Unrelated announcement').replace('Community care and scam awareness','Unrelated'),sources[3],now).length,0);
 assert.equal(parse(feed(sources[0]).replace(sources[0].site+'one','https://evil.test/a'),sources[0],now).length,0);
 let calls=0;
@@ -23,7 +23,7 @@ const concurrent=await Promise.all([refresh(getStorage(),async u=>{calls++;await
 assert.equal(calls,6,'atomic inserts prevent overlapping refreshes');assert(concurrent.some(s=>s.outcome==='busy'));
 let snapshot=await lib.readIndustryTrends(getStorage());assert.equal(snapshot.articles.length,6);assert.equal(snapshot.newItems,6);
 assert.equal(select(snapshot,{},now).length,3);assert.equal(select(snapshot,{region:'International'},now).length,3);assert.equal(select(snapshot,{region:'All Regions',days:1},now).length,6);assert.throws(()=>lib.trendFilters({days:90}));
-assert.equal(select(snapshot,{region:'Singapore',source:'moh-sg'},now).length,1);assert.equal(select(snapshot,{region:'Singapore',topic:'Scam Awareness & Digital Safety'},now).length,3);assert.equal(select(snapshot,{region:'Singapore',topic:'not recorded'},now).length,0);
+assert.equal(select(snapshot,{region:'Singapore',source:'moh-sg'},now).length,1);assert.equal(select(snapshot,{region:'Singapore',topic:'Active Ageing and Community Care'},now).length,3);assert.equal(select(snapshot,{region:'Singapore',topic:'not recorded'},now).length,0);
 assert.equal((await refresh(getStorage(),async()=>{throw Error('adjacent slot must stay locked')},new Date(+now+300000))).outcome,'busy');
 assert.equal(select({...snapshot,articles:[{...snapshot.articles[0],date:'2026-11-16',datePrecision:'day'}]},{region:'All Regions',days:1},now).length,0);
 await refresh(getStorage(),async()=>{throw Error('should use cache')},now);

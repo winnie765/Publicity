@@ -5,7 +5,7 @@ import {postMetricKeys,metricReading,type PostMetricKey} from './post-measuremen
 const norm=(s:unknown)=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const knownDate=(s:unknown):string|null=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(s)||!Number.isFinite(Date.parse(s))||new Date(s.slice(0,10)+'T12:00:00Z').toISOString().slice(0,10)!==s.slice(0,10))return null;return new Date(s).toISOString();};
 const url=(p:Post)=>{const raw=originalPostUrl(p);if(!raw)return '';try{const u=new URL(raw);u.hash='';for(const k of [...u.searchParams.keys()])if(k.startsWith('utm_'))u.searchParams.delete(k);return u.toString().replace(/\/$/,'');}catch{return '';}};
-const identity=(p:Post)=>[norm(p.platform),norm(p.account),p.date,norm(p.title)].join('|');
+const identity=(p:Post)=>[norm(p.platform),norm(p.account),norm(p.brand),p.date,norm(p.title)].join('|');
 const natural=(p:Post)=>!!norm(p.account)&&!/(unspecified|unclassified)/i.test(p.account)&&!!norm(p.title);
 function hash(s:string){let a=2166136261,b=5381;for(const c of s){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b,33)^c.charCodeAt(0);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
 export type ImportRowReview={id:string;title:string;outcome:'added'|'updated'|'unchanged'|'review';changed:string[];preserved:string[];reason:string;uncertain:boolean};
@@ -14,8 +14,10 @@ export function reconcileImportedPosts(input:Post[],existing:Post[]){
  for(const incoming of input){
   const row:ImportRowReview={id:incoming.id,title:incoming.title,outcome:'added',changed:[],preserved:[],reason:'',uncertain:false};
   const direct=working.find(p=>p.id===incoming.id),u=url(incoming),urls=(u||platformPostIdentity(incoming))?working.filter(p=>p.platform===incoming.platform&&(samePublishedPost(p,incoming)||!!u&&url(p)===u)):[],keys=natural(incoming)?working.filter(p=>natural(p)&&identity(p)===identity(incoming)&&!(platformPostIdentity(p)&&platformPostIdentity(incoming)&&!samePublishedPost(p,incoming))):[];
-  const matches=direct?[direct]:urls.length?urls:keys;
-  if(direct&&platformPostIdentity(direct)&&platformPostIdentity(incoming)&&!samePublishedPost(direct,incoming)||matches.length>1||matches[0]&&norm(matches[0].account)!==norm(incoming.account)||direct&&(direct.platform!==incoming.platform||norm(direct.account)!==norm(incoming.account))||direct&&urls.some(p=>p.id!==direct.id)||urls.length===1&&keys.some(p=>p.id!==urls[0].id)){
+  const reliableDirect=direct&&!(incoming.import_identity_generated&&!u&&!platformPostIdentity(incoming)&&incoming.platform!=='Workvivo');
+  if(!reliableDirect&&!urls.length&&keys.length&&incoming.platform!=='Workvivo'){row.outcome='review';row.reason='Title, brand, account and date alone cannot verify a post. Add its original post URL or the saved Record_ID before updating metrics; no record was overwritten.';rows.push(row);continue;}
+  const matches=reliableDirect?[direct]:urls.length?urls:incoming.platform==='Workvivo'?keys:[];
+  if(direct&&platformPostIdentity(direct)&&platformPostIdentity(incoming)&&!samePublishedPost(direct,incoming)||matches.length>1||matches[0]&&(norm(matches[0].account)!==norm(incoming.account)||norm(matches[0].brand)!==norm(incoming.brand))||direct&&(direct.platform!==incoming.platform||norm(direct.account)!==norm(incoming.account))||direct&&urls.some(p=>p.id!==direct.id)||urls.length===1&&keys.some(p=>p.id!==urls[0].id)){
    row.outcome='review';row.reason='Ambiguous identity or conflicting ID/account/URL. No changes applied; correct the source identifiers.';rows.push(row);continue;
   }
   const prior=matches[0];if(prior&&prior.id!==incoming.id)duplicates++;

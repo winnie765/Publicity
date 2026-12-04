@@ -1,0 +1,33 @@
+-- Extend existing identity protection to Facebook /watch?v= and /watch/?v=. No record rewrite.
+CREATE OR REPLACE FUNCTION public.portal_post_identity(p jsonb) RETURNS text
+LANGUAGE plpgsql IMMUTABLE SET search_path = pg_catalog, public AS $$
+DECLARE platform text := lower(p->>'platform'); u text := split_part(btrim(coalesce(p->>'original_post_url',p->>'url','')),'#',1); m text[]; identity text;
+BEGIN
+ IF platform NOT IN ('facebook','instagram') THEN RETURN NULL; END IF;
+ IF platform='instagram' THEN
+  m:=regexp_match(u,'^https?://(www\.)?instagram\.com/(p|reel|reels|tv)/([A-Za-z0-9_-]+)/?([?].*)?$','i');
+  IF m IS NOT NULL THEN identity:=m[3]; END IF;
+ ELSIF u ~* '^https?://(www\.|m\.|mbasic\.)?facebook\.com/' THEN
+  m:=regexp_match(u,'[?&]story_fbid=([A-Za-z0-9_-]+)');
+  IF m IS NULL THEN m:=regexp_match(u,'[?&]fbid=([A-Za-z0-9_-]+)'); END IF;
+  IF m IS NOT NULL THEN identity:=m[1]; ELSE
+   m:=regexp_match(u,'/(posts|videos|reel)/([A-Za-z0-9_-]+)/?([?].*)?$');
+   IF m IS NOT NULL THEN identity:=m[2]; END IF;
+  END IF;
+  IF identity IS NULL AND u ~* '^https?://(www\.|m\.|mbasic\.)?facebook\.com/watch/?([?]|$)' THEN
+   m:=regexp_match(u,'[?&]v=([A-Za-z0-9_-]+)');IF m IS NOT NULL THEN identity:=m[1]; END IF;
+  END IF;
+  IF identity IS NULL THEN
+   m:=regexp_match(u,'/share/(p|r|v)/([A-Za-z0-9_-]+)/?([?].*)?$');IF m IS NOT NULL THEN identity:='share-link:'||m[2]; END IF;
+  END IF;
+ ELSIF u ~* '^https?://fb\.watch/' THEN
+  m:=regexp_match(u,'^https?://fb\.watch/([A-Za-z0-9_-]+)/?([?].*)?$','i');IF m IS NOT NULL THEN identity:='watch-link:'||m[1]; END IF;
+ END IF;
+ identity:=coalesce(identity,nullif(p->>'platform_post_id',''));
+ IF identity IS NULL THEN RETURN NULL; END IF;
+ RETURN platform||':'||identity;
+END $$;
+
+-- The immutable function backs an expression index; refresh existing index keys.
+REINDEX INDEX public.portal_post_identity_lookup;
+

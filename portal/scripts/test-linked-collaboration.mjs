@@ -27,7 +27,7 @@ assert(!samePublishedPost(seen,glow));assert(!samePublishedPost(seen,ig));
 assert.equal(platformPostIdentity({...seen,url:'https://facebook.com/seen',original_post_url:'https://facebook.com/seen'}),null);
 assert.equal(platformPostIdentity({...seen,url:'https://example.com/posts/12345',original_post_url:'https://example.com/posts/12345'}),null);
 assert.equal(platformPostIdentity({...seen,original_post_url:'',url:'',platform_post_id:'12345'}),'facebook:12345');
-assert(collaborationMatches(glow,[seen]).some(m=>!m.confirmed));
+assert.equal(collaborationMatches(glow,[seen]).length,0,'Matching titles across brands do not suggest collaborations');
 assert(!collaborationMatches({...glow,title:'Different programme entirely',description:''},[seen]).length);
 assert(collaborationMatches({...glow,original_post_url:seen.original_post_url},[seen])[0].confirmed);
 assert(!collaborationMatches({...glow,date:'2026-01-01'},[seen]).length);
@@ -35,7 +35,7 @@ const records=new Map([['configuration',{id:'configuration',kind:'config',payloa
 const store={readRecords:async kinds=>structuredClone([...records.values()].filter(r=>!kinds||kinds.includes(r.kind))),readAudit:async()=>structuredClone(audit),apply:async changes=>{for(const c of changes){if(c.type==='upsert'||c.type==='insert')records.set(c.record.id,structuredClone(c.record));else if(c.type==='audit')audit.push(c.entry);else if(c.type==='delete')records.delete(c.id);else throw Error('Unexpected mutation in isolated test: '+c.type);}}};
 await applyDataAction(store,{action:'upsert',kind:'posts',items:[seen]});
 const before=structuredClone([...records.values()]);
-await assert.rejects(()=>applyDataAction(store,{action:'upsert',kind:'posts',items:[{...seen,id:'duplicate'}]}),/already exists/);
+await assert.rejects(()=>applyDataAction(store,{action:'upsert',kind:'posts',items:[{...seen,id:'duplicate'}]}),/already been recorded/);
 assert.deepEqual([...records.values()],before);
 await applyDataAction(store,{action:'upsert',kind:'posts',items:[{...glow,linked_post_ids:[seen.id]}]});
 await applyDataAction(store,{action:'upsert',kind:'posts',items:[{...ig,linked_post_ids:[glow.id]}]});
