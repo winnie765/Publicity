@@ -1,0 +1,4 @@
+import {workspaceGuard} from '../../../lib/workspace-security';
+import {getStorage} from '../../../lib/storage';
+export const dynamic='force-dynamic';
+export async function GET(request:Request){const denied=await workspaceGuard(request);if(denied)return denied;const postId=new URL(request.url).searchParams.get('postId');if(!postId||!/^[a-zA-Z0-9_-]{1,100}$/.test(postId))return Response.json({error:'Choose a saved post.'},{status:400});try{const rows=await getStorage().readRecords(['posts','workvivo_metric_snapshot']);if(!rows.some(r=>r.kind==='posts'&&r.id===postId))return Response.json({error:'Post not found.'},{status:404});return Response.json({history:rows.filter(r=>r.kind==='workvivo_metric_snapshot'&&r.payload.postId===postId).map(r=>r.payload).sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt))},{headers:{'Cache-Control':'private, no-store'}});}catch{return Response.json({error:'Workvivo metric history could not be loaded. Try again.'},{status:503});}}

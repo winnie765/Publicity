@@ -1,10 +1,11 @@
+import {workvivoUrlIdentity} from './workvivo-metrics';
 import {samePublishedPost,platformPostIdentity} from './post-identity';
 import type {Post} from '../app/model';
 import {originalPostUrl} from './original-post-url';
 import {postMetricKeys,metricReading,type PostMetricKey} from './post-measurements';
 const norm=(s:unknown)=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const knownDate=(s:unknown):string|null=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(s)||!Number.isFinite(Date.parse(s))||new Date(s.slice(0,10)+'T12:00:00Z').toISOString().slice(0,10)!==s.slice(0,10))return null;return new Date(s).toISOString();};
-const url=(p:Post)=>{const raw=originalPostUrl(p);if(!raw)return '';try{const u=new URL(raw);u.hash='';for(const k of [...u.searchParams.keys()])if(k.startsWith('utm_'))u.searchParams.delete(k);return u.toString().replace(/\/$/,'');}catch{return '';}};
+const url=(p:Post)=>{const raw=originalPostUrl(p);if(!raw)return '';if(p.platform==='Workvivo'){const verified=workvivoUrlIdentity(raw);if(verified)return verified;}try{const u=new URL(raw);u.hash='';for(const k of [...u.searchParams.keys()])if(k.startsWith('utm_'))u.searchParams.delete(k);return u.toString().replace(/\/$/,'');}catch{return '';}};
 const identity=(p:Post)=>[norm(p.platform),norm(p.account),norm(p.brand),p.date,norm(p.title)].join('|');
 const natural=(p:Post)=>!!norm(p.account)&&!/(unspecified|unclassified)/i.test(p.account)&&!!norm(p.title);
 function hash(s:string){let a=2166136261,b=5381;for(const c of s){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b,33)^c.charCodeAt(0);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
@@ -13,7 +14,8 @@ export function reconcileImportedPosts(input:Post[],existing:Post[]){
  const rows:ImportRowReview[]=[],posts:Post[]=[],ids=new Map<string,string>(),working=[...existing],writes=new Map<string,Post>();let duplicates=0;
  for(const incoming of input){
   const row:ImportRowReview={id:incoming.id,title:incoming.title,outcome:'added',changed:[],preserved:[],reason:'',uncertain:false};
-  const direct=working.find(p=>p.id===incoming.id),u=url(incoming),urls=(u||platformPostIdentity(incoming))?working.filter(p=>p.platform===incoming.platform&&(samePublishedPost(p,incoming)||!!u&&url(p)===u)):[],keys=natural(incoming)?working.filter(p=>natural(p)&&identity(p)===identity(incoming)&&!(platformPostIdentity(p)&&platformPostIdentity(incoming)&&!samePublishedPost(p,incoming))):[];
+  const direct=working.find(p=>p.id===incoming.id),u=url(incoming),urls=(u||platformPostIdentity(incoming))?working.filter(p=>p.platform===incoming.platform&&(samePublishedPost(p,incoming)||!!u&&url(p)===u)):[],keys=natural(incoming)?working.filter(p=>natural(p)&&identity(p)===identity(incoming)&&!(u&&url(p)&&url(p)!==u)&&!(platformPostIdentity(p)&&platformPostIdentity(incoming)&&!samePublishedPost(p,incoming))):[];
+  if(incoming.platform==='Workvivo'&&!direct&&!urls.length&&!keys.length){row.outcome='review';row.reason='New standalone Workvivo posts are not created. Link an existing Facebook or Instagram post and enter its separate Workvivo measurements. Historical native records remain preserved.';rows.push(row);continue;}
   const reliableDirect=direct&&!(incoming.import_identity_generated&&!u&&!platformPostIdentity(incoming)&&incoming.platform!=='Workvivo');
   if(!reliableDirect&&!urls.length&&keys.length&&incoming.platform!=='Workvivo'){row.outcome='review';row.reason='Title, brand, account and date alone cannot verify a post. Add its original post URL or the saved Record_ID before updating metrics; no record was overwritten.';rows.push(row);continue;}
   const matches=reliableDirect?[direct]:urls.length?urls:incoming.platform==='Workvivo'?keys:[];

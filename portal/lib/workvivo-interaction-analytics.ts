@@ -2,8 +2,8 @@ import type {Dataset} from '../app/model';
 import {workvivoPosts} from './workvivo-posts';
 import type {WorkvivoInteraction} from './workvivo-interaction-types';
 export function workvivoInteractionRows(data:Dataset):WorkvivoInteraction[]{
- const native=new Set(data.posts.filter(post=>post.platform==='Workvivo').map(post=>post.id));
- return [...(data.workvivoInteractions||[]),...data.interactions.filter(row=>native.has(row.postId)).map(row=>({id:row.id,postId:row.postId,stakeholder_id:row.stakeholder_id,stakeholder:row.stakeholder,interactionType:row.type,date:row.date,notes:'',count:row.count,legacy:true}))];
+ const owners=new Map(data.posts.filter(p=>p.workvivo_record_id).map(p=>[p.workvivo_record_id,p.id]));const native=new Set([...data.posts.filter(post=>post.platform==='Workvivo').map(post=>post.id),...owners.keys()]);
+ return [...(data.workvivoInteractions||[]),...data.interactions.filter(row=>native.has(row.postId)).map(row=>({id:row.id,postId:row.postId,stakeholder_id:row.stakeholder_id,stakeholder:row.stakeholder,interactionType:row.type,date:row.date,notes:'',count:row.count,legacy:true}))].map(row=>({...row,postId:owners.get(row.postId)||row.postId}));
 }
 export function workvivoInteractionSummary(data:Dataset,start?:string,end?:string){
  const posts=workvivoPosts(data.posts.filter(post=>post.status!=='draft')),byId=new Map(posts.map(post=>[post.id,post]));

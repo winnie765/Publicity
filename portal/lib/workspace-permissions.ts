@@ -44,7 +44,7 @@ export async function accountRequestAllowed(request:Request,account:WorkspaceAcc
  if(/\/api\/(industry-trends|public-post-intelligence)(\/|$)/.test(path))return has('industry');
 
  if(/\/api\/(intelligence|advisor|content-writing|content-studio|content-intelligence|social-analyst|dashboard-intelligence|dashboard-creator)(\/|$)/.test(path))return has('ai');
- if(/\/api\/(post-content|workvivo-interactions)(\/|$)/.test(path))return has('posts');
+ if(/\/api\/(post-content|workvivo-interactions|workvivo-metrics)(\/|$)/.test(path))return has('posts');
  return false;
 }
 function kindAllowed(kind:string,has:(permission:StaffPermission)=>boolean){
