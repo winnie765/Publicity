@@ -1,7 +1,5 @@
 .follower-platform-overview{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;max-width:100%;gap:26px;margin:24px 0 28px}
 .follower-observation-note{display:block;max-width:230px;margin-top:5px;font-size:11px;line-height:1.6;color:var(--muted)}
-.follower-period-toolbar>.field{min-width:160px;flex:1}
-.followers-dashboard .modal input[type=month]{width:100%;min-height:44px}
 .follower-platform-section{width:100%;min-width:0;max-width:100%}
 .follower-platform-heading{display:flex;align-items:center;gap:13px;margin-bottom:19px}
 .follower-platform-heading h2{font-size:22px;letter-spacing:-.4px;color:var(--dark)}
@@ -23,22 +21,11 @@
 
 .follower-platform-chart{width:100%;min-width:0;max-width:100%;margin-top:18px;padding:18px}.follower-platform-chart .labelled-trend{min-width:0;max-width:100%}.follower-account-toggles{display:flex;flex-wrap:wrap;gap:14px 24px;border:0;padding:0;margin:0 0 25px}.follower-account-toggles legend{font-size:12px;color:var(--muted);margin-bottom:14px}.follower-account-toggles label{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dark);cursor:pointer}.follower-account-toggles input{accent-color:var(--green);width:17px;height:17px}
 
-/* Compact reporting toolbar: scoped to the Followers page only. */
-.follower-period-filters{padding:16px 20px;margin-bottom:20px;overflow:visible}
-.follower-period-filters>h3{font-size:14px;margin:0 0 12px}
-.follower-period-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}
-.follower-period-toolbar>.date-filter,.follower-period-toolbar .date-filter-fields{display:contents}
-.follower-period-toolbar .date-filter-heading{display:none}
-.follower-period-toolbar .date-filter-field{width:100%;min-width:0;max-width:none}
-.follower-period-toolbar .date-filter-field>label{font-size:11px;line-height:16px;margin:0 0 6px}
-.follower-period-toolbar .date-quick-section{margin:0;padding:0;border:0;min-width:0;width:auto;clear:none}
-.follower-period-toolbar .date-preset-dropdown{max-width:none;gap:6px;line-height:16px}
-.follower-period-toolbar .date-filter-input,.follower-period-toolbar .themed-select-trigger,.follower-period-toolbar .follower-period-reset{height:44px;min-height:44px}
-.follower-period-toolbar .date-filter-input input{font-size:12px}
-.follower-period-toolbar .follower-period-reset{padding:10px 16px;border-radius:12px}
-.follower-period-toolbar .date-filter-error{grid-column:1/-1;margin:0}
-@media(max-width:900px){.follower-period-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.follower-period-toolbar .follower-period-reset{justify-self:end}}
-@media(max-width:480px){.follower-period-filters{padding:14px 16px}.follower-period-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:12px 10px}.follower-period-toolbar .date-filter-field{grid-column:1/-1}}
+/* Same filter structure and styling as the Executive Dashboard, with two account fields. */
+.follower-period-filters .month-picker-trigger{font-weight:400}
+@media(min-width:601px) and (max-width:900px){.follower-period-filters .reporting-month-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.follower-period-filters .reporting-month-controls>label{grid-column:1/-1}}
+.follower-period-filters .filters-top-row{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+@media(max-width:600px){.follower-period-filters .filters-top-row,.follower-period-filters .reporting-month-controls{display:grid;grid-template-columns:minmax(0,1fr)}}
 .follower-account-selector{margin-bottom:20px}.follower-account-selector-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.follower-account-selector-heading h3{font-size:13px;font-weight:600}.follower-account-selector-heading>span{font-size:11px;color:var(--muted)}.follower-account-chips{display:flex;flex-wrap:wrap;gap:9px}.follower-account-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:40px;border:1px solid var(--line);border-radius:24px;background:var(--white);color:var(--muted);font-size:12px;line-height:1.5;text-align:left;transition:background .15s,border-color .15s}.follower-account-chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.follower-account-chip:hover{border-color:var(--green)}.follower-account-chip:focus-visible{outline:2px solid var(--green);outline-offset:3px}.follower-chip-indicator{display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;flex-shrink:0}.follower-chart-empty{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:28px 18px;border:1px dashed var(--line);border-radius:14px;background:var(--white)}.follower-chart-empty>svg{color:var(--green)}.follower-chart-empty h3{font-size:15px;font-weight:600;line-height:1.6}.follower-chart-empty p{font-size:12px;color:var(--muted)}.follower-history-info{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;line-height:1.6;margin-top:14px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--green) 5%,var(--white))}.follower-history-info svg{flex-shrink:0;color:var(--green)}@media(max-width:600px){.follower-account-selector-heading{align-items:flex-start;flex-wrap:wrap}.follower-account-chip{max-width:100%;overflow-wrap:anywhere}.follower-chart-empty{padding:22px 14px}}@media(prefers-reduced-motion:reduce){.follower-account-chip{transition:none}}
 
 .follower-growth-chart-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-bottom:24px}.follower-growth-chart-stack>.card{min-width:0;margin-bottom:0}.follower-history-toggle{flex-shrink:0;white-space:nowrap}

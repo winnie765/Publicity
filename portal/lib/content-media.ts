@@ -10,7 +10,9 @@ export const maxGalleryImages=20;
 export function assetKey(value:string){const match=/^\/api\/media\?key=([^&]+)$/.exec(value);if(!match)return '';try{const key=decodeURIComponent(match[1]);return /^(facebook|instagram|workvivo|stories|events|community-highlights|homepage|programmes|partners|general)\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|mov|webm)$/.test(key)?key:''}catch{return ''}}
 export function safeContentImage(value:string){if(!value)return '';if(/^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(value))return value;if(assetKey(value))return /\.(mp4|mov|webm)$/.test(assetKey(value))?'':value;try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 export function validateGallery(value:unknown):GalleryImage[]{if(value===undefined)return [];if(!Array.isArray(value)||value.length>maxGalleryImages)throw Error('Choose up to twenty gallery images.');return value.map(v=>{if(!v||typeof v.url!=='string'||v.url.length>2000||!safeContentImage(v.url)||typeof v.alt!=='string'||v.alt.length>500||v.thumbnail!==undefined&&(typeof v.thumbnail!=='string'||!safeContentImage(v.thumbnail)))throw Error('Check gallery image paths and descriptions.');return {url:v.url,alt:v.alt.trim(),...(v.thumbnail?{thumbnail:v.thumbnail}:{})}})}
-export function validateContent(value:PostContent,platform?:string,status?:string){
+export function validateContent(value:PostContent,platform?:string,_status?:string){
+ // Keep the existing call signature; image descriptions no longer depend on publishing status.
+ void _status;
  validateOriginalPostUrl(value.original_post_url);
  if(value.is_workvivo_associated!==undefined&&typeof value.is_workvivo_associated!=='boolean')throw Error('Choose a valid Workvivo association.');
  validateOriginalPostUrl(value.workvivo_url);
@@ -25,7 +27,6 @@ export function validateContent(value:PostContent,platform?:string,status?:strin
  const gallery=validateGallery(value.gallery_images);
  if(platform==='Workvivo'&&visibilityFields.some(k=>value[k]))throw Error('Workvivo posts and images remain private.');
  if(platform!=='Workvivo'&&[value.featured_image_url,value.thumbnail_url,...gallery.map(g=>g.url)].some(v=>v&&assetKey(v).startsWith('workvivo/')))throw Error('Workvivo images cannot be published as external content.');
- if(value.show_on_public_site&&status!=='draft'){if(value.featured_image_url&&!value.featured_image_alt_text?.trim())throw Error('Add a description for the featured image.');}
 }
 export function validatePublicImages(urls:string[]){if(urls.some(v=>assetKey(v).startsWith('workvivo/')))throw Error('Workvivo images remain private.');}
 
