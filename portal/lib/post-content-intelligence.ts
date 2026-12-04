@@ -21,7 +21,7 @@ export const recordedTheme=(post:Post)=>post.topic&&post.topic!=='Unclassified'?
 /** A small UI cache revision; server-side AI caching still hashes the complete evidence cryptographically. */
 export function contentRevision(posts:Post[],followers:Dataset['followers']=[]){let hash=2166136261;const add=(value:unknown)=>{const text=JSON.stringify(value);for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619)};for(const post of [...posts].sort((a,b)=>a.id.localeCompare(b.id)))add([post.id,post.date,post.status,post.platform,post.account,post.brand,post.type,post.topic,post.likes,post.comments,post.shares,post.saves,post.engagementTotal,post.views,post.reach,post.reportedMetrics,post.featuresKnown,post.features,post.metrics_updated_at,post.metrics_measured_at,post.metric_observed_at]);for(const row of [...followers].sort((a,b)=>a.id.localeCompare(b.id)))add([row.id,row.account,row.date,row.followers]);return (hash>>>0).toString(36);}
 const format=(value:number)=>new Intl.NumberFormat('en-SG',{maximumFractionDigits:2}).format(value);
-const metrics:ContentMetric[]=['engagement','views','reach','shares'];
+const metrics:ContentMetric[]=['engagement','views','shares'];
 /** Both post views use the same explicitly matched publication-month peers. */
 export function postAssessor(posts:Post[]){
  const indexes=new Map(metrics.map(metric=>[metric,matchedPeerStatistics(posts,p=>contentMetricValue(p,metric),metric==='engagement'?undefined:p=>matchedMetricPeerKey(p,metric))]));

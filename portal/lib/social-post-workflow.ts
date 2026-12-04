@@ -4,7 +4,7 @@ import type {Post} from '../app/model';
 import {postMetricKeys,metricReading,type PostMetricKey} from './post-measurements';
 export {postMetricKeys,metricReading,type PostMetricKey} from './post-measurements';
 export const socialMetricFields=(platform:string):{key:PostMetricKey;label:string}[]=>[
- ...(platform==='Facebook'?[{key:'views' as const,label:'Views'}]:[{key:'reach' as const,label:'Reach'},{key:'views' as const,label:'Views (if recorded)'}]),
+ ...(platform==='Facebook'?[{key:'views' as const,label:'Views'}]:[{key:'views' as const,label:'Views (if recorded)'}]),
  {key:'likes',label:platform==='Facebook'?'Likes / Reactions':'Likes'},{key:'comments',label:'Comments'},{key:'shares',label:'Shares'},{key:'saves',label:'Saves (if recorded)'},
  {key:'engagementTotal',label:'Reported Engagement Total (if provided)'},{key:'followersGenerated',label:'Verified Followers Generated'},{key:'incentiveCost',label:'Incentive Cost'}
 ];
