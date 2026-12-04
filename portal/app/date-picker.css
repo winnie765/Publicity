@@ -1,3 +1,21 @@
 .reporting-month-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}.reporting-month-controls label{display:grid;gap:8px}.reporting-month-controls input{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--white);color:var(--dark)}.reporting-month-controls label{flex:1 1 190px;min-width:0}.reporting-month-controls input[type=month]{width:100%;min-width:0;box-sizing:border-box;font:inherit}.reporting-month-controls>.button{flex:1 0 auto}
 .month-picker{width:100%;min-width:0}.month-picker>.month-picker-trigger{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-size:14px;text-align:left;background:var(--white);border-color:var(--line);color:var(--dark)}.month-picker-trigger:disabled{opacity:.65;cursor:not-allowed}.month-picker-heading{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:8px;align-items:center;margin-bottom:12px}.month-picker-heading .themed-select-trigger{width:100%;min-width:0}.month-picker-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.month-picker-month{min-height:42px;border:1px solid transparent;border-radius:8px;color:var(--dark);background:var(--white);font:inherit;font-size:14px}.month-picker-month:hover:not(:disabled){background:var(--paper);border-color:var(--line)}.month-picker-month[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.month-picker-month:disabled{color:var(--muted);opacity:.45;cursor:not-allowed}.month-picker :is(button,[role=combobox]):focus-visible{outline:2px solid var(--green);outline-offset:2px}.month-picker .month-picker-popup{background:var(--white);color:var(--dark);border-color:var(--line)}
 @media(max-width:600px){.field .month-picker .month-picker-popup{left:12px;right:12px;margin-inline:auto;max-width:calc(100vw - 24px)}}
+
+/* Shared calendar appearance: date fields and reporting-month controls. */
+.calendar-control>.button{width:100%;min-height:44px;justify-content:space-between;text-align:left}
+.calendar-popup{background:var(--white,#fff);color:var(--dark,#243b2e);border:1px solid var(--line,#dce5df);border-radius:16px}
+.calendar-popup .rdp-root{--rdp-accent-color:var(--green,#36765c);--rdp-today-color:var(--green,#36765c)}
+.calendar-popup .rdp-weekday{background:var(--paper,#f5f7f2);font-weight:600}
+.calendar-popup .rdp-dropdowns{gap:6px;max-width:calc(100% - 76px)}
+.calendar-popup .calendar-select{height:36px;min-height:36px;padding:6px 8px;gap:5px;font-size:13px;border-radius:12px}
+.calendar-popup .rdp-months .rdp-dropdown_root:first-child{min-width:112px}
+.calendar-popup .rdp-months .rdp-dropdown_root:last-child{min-width:76px}
+.calendar-popup .calendar-select .themed-select-value{overflow:visible;text-overflow:clip;white-space:nowrap}
+.calendar-popup>.text-button{min-height:36px;margin-right:12px;color:var(--green,#36765c)}
+.calendar-popup :is(button,[role=combobox]):focus-visible{outline:2px solid var(--green,#36765c);outline-offset:2px}
+@media(max-width:600px){.calendar-control .calendar-popup{position:fixed;inset:auto 12px auto;margin-inline:auto;top:18%;width:322px;max-width:calc(100vw - 24px);max-height:76dvh;overflow-y:auto}}
+
+.calendar-popup .rdp-dropdowns>.calendar-select{flex-shrink:0;margin-top:0}
+.calendar-popup .rdp-dropdowns>.calendar-select:first-of-type{width:116px}
+.calendar-popup .rdp-dropdowns>.calendar-select:last-of-type{width:76px}

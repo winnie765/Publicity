@@ -32,6 +32,8 @@ assert(!html.includes('aria-label="Active date range"'));
 
 assert(html.includes('Date Range'));assert(html.includes('Quick Filter'));
 assert.equal((html.match(/role="combobox"/g)||[]).length,1);
+assert(html.includes('month-picker-trigger'));
+assert(!html.includes('type="month"'));
 assert(html.includes('Custom Range'));
 assert.equal((await load('app/date-filter-utils.ts')).datePresets.length,4);
 assert(!html.includes('aria-pressed='));

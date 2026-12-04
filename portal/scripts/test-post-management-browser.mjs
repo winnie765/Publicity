@@ -47,10 +47,11 @@ await evaluate('document.querySelector(".post-secondary-filters>summary").focus(
 await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await wait('document.querySelector(".post-secondary-filters").open');
 await setInput('.post-filter-search input','Senior Wellness');await wait('document.querySelectorAll(".records-list-item").length===3');
 await pick('Platform filter','Facebook');await wait('document.querySelectorAll(".records-list-item").length===2');
-await pick('Brand filter','GLOW');await pick('Publication attribution filter','Linked collaboration');await wait('document.querySelectorAll(".records-list-item").length===1');
-assert(await evaluate('document.querySelector(".records-list-item").textContent.includes("Facebook SEEN")'));
+await pick('Brand filter','GLOW');await wait('document.querySelectorAll(".records-list-item").length===2');
+assert(await evaluate('![...document.querySelectorAll("[aria-label]")].some(e=>e.getAttribute("aria-label")==="Publication attribution filter")'));
+assert(await evaluate('[...document.querySelectorAll(".records-list-item")].some(e=>e.textContent.includes("Facebook SEEN"))'));
 // Account always means the original publishing account, including linked views.
-await pick('Account filter','Facebook GLOW');await wait('document.querySelectorAll(".records-list-item").length===0');
+await pick('Account filter','Facebook GLOW');await wait('document.querySelectorAll(".records-list-item").length===1');
 await pick('Account filter','Facebook SEEN');await wait('document.querySelectorAll(".records-list-item").length===1');
 for(const name of ['From Date','To Date']){
  await click('document.querySelector('+JSON.stringify('[aria-label="'+name+'"]')+')');await wait('document.querySelector(".calendar-popup")');
@@ -61,7 +62,7 @@ for(const name of ['From Date','To Date']){
  await click('[...document.querySelectorAll(".calendar-popup button")].find(e=>(e.getAttribute("aria-label")||"").includes("November 10")&&(e.getAttribute("aria-label")||"").includes("2026"))');await wait('!document.querySelector(".calendar-popup")');
 }
 assert.equal(await count(),1);assert(await evaluate('document.querySelector(".post-filter-count").textContent.includes("active")'));
-await pick('Publication attribution filter','Directly published');await wait('document.querySelectorAll(".records-list-item").length===0');
+await setInput('.post-filter-search input','No matching publicity title');await wait('document.querySelectorAll(".records-list-item").length===0');
 await pick('Platform filter','Instagram');assert(await evaluate('document.querySelectorAll(".post-filter-primary [role=combobox]")[1].textContent.includes("All accounts")'));
 await click(button('Reset Filters'));await wait('document.querySelectorAll(".records-list-item").length===30');assert(await evaluate('document.querySelector(".post-filter-count").textContent==="No filters applied"'));
 await click('document.querySelector(".records-header-actions .primary")');await wait('document.querySelector(".social-post-form")');assert(await evaluate('document.querySelector(".social-post-form").textContent.includes("Review & Save")'));await click('[...document.querySelectorAll(".social-post-form button")].find(e=>e.textContent.trim()==="Cancel")');await wait('!document.querySelector(".social-post-form")');
