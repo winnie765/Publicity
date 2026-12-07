@@ -1,0 +1,121 @@
+{
+  "reviewDate": "2026-12-07",
+  "implemented": true,
+  "liveSupabaseVerified": false,
+  "deployed": false,
+  "productionMutations": false,
+  "existingDatabase": "Prisma configuration; no Supabase URL/keys found locally. Existing Vercel secrets and any organisation-owned Supabase project were not inspected. Business storage adapter unchanged.",
+  "architecture": "Official Supabase Auth/SSR, server-only administrative credentials and trusted RLS-protected staff memberships. No custom password rows created in Supabase mode. Fixed eight-hour bindings keyed by verified native session ID and membership revision enforce workspace revocation independently of JWT expiry.",
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "@supabase/ssr": "0.12.7",
+    "newPaidServices": false,
+    "packageProvenance": "Official npm tarballs, SHA-512 verified. npm native fetch stalled in this environment; installed with verified registry artifacts and checked 13 lockfile dependency edges."
+  },
+  "database": {
+    "migration": "supabase/migrations/20261207000000_staff_auth.sql",
+    "target": "Approved Supabase Auth project; no Prisma migration or business data move",
+    "tables": [
+      "portal_staff_members",
+      "portal_staff_sessions",
+      "portal_staff_admin_lock",
+      "portal_staff_security_audit"
+    ],
+    "rls": "Enabled on all four tables, no anon/authenticated access, service_role-only fixed-operation RPC",
+    "passwordStorage": "Supabase Auth auth.users only; membership/session/audit tables contain no passwords or hashes",
+    "appliedToProduction": false
+  },
+  "setup": [
+    "Reuse the organisation-approved Supabase project or have authorised IT create one if none exists.",
+    "Disable provider public signup; enable email/password login and review password/security settings.",
+    "Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and server-only SUPABASE_SECRET_KEY; legacy key names are supported during transition.",
+    "Apply the Auth-project migration through the approved process.",
+    "Run node scripts/supabase-staff-admin.mjs bootstrap, or explicit bootstrap-existing for a verified existing Auth UUID. Approved name/email and temporary password are entered privately.",
+    "Verify with the offline verify command; enable WORKSPACE_AUTH_MODE=supabase only in a tested Preview first.",
+    "Complete the mandatory first password change, then validate Production before retiring old shared/custom login configuration."
+  ],
+  "staffWorkflow": "Settings / Staff Account Management: Add Staff Account, Edit Staff Details (including role/functions), Reset Staff Access, confirmed Deactivate Account and Reactivate Account. Temporary passwords are provided via an approved private channel and changed before workspace access.",
+  "recovery": "Offline recover command for an existing approved administrator only. No public reset, OTP, invitations or SMTP. Unlock is restricted to an authorised interactive IT terminal after checking that no operation is running.",
+  "security": [
+    "Native getUser verification and active approved membership on protected requests; getSession alone never authorises access.",
+    "Roles/permissions are server-controlled, never taken from editable metadata.",
+    "Deactivation/reset/role edits revoke prior workspace bindings; provider bans and deleted identities are checked.",
+    "Current-password reauthentication renews SSR cookies before administration, including single-native-session projects.",
+    "Origin protections, durable account/IP/global limits, HttpOnly/Secure/Lax cookies and no-store cache headers.",
+    "Last active administrator protection and durable administration lock.",
+    "Partial provider/membership operations fail closed; unapproved orphan identities receive no private access.",
+    "Native password setup/change enforces the provider maximum of 72 UTF-8 bytes without truncating Unicode credentials; previous custom mode retains its policy."
+  ],
+  "checks": {
+    "typeScript": "PASS",
+    "productionBuild": "PASS Next.js 15.5.28",
+    "lint": {
+      "files": 20,
+      "errors": 0,
+      "warnings": 0
+    },
+    "authentication": {
+      "passed": 37,
+      "provider": "Mocked Auth HTTP using actual SDK",
+      "database": "Real isolated PostgreSQL/PGlite with production RLS/RPC migration",
+      "liveSupabaseCalls": false
+    },
+    "browser": "PASS 1440/768/390 widths: keyboard, show/hide, login/refresh, forced first change, create/search/reset filters, deactivate/reactivate/reset, staff restrictions, logout and public access. Fake HTTP Auth/business transports only. Rate windows reset between fixture phases; production limits unchanged. Final rerun includes the first-password-screen Log Out control and provider byte-length validation.",
+    "regressionsPassed": [
+      "37 earlier custom-account migration scenarios",
+      "User Guide structure/search/routes",
+      "account-level collaboration scenarios",
+      "brand/platform title policy",
+      "analytical dashboard calculations"
+    ],
+    "legacyVisualSuite": "Public corporate-image test did not pass: fixture produced no eligible #content-showcases .ps-card-grid. No ranking or public-content code changed to satisfy this legacy fixture."
+  },
+  "limits": [
+    "No live Supabase keys/project settings, schema application, administrator provisioning or Vercel cutover were performed.",
+    "No live email delivery or scheduled production jobs were executed; endpoint-specific service authorisation was verified.",
+    "The isolated database test reuses the pre-existing PGlite fixture; a clean checkout needs that test fixture prepared.",
+    "Global native JWT revocation guarantees depend on the provider; the workspace independently rejects stale bindings immediately."
+  ],
+  "modifiedFiles": [
+    "lib/supabase-auth/clients.ts",
+    "lib/supabase-auth/environment.ts",
+    "lib/supabase-auth/cookies.ts",
+    "lib/supabase-auth/types.ts",
+    "lib/supabase-auth/store.ts",
+    "lib/supabase-auth/session.ts",
+    "lib/supabase-auth/administration.ts",
+    "lib/supabase-auth/handlers.ts",
+    "app/api/staff-accounts/route.ts",
+    "app/staff-account-management.tsx",
+    "app/staff-account-management.css",
+    "app/workspace/settings/users/page.tsx",
+    "app/workspace-settings-menu.tsx",
+    "app/workspace/login/page.tsx",
+    "app/account-password.tsx",
+    "app/api/session/route.ts",
+    "app/api/authorised-users/route.ts",
+    "app/api/account/password/route.ts",
+    "lib/workspace-security.ts",
+    "lib/workspace-env.ts",
+    "lib/workspace-account-types.ts",
+    "lib/workspace-permissions.ts",
+    "middleware.ts",
+    "lib/user-guide.ts",
+    "supabase/migrations/20261207000000_staff_auth.sql",
+    "supabase/rollback/20261207000000_staff_auth.sql",
+    "scripts/supabase-staff-admin.mjs",
+    "scripts/test-supabase-auth.mjs",
+    "scripts/test-supabase-auth-browser.mjs",
+    "scripts/test-support/supabase-auth-preload.cjs",
+    "scripts/test-support/compiler.mjs",
+    "package.json",
+    "package-lock.json",
+    ".env.example",
+    "docs/supabase-staff-auth.md",
+    "docs/work-email-login.md",
+    "docs/password-login.md",
+    "lib/supabase-auth/password-policy.ts",
+    "app/workspace/account/page.tsx",
+    "docs/supabase-staff-auth-verification.json"
+  ]
+}

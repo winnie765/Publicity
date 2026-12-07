@@ -1,0 +1,7 @@
+﻿import type {StaffPermission,WorkspaceRole,WorkspaceAccount} from '../workspace-account-types';
+export type StaffMember={user_id:string;name:string;email:string;role:WorkspaceRole;active:boolean;must_change_password:boolean;permissions:StaffPermission[];revision:string;created_at:string;updated_at:string};
+export type StaffSession={session_id:string;user_id:string;revision:string;expires_at:string};
+export type StaffAccountView={id:string;name:string;email:string;role:WorkspaceRole;active:boolean;mustChangePassword:boolean;permissions:StaffPermission[];createdAt:string;lastSignInAt:string|null};
+export function memberAccount(member:StaffMember,lastSignInAt?:string):WorkspaceAccount{return {id:member.user_id,email:member.email,role:member.role,active:member.active,permissions:member.permissions,revision:member.revision,createdAt:member.created_at,authProvider:'supabase',staffName:member.name,mustChangePassword:member.must_change_password,lastSignInAt};}
+export function staffView(member:StaffMember,lastSignInAt:string|null=null):StaffAccountView{return {id:member.user_id,name:member.name,email:member.email,role:member.role,active:member.active,mustChangePassword:member.must_change_password,permissions:member.permissions,createdAt:member.created_at,lastSignInAt};}
+export function uuid(value:unknown):value is string{return typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);}

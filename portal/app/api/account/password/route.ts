@@ -1,10 +1,11 @@
+import {workspaceAuthMode} from '../../../../lib/workspace-env';
 import {workspaceGuard,requestAccount,cookieHeader} from '../../../../lib/workspace-security';
 import {verifyAccountPassword} from '../../../../lib/workspace-passwords';
 import {changeOwnPassword} from '../../../../lib/workspace-accounts';
 import {passwordAttempt} from '../../../../lib/workspace-auth-state';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-export async function POST(request:Request){
+export async function POST(request:Request){if(workspaceAuthMode()==='supabase')return (await import('../../../../lib/supabase-auth/handlers')).supabasePasswordPost(request);
  const denied=await workspaceGuard(request);if(denied)return denied;
  const account=await requestAccount(request);if(!account)return Response.json({error:'Account sign-in required.'},{status:401});
  try{

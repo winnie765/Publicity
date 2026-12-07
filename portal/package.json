@@ -65,7 +65,10 @@
     "test:account-collaboration": "node scripts/test-account-collaboration.mjs",
     "test:account-collaboration-browser": "node scripts/test-account-collaboration-browser.mjs",
     "test:post-duplicate-policy": "node scripts/test-post-duplicate-policy.mjs",
-    "test:post-title-policy-browser": "node scripts/test-post-title-policy-browser.mjs"
+    "test:post-title-policy-browser": "node scripts/test-post-title-policy-browser.mjs",
+    "test:supabase-auth": "node scripts/test-supabase-auth.mjs",
+    "test:supabase-auth-browser": "node scripts/test-supabase-auth-browser.mjs",
+    "staff:admin": "node scripts/supabase-staff-admin.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -93,7 +96,9 @@
     "zod": "^3.25.76",
     "exceljs": "4.4.0",
     "@prisma/client": "6.19.0",
-    "jszip": "3.10.2"
+    "jszip": "3.10.2",
+    "@supabase/supabase-js": "2.120.0",
+    "@supabase/ssr": "0.12.7"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",

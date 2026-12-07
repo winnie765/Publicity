@@ -1,5 +1,7 @@
 # Work-email authentication and safe cutover
 
+Supabase staff authentication is the new target implementation. Use [Supabase Auth and staff account management](supabase-staff-auth.md) for new provisioning and deployment. This document describes only the retained custom-account migration/rollback mode; do not use its bootstrap tool to create a Supabase identity.
+
 Reviewed 7 December 2026 against the current Publicity workspace. The read-only readiness check found no provisioned work-email accounts in its configured datastore. No real administrator was provisioned, production login switched, production secret changed, or deployment performed during this review.
 
 ## First administrator: practical setup

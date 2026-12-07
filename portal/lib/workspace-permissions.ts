@@ -2,11 +2,12 @@ import type {WorkspaceAccount,StaffPermission} from './workspace-account-types';
 import {getStorage} from './storage';
 
 export async function accountRequestAllowed(request:Request,account:WorkspaceAccount){
+ const initialPath=new URL(request.url).pathname;if(account.mustChangePassword&&!['/workspace/account','/api/account/password','/api/session'].includes(initialPath))return false;
  if(account.role==='administrator')return true;
  const has=(permission:StaffPermission)=>account.permissions.includes(permission);
  const path=new URL(request.url).pathname,write=!['GET','HEAD'].includes(request.method);
  if(path==='/workspace/account'||path==='/api/account/password'||path==='/api/session')return true;
- if(path.startsWith('/api/authorised-users')||path.startsWith('/workspace/settings')||path==='/workspace/admin/security')return false;
+ if(path.startsWith('/api/staff-accounts')||path.startsWith('/api/authorised-users')||path.startsWith('/workspace/settings')||path==='/workspace/admin/security')return false;
  if(path.startsWith('/workspace')){
   if(path==='/workspace'||path==='/workspace/user-guide')return true;
   if(/\/(analytics|top-hits|followers|workvivo|compare|outreach)(\/|$)/.test(path))return has('analytics');

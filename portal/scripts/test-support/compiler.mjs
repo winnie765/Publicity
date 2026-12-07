@@ -6,7 +6,7 @@ export function testCompiler(out,{environment='globalThis.cmsTestEnv',transform=
  fs.mkdirSync(out,{recursive:true});const compiled=new Set();
  function compile(file){
   const id=file.replace(/[/.]/g,'-')+'.mjs';if(compiled.has(file))return id;compiled.add(file);
-  let source=transform(fs.readFileSync(file,'utf8'),file).replace("import {env} from 'cloudflare:workers';",'const env='+environment+';').replaceAll("from 'next/link'","from 'next/link.js'").replaceAll("from 'next/navigation'","from 'next/navigation.js'").replaceAll("from 'next/server'","from 'next/server.js'").replace(/import\s+['"][^'"]+\.css['"];?/g,'');
+  let source=transform(fs.readFileSync(file,'utf8'),file).replace(/import\s+['"]server-only['"];?/g,'').replace("import {env} from 'cloudflare:workers';",'const env='+environment+';').replaceAll("from 'next/link'","from 'next/link.js'").replaceAll("from 'next/navigation'","from 'next/navigation.js'").replaceAll("from 'next/server'","from 'next/server.js'").replace(/import\s+['"][^'"]+\.css['"];?/g,'');
   source=source.replace(/(from\s*|import\s*\()(['"])([^'"]+)\2/g,(match,prefix,quote,target)=>{
    if(!target.startsWith('.')&&!target.startsWith('@/'))return match;
    let base=target.startsWith('@/')?target.slice(2):path.posix.normalize(path.posix.join(path.posix.dirname(file),target));
