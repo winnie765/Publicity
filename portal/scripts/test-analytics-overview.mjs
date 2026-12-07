@@ -49,3 +49,6 @@ const {topHits}=await load('app/top-hits.ts');
 const synthetic=['Facebook','Instagram'].flatMap(platform=>Array.from({length:12},(_,i)=>({...base,id:platform+i,account:platform+' '+(i%2?'GLOW':'SEEN'),brand:i%2?'GLOW':'SEEN',platform,likes:100-i})));
 for(const section of topHits(synthetic).sections){assert.equal(section.hits.length,10);assert.deepEqual([...new Set(section.hits.map(p=>p.brand))].sort(),['GLOW','SEEN']);assert(section.hits.every(p=>p.platform===section.platform));}
 console.log('PASS: account comparisons isolate metrics and each platform Top 10 includes both brands.');
+
+for(const platform of ['Facebook','Instagram']){const config={...empty.config,accounts:[{name:platform+' GLOW',platform,brand:'GLOW'}]};const rendered=renderToStaticMarkup(React.createElement(Analytics,{data:{...empty,config,posts:synthetic},posts:synthetic,onOpen(){},initialPlatform:platform}));assert(!rendered.includes('<dt>Follower change</dt>'));assert(!rendered.includes('<dt>Growth rate</dt>'));assert(rendered.includes('<dt>Followers</dt>'));assert(rendered.includes('<dt>Posts</dt>'));}
+console.log('PASS: both platform account cards retain totals and omit follower change/growth rate.');

@@ -1,14 +1,20 @@
 import {authenticated,cookieHeader,createSession,createAccountSession,passwordConfigured,passwordMatches,sessionCookie,workspaceConfigured,requestAccount} from '../../../lib/workspace-security';
 import {passwordAttempt,revokeSession} from '../../../lib/workspace-auth-state';
 import {workspaceAuthMode} from '../../../lib/workspace-env';
-import {verifyWorkspaceAccount} from '../../../lib/workspace-accounts';
+import {verifyWorkspaceAccount,listWorkspaceAccounts} from '../../../lib/workspace-accounts';
 import {normalizeWorkEmail,publicAccount} from '../../../lib/workspace-account-types';
 import {getStorage} from '../../../lib/storage';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export const maxDuration=60;
-function json(value:unknown,status=200,cookie?:string){return Response.json(value,{status,headers:{'Cache-Control':'no-store',...(cookie?{'Set-Cookie':cookie}:{})}});}
-export async function GET(request:Request){const account=await requestAccount(request);return json({authenticated:account?true:await authenticated(request),configured:workspaceConfigured(),mode:workspaceAuthMode(),...(account?{account:publicAccount(account)}:{})});}
+function json(value:unknown,status=200,cookie?:string){return Response.json(value,{status,headers:{'Cache-Control':'no-store',...(status===429?{'Retry-After':'900'}:{}),...(cookie?{'Set-Cookie':cookie}:{})}});}
+export async function GET(request:Request){
+ try{
+  const mode=workspaceAuthMode(),account=await requestAccount(request);
+  const configured=workspaceConfigured()&&(mode!=='accounts'||(await listWorkspaceAccounts()).some(a=>a.active&&a.role==='administrator'));
+  return json({authenticated:account?true:await authenticated(request),configured,mode,...(account?{account:publicAccount(account)}:{})});
+ }catch{return json({error:'Staff sign-in is temporarily unavailable. Please try again.'},503);}
+}
 export async function POST(request:Request){
  if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Open Workspace access on this website.'},403);
  try{

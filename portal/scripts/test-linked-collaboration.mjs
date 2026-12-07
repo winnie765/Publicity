@@ -63,7 +63,7 @@ assert.equal(imported.summary.added,0);assert.equal(imported.summary.duplicatesP
 const explicitOnly=reconcileImportedPosts([{...seen,id:'explicit-only',url:'',original_post_url:'',platform_post_id:'55555'}],[{...seen,id:'legacy-without-url',url:'',original_post_url:'',title:'Unrelated saved content'}]);assert.equal(explicitOnly.summary.added,1);
 const conflict=reconcileImportedPosts([{...historicalDuplicate,id:'excel-cross-account'}],[seen]);
 assert.equal(conflict.summary.failedRows,1);assert.equal(conflict.posts.length,0);
-const separateSameAccount=reconcileImportedPosts([{...seen,id:'new-publication',original_post_url:'https://facebook.com/seen/posts/54321'}],[seen]);assert.equal(separateSameAccount.summary.added,1);
+const separateSameAccount=reconcileImportedPosts([{...seen,id:'new-publication',original_post_url:'https://facebook.com/seen/posts/54321'}],[seen]);assert.equal(separateSameAccount.summary.added,0);assert.equal(separateSameAccount.summary.failedRows,1);assert.match(separateSameAccount.rows[0].reason,/same brand and platform/);
 const conflictingIdentity=reconcileImportedPosts([{...seen,original_post_url:'https://facebook.com/seen/posts/54321'}],[seen]);assert.equal(conflictingIdentity.summary.failedRows,1);
 const different=reconcileImportedPosts([{...glow,record_origin:'excel_import'}],[seen]);assert.equal(different.summary.added,1);
 assert.throws(()=>validateCollaborationLinks({...seen,linked_post_ids:['missing']},[seen]),/no longer exists/);

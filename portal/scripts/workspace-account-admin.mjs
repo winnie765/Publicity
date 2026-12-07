@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {createInterface} from 'node:readline/promises';
 import ts from 'typescript';
 const action=process.argv[2];
-if(!['bootstrap','recover','verify','unlock'].includes(action)){console.log('Usage: node scripts/workspace-account-admin.mjs bootstrap|recover|verify|unlock');process.exit(1);}
+if(!['bootstrap','recover','verify','unlock','status'].includes(action)){console.log('Usage: node scripts/workspace-account-admin.mjs bootstrap|recover|verify|unlock|status');process.exit(1);}
 if(!process.stdin.isTTY){console.error('Use an interactive, authorised IT terminal.');process.exit(1);}
 if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');
 const out='.sites-runtime/account-administration-cli';fs.mkdirSync(out,{recursive:true});const compiled=new Set();
@@ -33,8 +33,9 @@ async function secret(text){
 }
 try{
  const {getStorage}=await load('lib/storage.ts'),accounts=await load('lib/workspace-accounts.ts'),store=getStorage();
- console.log('Database target: '+new URL(process.env.DATABASE_PROVIDER==='supabase'?process.env.SUPABASE_URL:process.env.DATABASE_URL).hostname);
- if(action==='unlock'){
+ const {useSupabase}=await load('lib/supabase-client.ts');console.log('Database target: '+new URL(useSupabase(process.env)?process.env.SUPABASE_URL:process.env.DATABASE_URL).hostname);
+ if(action==='status'){const all=await accounts.listWorkspaceAccounts(store);console.log('Approved accounts: '+all.length+'; active administrators: '+all.filter(a=>a.active&&a.role==='administrator').length+'. No credentials or records changed.');}
+ else if(action==='unlock'){
   if(await question('After confirming no account administration is running, type CLEAR ABANDONED LOCK: ')!=='CLEAR ABANDONED LOCK')throw Error('Cancelled.');
   await accounts.clearAbandonedAccountLock(store);console.log('Administration lock cleared. No account credentials were changed.');
  }else{
@@ -45,9 +46,9 @@ try{
    console.log('Active administrator credentials verified. No session or database change was made.');
   }else{
    if(await question('Confirm IT authorisation and database target. Type '+action.toUpperCase()+': ')!==action.toUpperCase())throw Error('Cancelled.');
-   const password=await secret('New individual password (14–128 characters, hidden): '),confirmation=await secret('Confirm new password (hidden): ');if(password!==confirmation)throw Error('Passwords do not match.');
-   if(action==='bootstrap')await accounts.administerWorkspaceAccount({action:'create',email,password,role:'administrator'},null,store,true);
-   else{const account=await accounts.accountByEmail(email,store);if(!account||account.role!=='administrator')throw Error('An existing administrator must be identified for recovery.');await accounts.administerWorkspaceAccount({action:'resetPassword',id:account.id,password},null,store,true);}
+   const password=await secret('New individual password (15–128 characters, hidden): '),confirmation=await secret('Confirm new password (hidden): ');if(password!==confirmation)throw Error('Passwords do not match.');
+   if(action==='bootstrap')await accounts.administerWorkspaceAccount({action:'create',email,password,confirmPassword:confirmation,role:'administrator'},null,store,true);
+   else{const account=await accounts.accountByEmail(email,store);if(!account||account.role!=='administrator')throw Error('An existing administrator must be identified for recovery.');await accounts.administerWorkspaceAccount({action:'resetPassword',id:account.id,password,confirmPassword:confirmation},null,store,true);}
    console.log('Administrator '+(action==='bootstrap'?'provisioned':'recovered')+'. Verify credentials before changing the deployment authentication mode.');
   }
  }

@@ -1,14 +1,27 @@
 # Work-email authentication and safe cutover
 
-Reviewed 3 December 2026 against the current Publicity workspace, confirmed by the owner as Version 9. No real administrator was provisioned, production login switched, production secret changed, or deployment performed during implementation.
+Reviewed 7 December 2026 against the current Publicity workspace. The read-only readiness check found no provisioned work-email accounts in its configured datastore. No real administrator was provisioned, production login switched, production secret changed, or deployment performed during this review.
+
+## First administrator: practical setup
+
+Do this in a staging/Preview database first. Do not paste passwords or API keys into chat or commit them.
+
+1. Open a terminal in the repository's `portal` folder. Confirm that the server-only database settings point to the intended database.
+2. Optionally set `WORKSPACE_ADMIN_EMAIL` to the approved work email in your private `.env.local`; otherwise the terminal tool asks for it. This is not an automatic account-creation setting.
+3. Run `node scripts/workspace-account-admin.mjs bootstrap` (or `..\.tools\node.exe scripts/workspace-account-admin.mjs bootstrap` in this workspace). Check the displayed database hostname and authorisation confirmation. Enter a unique 15–128 character password twice when the hidden prompts appear.
+4. Run `node scripts/workspace-account-admin.mjs verify` with that work email and password. The tool must report successful administrator verification before cutover.
+5. Configure `WORKSPACE_AUTH_MODE=accounts` and an independently generated `WORKSPACE_SESSION_SECRET` of at least 32 random characters in the target environment. In Vercel, use **Project / Settings / Environment Variables**, select Preview first, and redeploy. Local environment changes require restarting the local Next.js server.
+6. Test the Welcome Back page, dashboard, Log Out and public homepage. Repeat the authorised provisioning/verification procedure against the intended production database before changing the Production environment. After production acceptance, remove obsolete `WORKSPACE_PASSWORD` and redeploy. Keep the existing database, media, Gemini, report-automation and cron credentials.
+
+The real administrator account has not been created by this code change. Bootstrap and password entry are private operator steps; no default email/password or public setup endpoint exists.
 
 ## Architecture and security review
 
 The previous system verified one `WORKSPACE_PASSWORD`, signed an eight-hour `password1` cookie, and stored keyed session identifiers and durable attempt slots in the private records store. Middleware and API guards already rejected unauthenticated access and cross-origin writes; report automation and Industry Trends use separate endpoint-scoped secrets.
 
-The new `accounts` mode keeps those boundaries and adds explicitly provisioned work-email accounts. There is no registration endpoint, OTP, email sender, identity-provider integration or social-platform connection. Company-domain membership alone never grants access. Generic failed-login errors do not disclose registered addresses.
+The new `accounts` mode keeps those boundaries and adds explicitly provisioned work-email accounts. There is no registration endpoint, OTP, email sender, identity-provider integration or social-platform connection. Company-domain membership alone never grants access. Generic failed-login errors do not disclose registered addresses. The Welcome Back page retains Tzu Chi branding, keyboard-accessible show/hide password, input validation and a Sign In loading state. Account-mode readiness requires a configured independent session secret and an active administrator; database failure shows a safe unavailable message.
 
-Passwords use Node's maintained scrypt implementation with independent random 32-byte salts, 64-byte keys, N=32768, r=8, p=3 and a 64 MiB allocation limit. This is an [OWASP-listed scrypt profile](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), chosen to avoid an additional native dependency on Vercel. New passwords are 14–128 characters; they are never stored in plaintext, returned by an API or logged. Unknown and inactive accounts still incur the password derivation work. Secure comparison uses `timingSafeEqual`.
+Passwords use Node's maintained scrypt implementation with independent random 32-byte salts, 64-byte keys, N=32768, r=8, p=3 and a 64 MiB allocation limit. This is an [OWASP-listed scrypt profile](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), chosen to avoid an additional native dependency on Vercel. New passwords are 15–128 characters; common passwords on a small local denylist and single-character repetitions are rejected. Spaces, Unicode and passphrases are supported without mandatory character-class rules. Password confirmation is required in the browser and on the server for creation, administrator resets and self-service changes. Existing supported password hashes still verify without applying the new minimum retroactively. Passwords are never stored in plaintext, returned by an API or logged. Unknown and inactive accounts still incur the password derivation work. Secure comparison uses `timingSafeEqual`.
 
 An `account1` session is signed with an independent server secret. Its private database record contains an account ID, revision and expiry; the browser receives only the signed HttpOnly, SameSite=Lax cookie (Secure in production). Every protected request checks that the stored session is live and its account remains active at the same revision. Logout removes the current session. Password, email, permission, role and active-status changes rotate the revision, invalidating all existing sessions for that account without affecting other accounts. Expiry is eight hours, with no refresh-token or persistent-login bypass.
 
@@ -35,14 +48,14 @@ The existing Supabase functions/tables must retain service-role-only privileges 
 2. Create/use a separate staging database with the existing migrations. Configure a Vercel Preview environment pointing to staging. Never use production records for automated write tests.
 3. Install the repository dependencies with `npm ci`. The account CLI uses the already installed TypeScript compiler and existing storage adapters.
 4. On an authorised IT workstation, select the staging database credentials explicitly. The CLI loads `.env.local` if present, so verify that file's target first; already-set process environment values take precedence. The tool prints only the target hostname for confirmation.
-5. Set server-only `WORKSPACE_ADMIN_EMAIL` to the actual approved administrator work email. This does not automatically create an account. Do not use a placeholder team address and do not send passwords through chat.
+5. Optionally run `node scripts/workspace-account-admin.mjs status` to check account counts and active-administrator readiness without showing credentials. Set server-only `WORKSPACE_ADMIN_EMAIL` to the actual approved administrator work email. This does not automatically create an account. Do not use a placeholder team address and do not send passwords through chat.
 6. Run from `portal`:
 
    ```powershell
    node scripts/workspace-account-admin.mjs bootstrap
    ```
 
-   If Node is not on PATH in this workspace, use `..\.tools\node.exe` in place of `node`. Confirm IT authorisation and the target. Enter a new individual administrator password twice in the hidden terminal prompt. Passwords are not accepted as command arguments, environment variables or files. Store the approved password in an organisational password manager. Bootstrap refuses to run again once any account exists.
+   If Node is not on PATH in this workspace, use `..\.tools\node.exe` in place of `node`. Confirm IT authorisation and the target. Enter a new individual administrator password twice in the hidden terminal prompt. Passwords are not accepted as command arguments, environment variables or files. The displayed database hostname is resolved using the same provider selection as the application. Store the approved password in an organisational password manager. Bootstrap refuses to run again once any account exists. Its hidden confirmation values are also checked in the server-side account service.
 7. Run `node scripts/workspace-account-admin.mjs verify`. Supply the approved email and hidden password. It checks an active administrator without changing the database or creating a session.
 8. Set Preview `WORKSPACE_AUTH_MODE=accounts` and `WORKSPACE_SESSION_SECRET` to a cryptographically random server-only secret of at least 32 characters. Generate it privately with an approved secrets/password manager or Node `crypto.randomBytes(48).toString('base64url')`. Do not prefix it with `NEXT_PUBLIC_` or commit it.
 9. Deploy the preview. Verify correct/wrong email/password, expiry/logout, administrator Settings access, staff restrictions with isolated test accounts, public pages and service-token authentication. Keep the existing production release untouched.
@@ -61,9 +74,9 @@ Previously issued shared-password sessions cannot authenticate after cutover bec
 
 ## 3. Daily account administration
 
-- **Settings / Authorised Users / Add Authorised User**: an administrator registers the actual approved address, individual password, role and staff permissions. The administrator confirms their own password. No invitation email is sent. Deliver the new password using an approved confidential channel, and ask the holder to use **Settings / My Password** to replace it.
+- **Settings / Authorised Users / Add Authorised User**: an administrator registers the actual approved address, individual Account Password and Confirm New Password, role and staff permissions. The administrator confirms their own current password. No invitation email is sent. Deliver the new password using an approved confidential channel, and ask the holder to use **Settings / My Password** to replace it.
 - **Edit Account**: update an approved email, role or permissions. Use **Inactive** for leavers. All previous sessions for that account stop working. Reactivation requires a fresh login and does not revive old cookies.
-- **Reset Password**: after organisational identity verification, an administrator supplies a replacement password and their own current password. No public reset, OTP or reset-link endpoint exists. Existing sessions for the target account are revoked.
+- **Reset Password**: after organisational identity verification, an administrator enters matching New Password and Confirm New Password values and their own current password. No public reset, OTP or reset-link endpoint exists. Existing sessions for the target account are revoked.
 - **My Password**: each signed-in account can verify its current password, enter matching replacement values and change its own password. It must sign in again afterwards.
 - Administrator has full existing portal access. Staff functions are explicitly selected; defaults cover analytics, posts, AI, industry, public content and reports. Bulk imports/data management can be granted separately. Configuration/security/account administration remain administrator-only, regardless of browser button visibility. Publicly read shared master-data labels remain available where ordinary forms and analytics need them.
 - Staff cannot manage login accounts, change Configuration, alter security/recovery settings or permanently purge records. Permissions are checked in both middleware and API guards; arbitrary AI/database queries are not introduced. Revoked permissions take effect through revision invalidation.
@@ -81,9 +94,13 @@ Before production acceptance, rollback can restore the prior application deploym
 
 The new JSON auth records can remain privately stored when rolling back; old code ignores them. No business data needs to be rolled back or deleted. Do not edit historical migrations or drop records as a login-recovery shortcut.
 
+## Future verification step
+
+Credential verification (`verifyWorkspaceAccount`) and authenticated-session issuance (`createAccountSession`) are separate server functions. A future approved second verification step can be placed between them; a full session must only be issued after the required steps succeed. This phase adds no pending-OTP sessions, email provider, OTP routes, verification fields or email-delivery dependency.
+
 ## 5. Verification and limitations
 
-- `npm run test:work-email-login`: real isolated PostgreSQL (PGlite), existing Supabase transactional RPC, account/session/role/rate/CSRF/recovery tests and preserved business records. The optional test engine is reused from `.sites-runtime/password-sql-tools/package`; it is not a production dependency.
+- `npm run test:work-email-login`: real isolated PostgreSQL (PGlite), existing Supabase transactional RPC, account/session/role/rate/CSRF/recovery tests and preserved business records. The pre-existing test engine is PGlite 0.6.0, reused from `.sites-runtime/password-sql-tools/package`; it is not a production dependency. A clean checkout must prepare that isolated test fixture before running this suite; it must never substitute production database credentials.
 - `npm run test:work-email-browser`: production Next server with fake Supabase transport, isolated hashed test accounts and desktop/tablet/mobile Edge tests. No real email, production database, Gemini call or production provisioning is used.
 - Existing legacy password tests remain relevant **only** to the temporary pre-cutover mode. They do not imply shared access remains valid in accounts mode.
 - Run TypeScript, focused authentication lint, User Guide checks, relevant business regressions and the production build before release. Test results are documented separately; source-code presence alone is not deployment verification.

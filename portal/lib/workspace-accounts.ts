@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {getStorage} from './storage';
 import type {Change,Storage} from './storage-contract';
-import {hashAccountPassword,verifyAccountPassword} from './workspace-passwords';
+import {hashAccountPassword,verifyAccountPassword,validatePasswordConfirmation} from './workspace-passwords';
 import {normalizeWorkEmail,staffPermissions,type WorkspaceAccount,type WorkspaceRole,type StaffPermission} from './workspace-account-types';
 const accountKind='workspace_account',emailKind='workspace_account_email',lockId='workspace-account-administration-lock';
 const emailId=(email:string)=>'workspace-email-'+createHash('sha256').update(email).digest('hex');
@@ -35,9 +35,10 @@ function permissions(value:unknown):StaffPermission[]{
  if(!Array.isArray(value)||value.some(v=>!staffPermissions.includes(v)))throw Error('Choose supported staff permissions.');
  return [...new Set(value)] as StaffPermission[];
 }
-export type AccountAdministration={action:'create'|'update'|'resetPassword';id?:string;email?:string;password?:string;role?:WorkspaceRole;active?:boolean;permissions?:StaffPermission[]};
+export type AccountAdministration={action:'create'|'update'|'resetPassword';id?:string;email?:string;password?:string;confirmPassword?:string;role?:WorkspaceRole;active?:boolean;permissions?:StaffPermission[]};
 /** Server/admin and offline provisioning only. Never exposed as registration. */
 export async function administerWorkspaceAccount(input:AccountAdministration,actor:WorkspaceAccount|null,store:Storage=getStorage(),offline=false){
+ if(input.action==='create'||input.action==='resetPassword')validatePasswordConfirmation(input.password,input.confirmPassword);
  const passwordHash=input.action==='create'||input.action==='resetPassword'?await hashAccountPassword(input.password!):undefined;
  return locked(store,async()=>{
   if(!offline){const current=actor&&await accountById(actor.id,store);if(!current?.active||current.role!=='administrator'||current.revision!==actor?.revision)throw Error('Administrator access is required.');}
@@ -66,7 +67,8 @@ export async function administerWorkspaceAccount(input:AccountAdministration,act
   await store.apply(changes);return next;
  });
 }
-export async function changeOwnPassword(account:WorkspaceAccount,newPassword:string,store:Storage=getStorage()){
+export async function changeOwnPassword(account:WorkspaceAccount,newPassword:string,confirmation:string,store:Storage=getStorage()){
+ validatePasswordConfirmation(newPassword,confirmation);
  const hash=await hashAccountPassword(newPassword);
  return locked(store,async()=>{const current=await accountById(account.id,store);if(!current?.active||current.revision!==account.revision)throw Error('Sign in again before changing your password.');await store.apply([{type:'upsert',record:{id:current.id,kind:accountKind,payload:{...current,passwordHash:hash,revision:randomUUID()},updatedAt:new Date().toISOString()}},audit(current.id,'Change own password and revoke sessions',current.id)]);});
 }

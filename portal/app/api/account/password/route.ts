@@ -12,7 +12,7 @@ export async function POST(request:Request){
   const body=JSON.parse(raw);
   if(!await passwordAttempt(request,Date.now(),undefined,'password-change:'+account.email))return Response.json({error:'Too many attempts. Try again in 15 minutes.'},{status:429});
   if(typeof body.currentPassword!=='string'||body.currentPassword.length>128||!await verifyAccountPassword(body.currentPassword,account.passwordHash))return Response.json({error:'Your current password was not recognised.'},{status:401});
-  await changeOwnPassword(account,body.password);
+  await changeOwnPassword(account,body.password,body.confirmPassword);
   return Response.json({ok:true},{headers:{'Cache-Control':'no-store','Set-Cookie':cookieHeader(request,'',true)}});
- }catch(error){const message=error instanceof Error?error.message:'';return Response.json({error:message.startsWith('Use a password')?message:'Your password could not be changed. Please retry.'},{status:400,headers:{'Cache-Control':'no-store'}});}
+ }catch(error){const message=error instanceof Error?error.message:'';return Response.json({error:/^(Use a password|Passwords do not match)/.test(message)?message:'Your password could not be changed. Please retry.'},{status:400,headers:{'Cache-Control':'no-store'}});}
 }

@@ -21,11 +21,11 @@ export async function POST(request:Request){
   const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Check the account details.'},400);
   if(!await passwordAttempt(request,Date.now(),undefined,'administration:'+actor.email))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
   if(typeof body.administratorPassword!=='string'||body.administratorPassword.length>128||!await verifyAccountPassword(body.administratorPassword,actor.passwordHash))return json({error:'Your current password was not recognised.'},401);
-  const account=await administerWorkspaceAccount({action:body.action,id:body.id,email:body.email,password:body.password,role:body.role,active:body.active,permissions:body.permissions} as AccountAdministration,actor,getStorage());
+  const account=await administerWorkspaceAccount({action:body.action,id:body.id,email:body.email,password:body.password,confirmPassword:body.confirmPassword,role:body.role,active:body.active,permissions:body.permissions} as AccountAdministration,actor,getStorage());
   return json({ok:true,account:publicAccount(account)});
  }catch(error){
   const message=error instanceof Error?error.message:'';
-  const safe=/^(Use a password|Enter a valid|Choose a supported|Choose supported|Choose Active|Choose an existing|This work email|Keep at least|Account administration|Administrator access)/.test(message);
+  const safe=/^(Use a password|Passwords do not match|Enter a valid|Choose a supported|Choose supported|Choose Active|Choose an existing|This work email|Keep at least|Account administration|Administrator access)/.test(message);
   return json({error:safe?message:'The account could not be saved. Please retry.'},safe?400:503);
  }
 }

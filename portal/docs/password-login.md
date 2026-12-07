@@ -1,6 +1,6 @@
 # Workspace login migration
 
-Reviewed 3 December 2026. The current implementation supports an administrator-controlled migration from the existing shared password to authorised work-email accounts.
+Reviewed 7 December 2026. The current implementation supports an administrator-controlled migration from the existing shared password to authorised work-email accounts.
 
 Use [Work-email authentication and safe cutover](work-email-login.md) for implementation, deployment, roles, recovery and testing instructions. No OTP or public registration is included.
 

@@ -1,3 +1,4 @@
+import {duplicatePostReason,duplicatePostMessage} from './post-duplicate-policy';
 import {workvivoUrlIdentity} from './workvivo-metrics';
 import {samePublishedPost,platformPostIdentity} from './post-identity';
 import type {Post} from '../app/model';
@@ -17,12 +18,12 @@ export function reconcileImportedPosts(input:Post[],existing:Post[]){
   const direct=working.find(p=>p.id===incoming.id),u=url(incoming),urls=(u||platformPostIdentity(incoming))?working.filter(p=>p.platform===incoming.platform&&(samePublishedPost(p,incoming)||!!u&&url(p)===u)):[],keys=natural(incoming)?working.filter(p=>natural(p)&&identity(p)===identity(incoming)&&!(u&&url(p)&&url(p)!==u)&&!(platformPostIdentity(p)&&platformPostIdentity(incoming)&&!samePublishedPost(p,incoming))):[];
   if(incoming.platform==='Workvivo'&&!direct&&!urls.length&&!keys.length){row.outcome='review';row.reason='New standalone Workvivo posts are not created. Link an existing Facebook or Instagram post and enter its separate Workvivo measurements. Historical native records remain preserved.';rows.push(row);continue;}
   const reliableDirect=direct&&!(incoming.import_identity_generated&&!u&&!platformPostIdentity(incoming)&&incoming.platform!=='Workvivo');
-  if(!reliableDirect&&!urls.length&&keys.length&&incoming.platform!=='Workvivo'){row.outcome='review';row.reason='Title, brand, account and date alone cannot verify a post. Add its original post URL or the saved Record_ID before updating metrics; no record was overwritten.';rows.push(row);continue;}
+  if(!reliableDirect&&!urls.length&&keys.length&&incoming.platform!=='Workvivo'){row.outcome='review';row.reason=duplicatePostMessage('title',keys[0])+' Add the verified original post URL or saved Record_ID to update that existing record; no record was overwritten.';rows.push(row);continue;}
   const matches=reliableDirect?[direct]:urls.length?urls:incoming.platform==='Workvivo'?keys:[];
   if(direct&&platformPostIdentity(direct)&&platformPostIdentity(incoming)&&!samePublishedPost(direct,incoming)||matches.length>1||matches[0]&&(norm(matches[0].account)!==norm(incoming.account)||norm(matches[0].brand)!==norm(incoming.brand))||direct&&(direct.platform!==incoming.platform||norm(direct.account)!==norm(incoming.account))||direct&&urls.some(p=>p.id!==direct.id)||urls.length===1&&keys.some(p=>p.id!==urls[0].id)){
    row.outcome='review';row.reason='Ambiguous identity or conflicting ID/account/URL. No changes applied; correct the source identifiers.';rows.push(row);continue;
   }
-  const prior=matches[0];if(prior&&prior.id!==incoming.id)duplicates++;
+  const prior=matches[0];const duplicate=!prior&&working.find(p=>duplicatePostReason(incoming,p));if(duplicate){row.outcome='review';row.reason=duplicatePostMessage(duplicatePostReason(incoming,duplicate)!,duplicate);rows.push(row);continue;}if(prior&&prior.id!==incoming.id)duplicates++;
   const measured=knownDate(incoming.metrics_measured_at);if(incoming.metrics_measured_at&&!measured){row.outcome='review';row.reason='Invalid metric measurement date. Correct Metrics Measured At in the file.';rows.push(row);continue;}
   const next:Post=prior?{...prior,reportedMetrics:prior.reportedMetrics?[...prior.reportedMetrics]:postMetricKeys.filter(k=>k!=='engagementTotal'&&metricReading(prior,k)!==null),metric_observed_at:{...prior.metric_observed_at}}:{...incoming,metric_observed_at:{}};
   let provenance=false;

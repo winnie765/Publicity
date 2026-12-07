@@ -1,3 +1,4 @@
+import {duplicatePostReason} from './post-duplicate-policy';
 import type {Post} from '../app/model';
 import {normalisedPostUrl,samePublishedPost} from './post-identity';
 const text=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -11,8 +12,8 @@ export type CollaborationMatch={post:Post;confirmed:boolean;reasons:string[]};
 export function collaborationMatches(post:Post,posts:Post[]):CollaborationMatch[]{
  const members=new Set(collaborationMembers(post,posts).map(p=>p.id));
  return posts.filter(p=>p.id!==post.id&&['Facebook','Instagram'].includes(p.platform)).flatMap(row=>{
-  const confirmed=samePublishedPost(post,row),reasons:string[]=[];
-  if(confirmed)reasons.push('Same platform post identity');
+  const duplicate=duplicatePostReason(post,row,posts.find(p=>p.id===post.id)),confirmed=!!duplicate,reasons:string[]=[];
+  if(duplicate)reasons.push(duplicate==='title'?'Same title, brand and platform; different dates or URLs do not permit a second record':'Same original post URL or platform post identity');
   const url=normalisedPostUrl(post);if(!confirmed&&url&&row.platform===post.platform&&url===normalisedPostUrl(row))reasons.push('Matching URL; verify publication identity');
   if(members.has(row.id))reasons.push('Linked collaboration');
   const exact=!!text(post.title)&&text(post.title)===text(row.title)&&post.date===row.date&&post.account===row.account&&post.brand===row.brand&&post.platform===row.platform;

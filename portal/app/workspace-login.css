@@ -12,3 +12,5 @@
 .work-email-login form>.button{min-height:46px;margin-top:8px}.work-email-login .error{font-size:13px;color:#9d342b;overflow-wrap:anywhere}
 .work-email-login .button:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.work-email-login{padding:14px;margin:12px auto}.work-email-login>.card{padding:24px 20px}.work-email-login .official-logo-full{max-width:340px}}
+
+.work-email-login .login-organisation{display:block;margin-top:18px;font-size:13px;letter-spacing:.05em;color:#37634d;font-weight:600}
