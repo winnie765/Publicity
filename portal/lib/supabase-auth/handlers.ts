@@ -25,7 +25,7 @@ export async function supabaseSessionPost(request:Request){
   return json(request,{ok:true,mustChangePassword:!!account.mustChangePassword});
  }catch(error){if(supabaseAuthConfigured()&&!loggingOut)clearSupabaseCookies(request);return json(request,{error:error instanceof AuthProviderUnavailable&&error.status===429?'Too many sign-in attempts. Please try again later.':'Staff sign-in is temporarily unavailable. Please retry.'},error instanceof AuthProviderUnavailable?error.status:503);}
 }
-export async function staffGet(request:Request){const denied=await workspaceGuard(request);if(denied)return withSupabaseCookies(request,denied);const actor=await requestAccount(request);if(actor?.role!=='administrator')return json(request,{error:'Administrator access is required.'},403);try{return json(request,{accounts:await staffDirectory()});}catch{return json(request,{error:'Staff accounts could not be loaded. Please retry.'},503);}}
+export async function staffGet(request:Request){const denied=await workspaceGuard(request);if(denied)return withSupabaseCookies(request,denied);const actor=await requestAccount(request);if(!actor)return json(request,{error:'Staff sign-in required.'},401);try{return json(request,{accounts:await staffDirectory()});}catch{return json(request,{error:'Staff accounts could not be loaded. Please retry.'},503);}}
 export async function staffPost(request:Request){
  const denied=await workspaceGuard(request);if(denied)return withSupabaseCookies(request,denied);const actor=await requestAccount(request);if(actor?.role!=='administrator')return json(request,{error:'Administrator access is required.'},403);
  try{
