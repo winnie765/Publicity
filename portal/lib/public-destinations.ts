@@ -6,7 +6,14 @@ const fields={stories:'show_in_stories',programme:'show_on_programme_page',homep
 export function selectedDestinations(post:PostContent):PublicDestination[]{
   if(post.show_on_public_site===false)return ['private'];
   const selected=(Object.keys(fields) as (keyof typeof fields)[]).filter(key=>post[fields[key]]);
-  return selected.length?selected:['automatic'];
+  // The retired homepage-priority flag never changes automatic ranking.
+  const current=selected.filter(key=>key!=='homepage');
+  return current.length?current:['automatic'];
+}
+
+export function publicDestinationSummary(post:PostContent):string{
+ const labels:Partial<Record<PublicDestination,string>>={automatic:'Automatic Showcases',private:'Not Public',stories:'Stories',programme:'Programme Page'};
+ return selectedDestinations(post).map(key=>labels[key]).filter(Boolean).join(', ');
 }
 
 export function toggleDestination(post:PostContent,destination:PublicDestination):Partial<PostContent>{
