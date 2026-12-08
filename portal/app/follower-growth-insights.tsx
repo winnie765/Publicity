@@ -14,7 +14,7 @@ export function presentFollowerFinding(finding:string){
 
 export default function FollowerGrowthInsights({findings}:{findings:string[]}){
  return <section className="card follower-growth-insights" aria-labelledby="follower-growth-insights-title">
-  <div className="card-head"><div><h3 id="follower-growth-insights-title">Follower Growth Insights</h3><p>Calculated from recorded saved records; gaps and zero baselines remain explicit.</p></div></div>
+  <div className="card-head"><div><h3 id="follower-growth-insights-title">Follower Growth Insights</h3></div></div>
   <div className="follower-evidence-grid">{findings.map((finding,index)=>{
    const item=presentFollowerFinding(finding),Icon=item.metric===null?Database:item.title==='Growth Summary'?TrendingUp:item.title==='Growth Momentum'?Activity:Rocket;
    return <article className={'strategic-insight-card follower-evidence-card insight-'+item.kind} key={index}>
@@ -25,6 +25,6 @@ export default function FollowerGrowthInsights({findings}:{findings:string[]}){
     <footer><span className="follower-confidence-badge">Calculated evidence</span><small>Confidence: not assessed</small></footer>
    </article>;
   })}</div>
-  <details className="follower-evidence-method"><summary>How growth is measured</summary><p>Monthly growth compares consecutive calendar months. Growth since the previous recorded saved record is shown separately when months are missing. Year-over-year compares the same month one year earlier.</p><p>These cards present calculated saved record evidence. Confidence ratings and explanations are provided separately by AI insights when available.</p></details>
+  
  </section>;
 }
