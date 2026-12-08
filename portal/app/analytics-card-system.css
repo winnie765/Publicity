@@ -20,7 +20,7 @@
 .app-shell .analytics-dashboard .analytics-section>.card-head {padding:0;margin-bottom:20px;gap:16px;flex-wrap:wrap}
 .app-shell .analytics-dashboard .analytics-section>.card-head h3 {font-size:22px;line-height:1.4;font-weight:650}
 .app-shell .analytics-dashboard .analytics-section>.card-head p {font-size:15px;line-height:1.7;color:var(--analytics-secondary);margin-top:8px}
-.app-shell .analytics-dashboard :is(.metric,.brand-summary-card,.platform-comparison-panel,.top-hit-tile,.follower-account-card,.follower-evidence-card,.follower-impact-card,.post-performance,.ad-interpretation,.executive-platform-card,.epi-category) {
+.app-shell .analytics-dashboard :is(.metric,.brand-summary-card,.platform-comparison-panel,.top-hit-tile,.follower-account-card,.follower-evidence-card,.follower-impact-card,.post-performance,.ad-interpretation,.executive-platform-card) {
  min-width:0;min-height:0;height:auto;padding:var(--analytics-card-padding);
  border:1px solid var(--analytics-card-border);border-radius:var(--analytics-card-radius);
  background:var(--analytics-card-bg);box-shadow:none;color:var(--analytics-text);
@@ -28,7 +28,7 @@
 .app-shell .analytics-dashboard :is(.brand-summary-card.brand-glow,.brand-summary-card.brand-seen) {border-left-width:3px}
 .app-shell .analytics-dashboard .brand-summary-card.brand-glow {border-left-color:var(--green)}
 .app-shell .analytics-dashboard .brand-summary-card.brand-seen {border-left-color:var(--chart-blue,#426b9a)}
-.app-shell .analytics-dashboard :is(.two-col,.three-col,.brand-summary-grid,.platform-comparison-grid,.follower-platform-cards,.executive-kpis,.epi-categories) {gap:var(--analytics-gap)}
+.app-shell .analytics-dashboard :is(.two-col,.three-col,.brand-summary-grid,.platform-comparison-grid,.follower-platform-cards,.executive-kpis) {gap:var(--analytics-gap)}
 .app-shell .analytics-dashboard :is(.metric>div,.metric>span,.account-comparison-metrics dt,.brand-summary-card dt,.social-summary-metrics dt) {font-size:15px;line-height:1.6;color:var(--analytics-secondary)}
 .app-shell .analytics-dashboard .metric>strong {font-size:32px;line-height:1.3;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .app-shell .analytics-dashboard .executive-kpis .metric>span {min-height:3.2em}
@@ -41,7 +41,7 @@
 .app-shell .analytics-dashboard :is(.intelligence-parent-heading h2,.follower-platform-heading h2) {font-size:22px;line-height:1.4}
 .app-shell .analytics-dashboard .intelligence-parent-heading p {font-size:15px;line-height:1.7;color:var(--analytics-secondary)}
 .app-shell .analytics-dashboard :is(.platform-comparison-panel h3,.top-hit-tile h3,.brand-summary-card h3,.follower-account-card h3) {font-size:22px;line-height:1.4}
-.app-shell .analytics-dashboard :is(.button,.decision-controls .button,.epi-controls .button) {font-size:14px;line-height:1.5;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.app-shell .analytics-dashboard :is(.button,.decision-controls .button,.epi-segmented .button) {font-size:14px;line-height:1.5;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .app-shell .analytics-dashboard :is(a,button,summary):focus-visible {outline:3px solid var(--green);outline-offset:4px}
 
 /* One existing pair of platform cards; no additional statistics or calculations. */
@@ -60,12 +60,13 @@
 
 /* Executive Intelligence defines the shared visual language, with more readable copy. */
 .app-shell .analytics-dashboard .epi-heading h2 {font-size:24px;line-height:1.4}
-.app-shell .analytics-dashboard :is(.epi-heading p,.epi-period,.epi-finding p,.epi-compact-empty) {font-size:15px;line-height:1.75;color:var(--analytics-secondary)}
-.app-shell .analytics-dashboard .epi-category>h3 {font-size:20px;line-height:1.4}
-.app-shell .analytics-dashboard .epi-finding h4 {font-size:16px;line-height:1.5}
-.app-shell .analytics-dashboard :is(.epi-finding small,.epi-finding a,.epi-links a,.epi-evidence,.epi-more,.epi-method,.epi-context-link) {font-size:14px;line-height:1.7}
-.app-shell .analytics-dashboard .epi-finding strong {color:var(--analytics-text)}
-.app-shell .analytics-dashboard :is(.epi-evidence summary,.epi-more summary,.epi-method summary,.record-detail-disclosure>summary) {padding-block:8px}
+.app-shell .analytics-dashboard :is(.epi-heading p,.epi-period,.epi-key-observation,.epi-row-observation,.epi-compact-empty) {font-size:15px;line-height:1.75;color:var(--analytics-secondary)}
+.app-shell .analytics-dashboard .epi-section>h3 {font-size:20px;line-height:1.4}
+.app-shell .analytics-dashboard .epi-breakdown-head h4 {font-size:17px;line-height:1.5}
+.app-shell .analytics-dashboard :is(.epi-key-card h4,.epi-row-head h5) {font-size:16px;line-height:1.5}
+.app-shell .analytics-dashboard :is(.epi-links a,.epi-analyst-link,.epi-evidence-line,.epi-key-implication,.epi-key-action,.epi-action-supports,.epi-action-measure,.epi-notes li,.epi-notes p,.epi-group-note,.epi-context-link) {font-size:14px;line-height:1.7}
+.app-shell .analytics-dashboard :is(.epi-key-implication strong,.epi-key-action strong,.epi-action-measure strong) {color:var(--analytics-text)}
+.app-shell .analytics-dashboard .record-detail-disclosure>summary {padding-block:8px}
 
 /* Detailed growth/benchmark evidence keeps its existing disclosures and calculations. */
 .app-shell .analytics-dashboard :is(.decision-takeaways>article,.decision-metrics>article,.decision-chart) {padding:var(--analytics-card-padding);background:var(--analytics-card-bg);border:1px solid var(--analytics-card-border);border-radius:var(--analytics-card-radius);box-shadow:none}
@@ -80,7 +81,7 @@
 @media(max-width:760px) {
  .app-shell {--analytics-card-padding:18px;--analytics-gap:16px;--analytics-section-radius:18px}
  .app-shell .analytics-dashboard .analytics-section {padding:18px}
- .app-shell .analytics-dashboard :is(.brand-summary-grid,.platform-comparison-grid,.epi-categories) {grid-template-columns:minmax(0,1fr)}
+ .app-shell .analytics-dashboard :is(.brand-summary-grid,.platform-comparison-grid) {grid-template-columns:minmax(0,1fr)}
  .app-shell .analytics-dashboard .epi-workspace {padding:18px}
  .app-shell .analytics-dashboard .platform-performance-metrics {grid-template-columns:1fr;gap:14px}
  .app-shell .analytics-dashboard .platform-performance-metrics>div {flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px}
