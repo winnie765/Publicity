@@ -8,7 +8,13 @@ import './executive-performance-intelligence.css';
 type Analysis=ReturnType<typeof executiveIntelligence>;
 const fmt=(n:number|null)=>n===null?'Unavailable':new Intl.NumberFormat('en-SG',{maximumFractionDigits:1}).format(n);
 function sourceLink(href:string,f:Finding){if(href.startsWith('/workspace/posts'))return href;const url=new URL(href,'https://workspace.invalid');if(url.pathname.startsWith('/workspace/analytics/'))url.pathname='/workspace/analytics';for(const [key,value] of Object.entries(f.filters||{}))if(typeof value==='string')url.searchParams.set(key,value);url.searchParams.set('start',f.period.start);url.searchParams.set('end',f.period.end);return url.pathname+'?'+url.searchParams.toString();}
-function scopeOf(f:Finding){return [f.platform,f.account].filter(Boolean).join(' · ');}
+function basisLabel(basis:string){return basis==='Reported total'?basis:basis.split(' + ').map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(' + ');}
+function cohortDetail(f:Finding){
+ if(f.baselineType==='Within-period brand cohort'){const [format,basis]=f.cohort.split('|');return [format,basis?basisLabel(basis):''].filter(Boolean).join(' · ');}
+ if(f.baselineType==='Matched internal content groups'){const [dimension,...rest]=f.cohort.split(':');const name=rest.join(':');if(!name)return '';return dimension==='type'?'Format: '+name:dimension==='topic'?'Topic: '+name:dimension+': '+name;}
+ return '';
+}
+function scopeOf(f:Finding){return [f.platform,f.account,cohortDetail(f)].filter(Boolean).join(' · ');}
 function sampleText(f:Finding){if(f.metric==='Followers')return 'Verified saved records';if(f.metric==='Logged stakeholder actions')return f.n+' vs '+f.peers+' logged actions';return f.n+' vs '+f.peers+' measured posts';}
 function categoryLabel(f:Finding){return f.category==='improved'?'Improved':f.category==='declined'?'Declined':'Influenced';}
 function categoryBadge(f:Finding){return f.category==='improved'?'badge':f.category==='declined'?'badge gold':'badge neutral';}
