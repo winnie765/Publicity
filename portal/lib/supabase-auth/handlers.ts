@@ -31,7 +31,7 @@ export async function staffPost(request:Request){
  try{
   const raw=await request.text();if(raw.length>8000)return json(request,{error:'Account request is too large.'},413);const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))return json(request,{error:'Check the staff details.'},400);
   if(!await passwordAttempt(request,Date.now(),undefined,'staff-administration:'+actor.email))return json(request,{error:'Too many attempts. Try again in 15 minutes.'},429);
-  await reauthenticateStaff(request,actor,body.administratorPassword);
+  if(body.action!=='create')await reauthenticateStaff(request,actor,body.administratorPassword);
   const account=await administerStaff({action:body.action,id:body.id,name:body.name,email:body.email,role:body.role,permissions:body.permissions,password:body.password,confirmPassword:body.confirmPassword,approvalConfirmed:body.approvalConfirmed,deactivationConfirmed:body.deactivationConfirmed} as StaffAdministration,actor);
   return json(request,{ok:true,account:staffView(account),signInRequired:account.user_id===actor.id});
  }catch(error){const message=safeError(error);return json(request,{error:message},message==='Staff access is temporarily unavailable. Please retry or contact your administrator.'?503:400);}
