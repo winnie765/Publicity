@@ -26,6 +26,5 @@ export default function ExecutiveDashboard({data,posts,start,end,filters={}}:Pro
  <ExecutivePerformanceIntelligence data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/>
  <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
  <Section title="Explore the Detail"><div className="dashboard-quick-actions">{(['analytics','followers','content','analyst'] as const).map(id=><Link className="button" key={id} href={features[id].href}>{features[id].label} <ArrowRight size={14}/></Link>)}</div></Section>
- <Section title="Quick Actions"><div className="dashboard-quick-actions"><Link className="button" href={features.posts.href+'?new=1'}>Add Social Media Post</Link><Link className="button" href={features.followers.href}>Manage Followers</Link><Link className="button" href={features.workvivo.href}>Record Workvivo Interactions</Link><Link className="button" href={features.publicSite.href}>Manage Public Content</Link></div></Section>
  </div>;
 }
