@@ -21,7 +21,7 @@ export async function POST(request:Request){if(workspaceAuthMode()==='supabase')
   const raw=await request.text();if(raw.length>8000)return json({error:'Account request is too large.'},413);
   const body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Check the account details.'},400);
   if(!await passwordAttempt(request,Date.now(),undefined,'administration:'+actor.email))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
-  if(typeof body.administratorPassword!=='string'||body.administratorPassword.length>128||!await verifyAccountPassword(body.administratorPassword,actor.passwordHash))return json({error:'Your current password was not recognised.'},401);
+  if(body.action!=='create'&&(typeof body.administratorPassword!=='string'||body.administratorPassword.length>128||!await verifyAccountPassword(body.administratorPassword,actor.passwordHash)))return json({error:'Your current password was not recognised.'},401);
   const account=await administerWorkspaceAccount({action:body.action,id:body.id,email:body.email,password:body.password,confirmPassword:body.confirmPassword,role:body.role,active:body.active,permissions:body.permissions} as AccountAdministration,actor,getStorage());
   return json({ok:true,account:publicAccount(account)});
  }catch(error){
