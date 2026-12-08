@@ -11,7 +11,7 @@ export const maxDuration=60;
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export async function GET(request:Request){if(workspaceAuthMode()==='supabase')return (await import('../../../lib/supabase-auth/handlers')).staffGet(request);
  const denied=await workspaceGuard(request);if(denied)return denied;
- const actor=await requestAccount(request);if(actor?.role!=='administrator')return json({error:'Administrator access is required.'},403);
+ const actor=await requestAccount(request);if(!actor)return json({error:'Staff sign-in required.'},401);
  try{return json({accounts:(await listWorkspaceAccounts()).map(publicAccount)});}catch{return json({error:'Authorised accounts could not be loaded.'},503);}
 }
 export async function POST(request:Request){if(workspaceAuthMode()==='supabase')return (await import('../../../lib/supabase-auth/handlers')).staffPost(request);
