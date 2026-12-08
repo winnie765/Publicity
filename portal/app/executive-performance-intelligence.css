@@ -55,10 +55,6 @@
 .epi-availability h3{font-size:16px;margin-bottom:8px}
 .epi-availability p{font-size:13px;line-height:1.8;margin:8px 0}
 .epi-compact-empty{font-size:13px;line-height:1.8;color:var(--muted);margin:0}
-.epi-notes{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
-.epi-notes h3{font-size:15px;line-height:1.5;margin:0 0 10px}
-.epi-notes ul{padding-left:20px;margin:0 0 10px}
-.epi-notes li,.epi-notes p{font-size:13px;line-height:1.75;color:var(--muted);margin:0 0 6px;overflow-wrap:anywhere}
 .epi-workspace :is(button,a):focus-visible{outline:3px solid var(--green);outline-offset:4px}
 @media(max-width:760px){
 .epi-workspace{padding:18px}

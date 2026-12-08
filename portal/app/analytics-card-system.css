@@ -32,7 +32,7 @@
 .app-shell .analytics-dashboard :is(.metric>div,.metric>span,.account-comparison-metrics dt,.brand-summary-card dt,.social-summary-metrics dt) {font-size:15px;line-height:1.6;color:var(--analytics-secondary)}
 .app-shell .analytics-dashboard .metric>strong {font-size:32px;line-height:1.3;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .app-shell .analytics-dashboard .executive-kpis .metric>span {min-height:3.2em}
-.app-shell .analytics-dashboard :is(.metric>small,.dashboard-coverage,.dashboard-delta,.dashboard-metric-notes,.brand-summary-card p,.brand-context) {font-size:14px;line-height:1.7;color:var(--analytics-secondary)}
+.app-shell .analytics-dashboard :is(.metric>small,.dashboard-coverage,.dashboard-delta,.dashboard-metric-notes,.brand-summary-card p) {font-size:14px;line-height:1.7;color:var(--analytics-secondary)}
 .app-shell .analytics-dashboard :is(.account-comparison-metrics dd,.brand-summary-card dd) {font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums}
 .app-shell .analytics-dashboard .follower-overview-card {height:100%;padding:var(--analytics-card-padding);border-radius:var(--analytics-card-radius)}
 .app-shell .analytics-dashboard .follower-overview-card dt {font-size:14px;line-height:1.7;color:var(--analytics-secondary)}
@@ -64,7 +64,7 @@
 .app-shell .analytics-dashboard .epi-section>h3 {font-size:20px;line-height:1.4}
 .app-shell .analytics-dashboard .epi-breakdown-head h4 {font-size:17px;line-height:1.5}
 .app-shell .analytics-dashboard :is(.epi-key-card h4,.epi-row-head h5) {font-size:16px;line-height:1.5}
-.app-shell .analytics-dashboard :is(.epi-links a,.epi-analyst-link,.epi-evidence-line,.epi-key-implication,.epi-key-action,.epi-action-supports,.epi-action-measure,.epi-notes li,.epi-notes p,.epi-group-note,.epi-context-link) {font-size:14px;line-height:1.7}
+.app-shell .analytics-dashboard :is(.epi-links a,.epi-analyst-link,.epi-evidence-line,.epi-key-implication,.epi-key-action,.epi-action-supports,.epi-action-measure,.epi-group-note,.epi-context-link) {font-size:14px;line-height:1.7}
 .app-shell .analytics-dashboard :is(.epi-key-implication strong,.epi-key-action strong,.epi-action-measure strong) {color:var(--analytics-text)}
 .app-shell .analytics-dashboard .record-detail-disclosure>summary {padding-block:8px}
 
