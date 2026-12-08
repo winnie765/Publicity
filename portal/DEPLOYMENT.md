@@ -45,7 +45,7 @@ Prisma stores record dates as PostgreSQL DATE. D1 uses typed integer timestamps 
 
 Apply all appended migrations. The new follower-account migration replaces the obsolete single-Facebook manual date constraint with a unique account/date key, allowing all four accounts to have snapshots on the same day. The protected /workspace/followers page supports Account View, Brand View, Excel imports and direct snapshot CRUD. Historical source records retain their typed database dates. The legacy facebook_followers table is retained but is not used for account analytics. No backfill runs during reads or schema migrations.
 
-Gemini is optional: add GEMINI_API_KEY as a hosting secret, GEMINI_MODEL=gemini-2.5-flash and AI_PROVIDER=gemini, then redeploy. AI_DAILY_LIMIT defaults to 40 calls per UTC day for the whole public site. Apply the appended ai_cache migration. Without a key, pages use calculated summaries. A real Gemini smoke test requires a valid server-side key; mocked adapter tests do not verify billing, API quota or model availability.
+Gemini is optional: add GEMINI_API_KEY as a hosting secret, GEMINI_MODEL=gemini-3.5-flash-lite and AI_PROVIDER=gemini, then redeploy. Use free-tier models only (gemini-3.5-flash-lite, with a one-time fallback to gemini-3.8-flash if the first model is unavailable); do not use paid-only models. AI_DAILY_LIMIT defaults to 40 calls per UTC day for the whole public site. Apply the appended ai_cache migration. Without a key, pages use calculated summaries. A real Gemini smoke test requires a valid server-side key; mocked adapter tests do not verify billing, API quota or model availability.
 
 ## Public/private rollout
 

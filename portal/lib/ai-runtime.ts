@@ -9,5 +9,5 @@ export function getAIRuntime(){if(useSupabase(process.env))return getSupabaseAIR
   async save(id,token,payload,expiry){await db.aICache.updateMany({where:{id,leaseToken:token},data:{payload,expiresAt:new Date(expiry),leaseUntil:epoch,leaseToken:''}});},
   async release(id,token,expiry){await db.aICache.updateMany({where:{id,leaseToken:token},data:{leaseUntil:new Date(expiry),leaseToken:''}});}
  };
- return {config:{provider:process.env.AI_PROVIDER||'gemini',apiKey:process.env.GEMINI_API_KEY,model:process.env.GEMINI_MODEL||'gemini-2.5-flash'},dailyLimit:Math.max(0,Math.min(1000,Number(process.env.AI_DAILY_LIMIT??'40')||0)),cache};
+ return {config:{provider:process.env.AI_PROVIDER||'gemini',apiKey:process.env.GEMINI_API_KEY,model:process.env.GEMINI_MODEL||'gemini-3.5-flash-lite'},dailyLimit:Math.max(0,Math.min(1000,Number(process.env.AI_DAILY_LIMIT??'40')||0)),cache};
 }

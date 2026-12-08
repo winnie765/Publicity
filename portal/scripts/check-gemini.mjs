@@ -1,5 +1,5 @@
 ﻿// Explicit operator diagnostic: no external request without --live, never print secrets.
-const model=process.env.GEMINI_MODEL||'gemini-2.5-flash',key=process.env.GEMINI_API_KEY;
+const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite',key=process.env.GEMINI_API_KEY;
 console.log(JSON.stringify({provider:process.env.AI_PROVIDER||'gemini',model,keyConfigured:!!key,live:process.argv.includes('--live')}));
 if(process.argv.includes('--live')){
  if(!key){console.log('Configure GEMINI_API_KEY in the server environment.');process.exitCode=1;}
