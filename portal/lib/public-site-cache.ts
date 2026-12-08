@@ -14,7 +14,7 @@ const cachedPublishedSnapshot=unstable_cache(async(displayMonth:string)=>{
  void displayMonth;
  const started=performance.now();
  let timings={readMs:0,transformMs:0};
- const data=await publicPortalData(getStorage(),undefined,false,value=>{timings=value;},true);
+ const data=await publicPortalData(getStorage(),undefined,false,value=>{timings=value;});
  return {data,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex'),generatedAt:new Date().toISOString(),timings:{...timings,totalMs:performance.now()-started}};
 },['published-public-site-v4-monthly-top-six'],{tags:[publicSiteCacheTag],revalidate:publicSiteCacheSeconds});
 

@@ -28,7 +28,7 @@ export function publicContentShowcases(stories:PublicStory[],posts:Post[],source
  }
  const {all:automatic,...periods}=selections;
  const ranked=rankPublicPosts(stories,posts,sourceByStory,today),period=completedPublicMonth(today),winners=monthlyCandidates(ranked,period);
- const monthlyTop:MonthlyPublicSelection={...period,storyIds:winners.map(row=>row.storyId),storyId:winners[0]?.storyId||null,status:'preview',selectedAt:null};
+ const monthlyTop:MonthlyPublicSelection={...period,storyIds:winners.map(row=>row.storyId),storyId:winners[0]?.storyId||null,status:winners.length?'selected':'empty',selectedAt:null};
  automatic.featured=featuredPublicIds(ranked,monthlyTop);automatic.engagement=ranked.slice(0,6).map(row=>row.storyId);automatic.performance=monthlyTop.storyIds;
  return {featuredAdjustment:ranked.slice(0,6).some(row=>monthlyTop.storyIds.includes(row.storyId)&&!automatic.featured.includes(row.storyId)),monthlyTop,engagementMethod:publicEngagementMethod,automatic,asOf:today,latestStories:latest(approved.filter(story=>story.showInStories!==false)),latestHighlights:latest(approved.filter(story=>story.featured)),periods};
 }
