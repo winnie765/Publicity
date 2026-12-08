@@ -19,6 +19,6 @@ export default function SocialMediaAnalytics({posts,data,filters={},initialPlatf
  <Section title="Review the Highest-Performing Posts"><a className="button" href="/workspace/top-hits">Open Top Hits Intelligence</a></Section>
  <div className="section-heading"><div><span className="eyebrow">CONTENT ANALYSIS</span><h2>{platform+' performance drivers'}</h2></div></div><div className="two-col"><Section title="Engagement by Content Type" sub="Average engagements per post; each format includes its sample size"><Bars data={formatGroups(rows)}/></Section><Section title="Engagement by Brand" sub="Average engagements per post within this platform"><Bars data={groups(measuredPosts(rows),'brand')}/></Section></div><Section title="Monthly Performance Trend" sub="Recorded engagements within the selected platform"><Trend data={monthlyEngagement(rows)} lines={['engagement']} labels={[platform+' engagements']} unit="Reported engagements"/></Section>
 
- <details className="dashboard-metric-notes"><summary>Calculated platform comparisons</summary>{findings.map(f=><p key={f.title}><strong>{f.title}</strong> {f.detail}</p>)}</details></section>
+ <div className="dashboard-metric-notes"><h4>Calculated platform comparisons</h4>{findings.map(f=><p key={f.title}><strong>{f.title}</strong> {f.detail}</p>)}</div></section>
  </div>;
 }
