@@ -1,5 +1,4 @@
 'use client';
-import {useState} from 'react';
 import {ExternalLink} from 'lucide-react';
 import type {IndustryArticle,SourceStatus} from '../lib/industry-trends';
 
@@ -11,11 +10,10 @@ export function readableHeadline(title:string){
 }
 const timestamp=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleString('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'short'}):'Not recorded';
 export default function IndustryArticleCard({article:a,source,selected,disabled,onToggle}:{article:IndustryArticle;source?:SourceStatus;selected:boolean;disabled:boolean;onToggle:()=>void}){
- const [expanded,setExpanded]=useState(false);
  const dateOnly=a.datePrecision==='day'||a.date.length===10;
  return <article className={'it-card it-news-card'+(selected?' is-selected':'')}>
   <header className="it-news-meta"><strong>{a.source}</strong><span>{a.region==='Singapore'?'Singapore':'International'}</span><time dateTime={a.date}>{new Date(a.date).toLocaleDateString('en-SG',{timeZone:dateOnly?'UTC':'Asia/Singapore',dateStyle:'medium'})}</time></header>
-  <div className="it-news-content"><h3 className={expanded||a.title.length<=80?'':'is-clamped'}>{readableHeadline(a.title)}</h3>{a.title.length>80&&<button className="it-text-action" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Show less':'Show full headline'}</button>}
+  <div className="it-news-content"><h3>{readableHeadline(a.title)}</h3>
   {a.description&&<p className="it-news-summary">{a.description}</p>}
   {a.relevanceReason&&<p className="it-relevance"><strong>{a.relevance} relevance</strong> - {a.relevanceReason}</p>}
   {!!a.topics.length&&<div className="it-tags">{a.topics.map(t=><span key={t}>{t}</span>)}</div>}</div>
