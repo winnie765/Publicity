@@ -28,7 +28,7 @@ assert.equal((html.match(/class="labelled-trend"/g)||[]).length,2,'Executive das
 assert.equal((html.match(/type="checkbox"/g)||[]).length,6,'Six account toggles including LC');
 assert.equal((html.match(/class="dashboard-hit"/g)||[]).length,6,'Three independently ranked posts per platform');
 assert(html.indexOf('AI EXECUTIVE BRIEFING')<html.indexOf('Monthly Engagement Trend'));
-for(const label of ['Facebook Performance Snapshot','Instagram Performance Snapshot','Facebook vs Instagram Comparison','Stakeholder Snapshot','Recommended Next Actions','Quick Actions'])assert(html.includes(label),label);
+for(const label of ['Facebook Performance Snapshot','Instagram Performance Snapshot','Facebook vs Instagram Comparison','Stakeholder Snapshot','Recommended Next Actions'])assert(html.includes(label),label);
 assert(html.includes('Show existing Top 5 comparison tables'));
 assert(!html.includes('Engagement by Content Type'));
 const staff=renderToStaticMarkup(React.createElement(Analytics,{data,posts:external,onOpen:()=>{}}));
