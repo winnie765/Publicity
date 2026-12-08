@@ -15,5 +15,5 @@ export function getAIRuntime(){if(useSupabase(env as unknown as Record<string,un
   async save(id,token,payload,expiry){await db.prepare("UPDATE ai_cache SET payload=?,expires_at=?,lease_until=0,lease_token='' WHERE id=? AND lease_token=?").bind(payload,expiry,id,token).run();},
   async release(id,token,expiry){await db.prepare("UPDATE ai_cache SET lease_until=?,lease_token='' WHERE id=? AND lease_token=?").bind(expiry,id,token).run();}
  };
- return {config:{provider:env.AI_PROVIDER||'gemini',apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL||'gemini-2.5-flash'},dailyLimit:Math.max(0,Math.min(1000,Number(env.AI_DAILY_LIMIT??'40')||0)),cache};
+ return {config:{provider:env.AI_PROVIDER||'gemini',apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL||'gemini-3.5-flash-lite'},dailyLimit:Math.max(0,Math.min(1000,Number(env.AI_DAILY_LIMIT??'40')||0)),cache};
 }
