@@ -1,6 +1,9 @@
 /* Sidebar navigation: every destination is always visible. No collapsible
-   groups, no hidden items. Rows are compact so the full list fits a
-   1440x900 viewport without the navigation itself scrolling. */
+   groups, no hidden items. Rows are 26px with 13px text so the full
+   21-row list fits a 1440x900 viewport with room to spare, and also fits
+   at 125% browser zoom. At 150% zoom and above the list is taller than
+   the viewport, so the navigation still scrolls on its own there (that is
+   the intended fallback: the main page never moves when the nav scrolls). */
 .app-shell .sidebar {
  --sidebar-nav-font: 'Segoe UI', Arial, sans-serif;
  --sidebar-nav-size: 13px;
@@ -10,20 +13,20 @@
  --sidebar-nav-icon: 16px;
  --sidebar-nav-gap: 10px;
  --sidebar-nav-padding: 12px;
- --sidebar-nav-row: 32px;
+ --sidebar-nav-row: 26px;
  --sidebar-nav-text: var(--muted);
  --sidebar-nav-active-text: var(--green);
  --sidebar-nav-active-bg: color-mix(in srgb,var(--green) 10%,var(--white));
  /* The outer scroll is a fallback when branding and footer exceed a short viewport. */
  height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;
- padding-top:12px;
+ padding-top:8px;
 }
 .app-shell .sidebar>:is(.brand,.workspace-label,.sidebar-bottom){flex-shrink:0}
-.app-shell .sidebar .workspace-label{margin:12px 15px 6px}
-.app-shell .sidebar .profile{padding:10px 0 8px;margin-top:10px}
-.app-shell .sidebar .workspace-settings{margin-bottom:8px}
+.app-shell .sidebar .workspace-label{margin:8px 15px 4px}
+.app-shell .sidebar .profile{padding:8px 0 6px;margin-top:8px}
+.app-shell .sidebar .workspace-settings{margin-bottom:6px}
 .app-shell .workspace-navigation {
- display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:min(120px,25dvh);
+ display:flex;flex-direction:column;gap:1px;flex:1 1 0;min-height:min(120px,25dvh);
  overflow-x:hidden;overflow-y:auto;scroll-padding-block:6px;scrollbar-gutter:stable;
  font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);
  font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);
@@ -34,7 +37,7 @@
 
 .app-shell .workspace-navigation :is(a,button) {
  display:flex;align-items:center;gap:var(--sidebar-nav-gap);
- min-width:0;width:100%;min-height:var(--sidebar-nav-row);padding:6px var(--sidebar-nav-padding);
+ min-width:0;width:100%;min-height:var(--sidebar-nav-row);padding:3px var(--sidebar-nav-padding);
  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;
  border:0;border-radius:10px;text-decoration:none;color:var(--sidebar-nav-text);
 }
@@ -50,19 +53,19 @@
 .app-shell .workspace-navigation :is(a,button):focus-visible {outline:2px solid var(--green);outline-offset:3px}
 
 /* Platform sub-pages sit under Analytics Workspace, always visible. */
-.app-shell .workspace-navigation .workspace-nav-sub {display:grid;gap:2px;margin:2px 0 2px 22px;padding-left:12px;border-left:1px solid var(--line)}
+.app-shell .workspace-navigation .workspace-nav-sub {display:grid;gap:1px;margin:1px 0 1px 22px;padding-left:12px;border-left:1px solid var(--line)}
 
 /* Section labels have their own shared hierarchy; they are not navigation rows.
    The coloured dot distinguishes sections at a glance: green for the
    workspace, blue for Analytics, amber for AI & Content. */
-.app-shell .workspace-navigation .workspace-nav-section {display:flex;align-items:center;gap:8px;font-family:var(--sidebar-nav-font);font-size:10px;font-weight:650;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:8px var(--sidebar-nav-padding) 4px;text-align:left}
+.app-shell .workspace-navigation .workspace-nav-section {display:flex;align-items:center;gap:8px;font-family:var(--sidebar-nav-font);font-size:10px;font-weight:650;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:5px var(--sidebar-nav-padding) 2px;text-align:left}
 .app-shell .workspace-navigation .workspace-nav-section::before {content:'';width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
 .app-shell .workspace-navigation .workspace-nav-section--blue::before {background:var(--accent-blue)}
 .app-shell .workspace-navigation .workspace-nav-section--amber::before {background:var(--accent-amber)}
-.app-shell .sidebar .workspace-settings-trigger {font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);letter-spacing:var(--sidebar-nav-letter-spacing);text-align:left;min-height:var(--sidebar-nav-row);padding:6px var(--sidebar-nav-padding);gap:var(--sidebar-nav-gap)}
+.app-shell .sidebar .workspace-settings-trigger {font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);letter-spacing:var(--sidebar-nav-letter-spacing);text-align:left;min-height:var(--sidebar-nav-row);padding:3px var(--sidebar-nav-padding);gap:var(--sidebar-nav-gap)}
 .app-shell .sidebar .workspace-settings-trigger>svg:first-child {width:var(--sidebar-nav-icon);height:var(--sidebar-nav-icon);flex-shrink:0}
 html[data-theme="dark"] .app-shell .sidebar {--sidebar-nav-active-text:#e5f6ec;--sidebar-nav-active-bg:#2c5742}
-.app-shell .sidebar-bottom{padding-top:6px}
+.app-shell .sidebar-bottom{padding-top:4px}
 
 /* Mobile drawer: roomier rows for touch; the drawer scrolls when needed. */
 @media(max-width:760px){
