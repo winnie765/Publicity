@@ -7,8 +7,9 @@ import type {Dataset,Post} from '../app/model';
 import {metricReading} from './social-post-workflow';
 import {originalPostUrl} from './original-post-url';
 import {latestFollower} from '../app/follower-snapshots';
+import {locationMatches} from './post-locations';
 
-export type AnalyticalFilters={platform:string;account:string;brand:string;start:string;end:string};
+export type AnalyticalFilters={platform:string;account:string;brand:string;start:string;end:string;location?:string};
 export const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 const dayMs=86400000;
 const components=['likes','comments','shares','saves'] as const;
@@ -21,7 +22,7 @@ export function defaultAnalyticalFilters(data:Dataset):AnalyticalFilters{
 export function analyticalScope(data:Dataset,filters:AnalyticalFilters){
  const errors:string[]=[];if(!validDate(filters.start)||!validDate(filters.end))errors.push('Choose a valid start and end date.');else if(filters.start>filters.end)errors.push('Start date must be on or before end date.');
  const eligible=publicationAnalyticsPosts(data.posts).filter(p=>['Facebook','Instagram'].includes(p.platform)&&p.status!=='draft');
- const match=(p:Post)=>(!filters.platform||p.platform===filters.platform)&&(!filters.account||p.account===filters.account)&&(!filters.brand||p.brand===filters.brand);
+ const match=(p:Post)=>(!filters.platform||p.platform===filters.platform)&&(!filters.account||p.account===filters.account)&&(!filters.brand||p.brand===filters.brand)&&(!filters.location||locationMatches(p.location,filters.location));
  const duration=errors.length?0:Math.round((Date.parse(filters.end)-Date.parse(filters.start))/dayMs)+1;
  const window=errors.length?null:benchmarkPeriod(filters.start,filters.end);const previous={start:window?.previousStart||'',end:window?.previousEnd||''};
  const selected=errors.length?[]:eligible.filter(p=>match(p)&&validDate(p.date)&&p.date>=filters.start&&p.date<=filters.end);

@@ -6,7 +6,7 @@ import {testCompiler} from './test-support/compiler.mjs';
 const load=testCompiler('.sites-runtime/workspace-product-tests');
 const {default:Navigation}=await load('app/workspace-navigation.tsx');
 const render=(Component,props)=>renderToStaticMarkup(React.createElement(Component,props));
-for(const [page,platform,href] of [[0,'Overview','/workspace'],[19,'Overview','/workspace/analyst'],[11,'Instagram','/workspace/analytics/instagram']]){
+for(const [page,platform,href] of [[0,'Overview','/workspace'],[19,'Overview','/workspace/analyst'],[11,'Instagram','/workspace/analytics']]){
  const html=render(Navigation,{page,platform});
  assert(html.includes('>Analytics</div>'));assert(html.includes('>AI &amp; Content</div>'));assert(html.includes('>Administration</div>'));assert(!html.includes('Staff Workspace'));assert(!html.includes('Analytics Dashboard'));assert(html.includes('Social Media Posts'));assert(html.includes('AI Content Studio'));assert(!html.includes('Content Planner'));assert(!html.includes('Content Workspace'));
  assert(html.includes('href="'+href+'"'));assert(html.includes('aria-current="page"'));

@@ -1,2 +1,3 @@
 import {redirect} from 'next/navigation';
-export default function Page(){redirect('/workspace/analytics/instagram');}
+import {legacyAnalyticsDestination} from '../../../lib/unified-analytics';
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){redirect(legacyAnalyticsDestination('Instagram',await searchParams));}
