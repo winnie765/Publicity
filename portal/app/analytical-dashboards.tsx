@@ -9,7 +9,7 @@ import {followerSeries} from './follower-accounts';
 import {performanceFindings,recordedMetric} from './analytics-overview';
 import {groups} from './model';
 import {postLocations} from '../lib/post-locations';
-import {analyticalAccountOptions,analyticalFiltersFromQuery,validAnalyticalSelection,analyticsQuery} from '../lib/unified-analytics';
+import {analyticalAccountOptions,analyticalFiltersFromQuery,validAnalyticalSelection,analyticsQuery,resolvedAnalyticalFilters,unfilteredAnalyticalSelection} from '../lib/unified-analytics';
 import type {Dataset,Post} from './model';
 import {Section,Kpi,number} from './analytics-ui';
 import {Bars,Trend} from './charts';
@@ -19,7 +19,7 @@ import {DateRangePicker} from './date-picker';
 import OriginalPostLink from './original-post-link';
 import BrandDetailAnalysis from './brand-detail-analysis';
 import SocialMediaOverview from './social-media-overview';
-import {analyticalScope,defaultAnalyticalFilters,summarisePosts,analyticalTrend,peerPerformance,accountComparisons,contentPatterns,frequencyAssociations,audienceGrowth,dataQuality,csvText,type AnalyticalFilters} from '../lib/analytical-dashboards';
+import {analyticalScope,summarisePosts,analyticalTrend,peerPerformance,accountComparisons,contentPatterns,frequencyAssociations,audienceGrowth,dataQuality,csvText,type AnalyticalFilters} from '../lib/analytical-dashboards';
 import {originalPostUrl} from '../lib/original-post-url';
 import {metricReading} from '../lib/social-post-workflow';
 import './analytical-dashboards.css';
@@ -31,16 +31,17 @@ function MonthlyCoverage({rows,platform}:{rows:ReturnType<typeof analyticalTrend
 const known=(n:number|null|undefined)=>n==null?'Not recorded':number(n);
 const timestamp=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleString('en-SG',{timeZone:'Asia/Singapore'}):'Unknown';
 export default function AnalyticalDashboards({data,onOpen,revision,receivedAt,onRefresh,loading=false,initialView='executive',initialFilters}:{initialFilters?:Partial<AnalyticalFilters>;data:Dataset;initialView?:View;onOpen:(post:Post)=>void;revision?:string;receivedAt?:string;onRefresh?:()=>void;loading?:boolean}){
- const [view,setView]=useState<View>(initialView),[filters,setFilters]=useState<AnalyticalFilters>(()=>({...defaultAnalyticalFilters(data),...initialFilters})),[keyword,setKeyword]=useState(''),[sort,setSort]=useState('interactions'),[direction,setDirection]=useState<'asc'|'desc'>('desc'),[reviewOnly,setReviewOnly]=useState(false),[page,setPage]=useState(0);
+ const [view,setView]=useState<View>(initialView),[selection,setFilters]=useState<AnalyticalFilters>(()=>({...unfilteredAnalyticalSelection(),...initialFilters})),[keyword,setKeyword]=useState(''),[sort,setSort]=useState('interactions'),[direction,setDirection]=useState<'asc'|'desc'>('desc'),[reviewOnly,setReviewOnly]=useState(false),[page,setPage]=useState(0);
+ const filters=useMemo(()=>resolvedAnalyticalFilters(data,selection),[data,selection]),allDates=!selection.start&&!selection.end;
  const query=useSearchParams(),searchKey=query?.toString()||'';
  const lastQuery=useRef<string|null>(null),initialSelection=useRef(initialFilters);
  useEffect(()=>{
-  const changed=lastQuery.current!==searchKey;
+  const firstQuery=lastQuery.current===null,changed=lastQuery.current!==searchKey;
   const incoming=new URLSearchParams(searchKey),requested=incoming.get('view');
   if(changed){if(requested==='brands')setView('summary');else if(views.some(([id])=>id===requested))setView(requested as View);lastQuery.current=searchKey;}
   setFilters(current=>{
-   const defaults=defaultAnalyticalFilters(data),base={...current,start:current.start||defaults.start,end:current.end||defaults.end};
-   const selected=changed?analyticalFiltersFromQuery(data,incoming,{...defaults,...initialSelection.current,start:base.start,end:base.end}):base;
+   const base=current;
+   const selected=changed?analyticalFiltersFromQuery(data,incoming,{...unfilteredAnalyticalSelection(),...(firstQuery?initialSelection.current:{})}):base;
    const next=loading?selected:validAnalyticalSelection(data,selected);
    return JSON.stringify(current)===JSON.stringify(next)?current:next;
   });
@@ -53,7 +54,7 @@ export default function AnalyticalDashboards({data,onOpen,revision,receivedAt,on
  const frequencies=useMemo(()=>view==='patterns'?frequencyAssociations(posts,filters.start,filters.end):[],[view,posts,filters.start,filters.end]);
  const growth=useMemo(()=>view==='audience'&&!scope.errors.length?audienceGrowth(data,filters):[],[view,data,filters,scope.errors.length]);
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'}),quality=useMemo(()=>view==='quality'?dataQuality(posts,today):[],[view,posts,today]);
- const changeFilter=(value:Partial<AnalyticalFilters>)=>{const next=validAnalyticalSelection(data,{...filters,...value});setFilters(next);setPage(0);window.history.replaceState(null,'','/workspace/analytics?'+analyticsQuery(next,view));};
+ const changeFilter=(value:Partial<AnalyticalFilters>)=>{const next=validAnalyticalSelection(data,{...selection,...value});setFilters(next);setPage(0);window.history.replaceState(null,'','/workspace/analytics?'+analyticsQuery(next,view));};
  const sorted=useMemo(()=>performance.filter(row=>(!reviewOnly||row.value===null||row.ratio!==null&&row.ratio<0.75)&&[row.post.title,row.post.account,row.post.brand].some(value=>value.toLowerCase().includes(keyword.toLowerCase()))).sort((a,b)=>{
  const value=(r:typeof a):number|string|null=>sort==='date'?r.post.date:sort==='title'?r.post.title:sort==='relative'?r.ratio:sort==='rate'&&filters.platform?r.rate.value:r.value;
  const x=value(a),y=value(b);if(x===null)return y===null?a.post.id.localeCompare(b.post.id):1;if(y===null)return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*(direction==='asc'?1:-1)||a.post.id.localeCompare(b.post.id);
@@ -72,11 +73,11 @@ export default function AnalyticalDashboards({data,onOpen,revision,receivedAt,on
   const blob=new Blob([csvText(rows.length?rows.map(row=>({...context,...Object.fromEntries(Object.entries(row).filter(([key])=>!/reach/i.test(key)))})):[{...context,Result:'No records match the selected view.'}])],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='tzu-chi-'+view+'-'+filters.start+'-'+filters.end+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <div className="analytical-dashboards analytics-dashboard"><header className="ad-heading"><div><h2 className="sr-only">Social Media Analytics</h2></div><div className="ad-actions"><button className="button" disabled={loading||!!scope.errors.length} onClick={exportView}>Export This View (CSV)</button>{onRefresh&&<button className="button" disabled={loading} onClick={onRefresh}>{loading?'Refreshing…':'Refresh Data'}</button>}</div></header>
- <nav className="ad-tabs" aria-label="Analytical dashboards">{views.map(([id,title])=><button className="button" key={id} aria-pressed={view===id} onClick={()=>{setView(id);setPage(0);window.history.replaceState(null,'','/workspace/analytics?'+analyticsQuery(filters,id));}}>{title}</button>)}</nav>
- <section className="card ad-filters" aria-label="Dashboard filters"><div className="ad-filter-grid"><label><FieldLabel>Platform</FieldLabel><ThemedSelect value={filters.platform} onValueChange={platform=>{changeFilter({platform,account:''});setSort('interactions');}}><option value="">All Platforms</option><option>Facebook</option><option>Instagram</option></ThemedSelect></label><label><FieldLabel>Brand</FieldLabel><ThemedSelect value={filters.brand} onValueChange={brand=>changeFilter({brand,account:''})}><option value="">All Brands</option>{[...new Set([...data.config.brands,...data.posts.map(p=>p.brand)])].filter(Boolean).sort().map(brand=><option key={brand}>{brand}</option>)}</ThemedSelect></label><label><FieldLabel>Account</FieldLabel><ThemedSelect value={filters.account} onValueChange={account=>changeFilter({account})}><option value="">All Accounts</option>{analyticalAccountOptions(data,filters).map(({name})=><option key={name}>{name}</option>)}</ThemedSelect></label><label><FieldLabel>Location</FieldLabel><ThemedSelect value={filters.location||''} onValueChange={location=>changeFilter({location})}><option value="">All Locations</option>{[...new Set([...postLocations,...data.config.locations,...data.posts.map(p=>p.location)])].filter(Boolean).map(name=><option key={name}>{name}</option>)}<option value="No Location">No Location</option></ThemedSelect></label><button className="button" onClick={()=>{changeFilter({...defaultAnalyticalFilters(data),location:''});setKeyword('');setReviewOnly(false);setPage(0);}}>Reset Filters</button></div><DateRangePicker start={filters.start} end={filters.end} onChange={(start,end)=>changeFilter({start,end})}/></section><LinkedBrandPosts data={data} filters={filters}/>
- <p className="ad-context" aria-live="polite">Selected period: {filters.start||'Not set'} – {filters.end||'Not set'} · {posts.length} source posts · {stats.measured} with interaction measurements ({known(stats.coverage)}{stats.coverage===null?'':'% coverage'}). Comparison: {scope.previous.start||'Unavailable'} – {scope.previous.end||'Unavailable'} (previous reporting period).</p>
- <p className="ad-context">Data received from workspace cache/server: {timestamp(receivedAt)}. Latest known metrics update in selection: {timestamp(latest)}. {posts.filter(p=>!p.metrics_updated_at).length} posts have no update timestamp. Refresh Data requests fresh server records.</p>
- {scope.errors.length>0?<p className="error" role="alert">{scope.errors.join(' ')}</p>:<>
+ <nav className="ad-tabs" aria-label="Analytical dashboards">{views.map(([id,title])=><button className="button" key={id} aria-pressed={view===id} onClick={()=>{setView(id);setPage(0);window.history.replaceState(null,'','/workspace/analytics?'+analyticsQuery(selection,id));}}>{title}</button>)}</nav>
+ <section className="card ad-filters" aria-label="Dashboard filters"><div className="ad-filter-grid"><label><FieldLabel>Platform</FieldLabel><ThemedSelect value={filters.platform} onValueChange={platform=>{changeFilter({platform,account:''});setSort('interactions');}}><option value="">All Platforms</option><option>Facebook</option><option>Instagram</option></ThemedSelect></label><label><FieldLabel>Brand</FieldLabel><ThemedSelect value={filters.brand} onValueChange={brand=>changeFilter({brand,account:''})}><option value="">All Brands</option>{[...new Set([...data.config.brands,...data.posts.map(p=>p.brand)])].filter(Boolean).sort().map(brand=><option key={brand}>{brand}</option>)}</ThemedSelect></label><label><FieldLabel>Account</FieldLabel><ThemedSelect value={filters.account} onValueChange={account=>changeFilter({account})}><option value="">All Accounts</option>{analyticalAccountOptions(data,filters).map(({name})=><option key={name}>{name}</option>)}</ThemedSelect></label><label><FieldLabel>Location</FieldLabel><ThemedSelect value={filters.location||''} onValueChange={location=>changeFilter({location})}><option value="">All Locations</option>{[...new Set([...postLocations,...data.config.locations,...data.posts.map(p=>p.location)])].filter(Boolean).map(name=><option key={name}>{name}</option>)}<option value="No Location">No Location</option></ThemedSelect></label><button className="button" onClick={()=>{changeFilter({...unfilteredAnalyticalSelection(),location:''});setKeyword('');setReviewOnly(false);setPage(0);}}>Reset Filters</button></div><DateRangePicker start={filters.start} end={filters.end} onChange={(start,end)=>changeFilter({start,end})}/></section><LinkedBrandPosts data={data} filters={filters}/>
+ {(!loading||!!(data.posts.length+data.followers.length))&&<><p className="ad-context" aria-live="polite">Selected period: {allDates?'All recorded dates':filters.start+' to '+filters.end} · {posts.length} source posts · {stats.measured} with interaction measurements ({known(stats.coverage)}{stats.coverage===null?'':'% coverage'}). Comparison: {scope.previous.start||'Unavailable'} – {scope.previous.end||'Unavailable'} (previous reporting period).</p>
+ <p className="ad-context">Data received from workspace cache/server: {receivedAt?timestamp(receivedAt):loading?'Loading saved records?':'Not yet refreshed'}. Latest known metrics update in selection: {timestamp(latest)}. {posts.filter(p=>!p.metrics_updated_at).length} posts have no update timestamp. Refresh Data requests fresh server records.</p></>}
+ {loading&&!data.posts.length&&!data.followers.length?<p className="notice" role="status">Loading your saved analytics. All recorded dates will be included automatically.</p>:scope.errors.length>0?<p className="error" role="alert">{scope.errors.join(' ')}</p>:<>
  {!posts.length&&<p className="empty">No published source posts match these filters. Follower history may still be available in Audience &amp; Account Growth.</p>}
  
  {view==='executive'&&<>

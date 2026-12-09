@@ -23,6 +23,7 @@ try{
  const setDate=async(index,value)=>{await evaluate(`document.querySelectorAll('.date-filter-fields input')[${index}].dataset.testDate='edit'`);await input('[data-test-date=edit]',value);await pause(100);await evaluate("document.querySelector('[data-test-date=edit]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));document.querySelector('[data-test-date=edit]').removeAttribute('data-test-date')");await pause(150);};
  const navigate=async path=>{await send('Page.navigate',{url:base+path});await until("document.querySelector('.analytical-dashboards')&&!document.querySelector('.ad-heading button')?.disabled");await pause(200);};
  await send('Page.navigate',{url:base+'/workspace/login'});await until("document.querySelector('input[type=password]')");await pause(300);await input('input[type=password]',env.WORKSPACE_PASSWORD);await evaluate('document.querySelector("form").requestSubmit()');await until("location.pathname==='/workspace'");
+ await navigate('/workspace/analytics');assert.equal(await kpi('Published Source Posts'),'12');assert(await evaluate("document.querySelector('.ad-context').textContent.includes('All recorded dates')"));assert(!await evaluate("document.querySelector('.analytical-dashboards').textContent.includes('Choose a valid start and end date.')"));await click('Post Performance');assert(!await evaluate("new URLSearchParams(location.search).has('start')||new URLSearchParams(location.search).has('end')"));await click('Performance Overview');
  await navigate('/workspace/analytics?platform=Facebook');
  assert.equal(await kpi('Published Source Posts'),'6','Platform-only link works without dates');
  assert(await evaluate("document.querySelector('.ad-filters').textContent.includes('Facebook')"));
@@ -33,7 +34,7 @@ try{
  await select('Brand','GLOW');assert.equal(await kpi('Published Source Posts'),'2');
  await select('Account','Instagram GLOW');assert.equal(await kpi('Published Source Posts'),'2');
  await select('Platform','Facebook');assert.equal(await kpi('Published Source Posts'),'2');assert(!await evaluate("document.querySelector('.ad-filters').textContent.includes('Instagram GLOW')"));
- await click('Reset Filters');assert.equal(await kpi('Published Source Posts'),'12');
+ await click('Reset Filters');assert.equal(await kpi('Published Source Posts'),'12');assert(await evaluate("document.querySelector('.ad-context').textContent.includes('All recorded dates')"));assert(!await evaluate("new URLSearchParams(location.search).has('start')||new URLSearchParams(location.search).has('end')"));
  await setDate(0,'01/11/2026');await setDate(1,'30/11/2026');assert.equal(await kpi('Published Source Posts'),'6');
  await click('Previous Month');assert.equal(await kpi('Published Source Posts'),'6');assert(await evaluate("new URLSearchParams(location.search).get('start')==='2026-10-01'"));
  await click('Next Month');assert(await evaluate("new URLSearchParams(location.search).get('end')==='2026-11-30'"));

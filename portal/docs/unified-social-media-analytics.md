@@ -158,3 +158,7 @@ Tests/tooling:
 - This report.
 
 No dependency installation or migration is required. Deploy through the normal Vercel workflow, then verify the canonical page, both old platform URLs and a representative permitted account using organisational records without modifying them.
+
+## Follow-up: no filter means all history
+
+On 9 December, a reported first-load date warning was corrected. Staff selections are now stored independently from the date bounds used for calculations. Blank date selections mean all recorded history; current bounds are derived from the latest loaded dataset rather than becoming an accidental fixed filter. The initial loading state and an empty dataset no longer display a required-date error. Reset clears date restrictions, and section navigation does not add implicit date parameters. Explicit malformed dates remain invalid, and deliberately selected ranges remain fixed. Source metrics, calculation definitions and records are unchanged. Additional fixture checks cover unfiltered totals, no-data/loading renders, newly loaded older records, one-sided date bounds and reset/query behaviour.

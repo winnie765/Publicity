@@ -19,13 +19,23 @@ const followers=[['2026-09-30',100],['2026-10-31',110],['2026-11-30',120]].map((
 const data={posts,followers,interactions:[],config},snapshot=JSON.stringify(data);
 const base={platform:'',brand:'',account:'',start:'2026-11-01',end:'2026-11-30'};
 for(const platform of ['Facebook','Instagram']){
- const parsed=u.analyticalFiltersFromQuery(data,new URLSearchParams({platform}));assert.equal(parsed.platform,platform);assert(parsed.start&&parsed.end,'Dates default independently');
+ const parsed=u.analyticalFiltersFromQuery(data,new URLSearchParams({platform}));assert.equal(parsed.platform,platform);assert.equal(parsed.start,'');assert.equal(parsed.end,'');const resolved=u.resolvedAnalyticalFilters(data,parsed);assert(resolved.start&&resolved.end,'All-history calculation bounds resolve independently');
  const selected=a.analyticalScope(data,{...base,platform}).selected,oldStats=old.overview(selected),now=a.summarisePosts(selected);
  assert.equal(now.posts,oldStats.posts);assert.equal(now.total,oldStats.measured?oldStats.engagement:null);assert.equal(now.average,oldStats.average);
  const trends=a.analyticalTrend(selected,base.start,base.end),before=old.monthlyEngagement(selected);assert.equal(trends[0][platform.toLowerCase()],before[0].engagement);
  for(const account of old.accountPerformance(selected,config.accounts.filter(x=>x.platform===platform))){const current=a.accountComparisons(data,{...base,platform},selected,[]).find(x=>x.name===account.name);assert.equal(current.current.total,account.measured?account.engagement:null);assert.equal(current.current.average,account.average);}
 }
 assert.equal(a.summarisePosts(a.analyticalScope(data,base).selected).total,112);
+const noFilters=u.unfilteredAnalyticalSelection(),all=u.resolvedAnalyticalFilters(data,noFilters,'2026-12-09');
+assert.equal(a.analyticalScope(data,all).selected.length,7,'No date selection includes all published history');
+assert.equal(a.summarisePosts(a.analyticalScope(data,all).selected).total,120);
+const extended={...data,posts:[...data.posts,post('older','Facebook','GLOW',4,{date:'2019-01-02'})]};
+assert.equal(a.analyticalScope(extended,u.resolvedAnalyticalFilters(extended,noFilters)).selected.length,8,'All history expands when older records arrive');
+const noData={...data,posts:[],followers:[]};assert.deepEqual(a.analyticalScope(noData,u.resolvedAnalyticalFilters(noData,noFilters,'2026-12-09')).errors,[]);
+for(const loading of [true,false]){const html=renderToStaticMarkup(React.createElement(Dashboard,{data:noData,onOpen(){},loading}));assert(!html.includes('Choose a valid start and end date.'));assert(html.includes('All recorded dates'));}
+const oneBound=u.analyticalFiltersFromQuery(data,new URLSearchParams({start:'2026-11-01'}));assert.equal(a.analyticalScope(data,u.resolvedAnalyticalFilters(data,oneBound)).selected.length,6);
+assert(a.analyticalScope(data,u.resolvedAnalyticalFilters(data,{...noFilters,start:'invalid'})).errors.length,'Invalid explicit dates still fail validation');
+
 assert.equal(old.recordedMetric(posts.filter(p=>p.platform==='Instagram'),'views').total,160);
 assert.equal(a.analyticalScope(data,{...base,location:'Nanyang'}).selected.length,0);
 const invalid=u.validAnalyticalSelection(data,{...base,platform:'Instagram',brand:'GLOW',account:'Facebook GLOW'});assert.equal(invalid.account,'');
