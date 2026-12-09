@@ -1,23 +1,29 @@
-/* Executive Dashboard is the typography reference for every navigation row. */
+/* Sidebar navigation: every destination is always visible. No collapsible
+   groups, no hidden items. Rows are compact so the full list fits a
+   1440x900 viewport without the navigation itself scrolling. */
 .app-shell .sidebar {
  --sidebar-nav-font: 'Segoe UI', Arial, sans-serif;
- --sidebar-nav-size: 14px;
+ --sidebar-nav-size: 13px;
  --sidebar-nav-weight: 650;
  --sidebar-nav-line-height: 1.5;
  --sidebar-nav-letter-spacing: normal;
- --sidebar-nav-icon: 18px;
- --sidebar-nav-gap: 12px;
- --sidebar-nav-padding: 14px;
- --sidebar-nav-row: 48px;
+ --sidebar-nav-icon: 16px;
+ --sidebar-nav-gap: 10px;
+ --sidebar-nav-padding: 12px;
+ --sidebar-nav-row: 32px;
  --sidebar-nav-text: var(--muted);
  --sidebar-nav-active-text: var(--green);
  --sidebar-nav-active-bg: color-mix(in srgb,var(--green) 10%,var(--white));
  /* The outer scroll is a fallback when branding and footer exceed a short viewport. */
  height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;
+ padding-top:12px;
 }
 .app-shell .sidebar>:is(.brand,.workspace-label,.sidebar-bottom){flex-shrink:0}
+.app-shell .sidebar .workspace-label{margin:12px 15px 6px}
+.app-shell .sidebar .profile{padding:10px 0 8px;margin-top:10px}
+.app-shell .sidebar .workspace-settings{margin-bottom:8px}
 .app-shell .workspace-navigation {
- display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:min(120px,25dvh);
+ display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:min(120px,25dvh);
  overflow-x:hidden;overflow-y:auto;scroll-padding-block:6px;scrollbar-gutter:stable;
  font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);
  font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);
@@ -28,32 +34,63 @@
 
 .app-shell .workspace-navigation :is(a,button) {
  display:flex;align-items:center;gap:var(--sidebar-nav-gap);
- min-width:0;width:100%;min-height:var(--sidebar-nav-row);padding:12px var(--sidebar-nav-padding);
+ min-width:0;width:100%;min-height:var(--sidebar-nav-row);padding:6px var(--sidebar-nav-padding);
  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;
- border:0;border-radius:12px;text-decoration:none;color:var(--sidebar-nav-text);
+ border:0;border-radius:10px;text-decoration:none;color:var(--sidebar-nav-text);
 }
 .app-shell .workspace-navigation :is(a,button)>span {min-width:0;white-space:normal;overflow-wrap:break-word}
 .app-shell .workspace-navigation :is(a,button)>svg {
  width:var(--sidebar-nav-icon);height:var(--sidebar-nav-icon);flex:0 0 var(--sidebar-nav-icon);
 }
 .app-shell .workspace-navigation :is(a,button):hover {background:var(--paper);color:var(--sidebar-nav-active-text)}
-.app-shell .workspace-navigation a.active,
-.app-shell .workspace-navigation .sidebar-group-head.active {
+.app-shell .workspace-navigation a.active {
  background:var(--sidebar-nav-active-bg);color:var(--sidebar-nav-active-text);
 }
 .app-shell .workspace-navigation a.active {box-shadow:inset 3px 0 var(--green)}
-.app-shell .workspace-navigation .sidebar-group-head.active>:is(a,button) {color:var(--sidebar-nav-active-text)}
 .app-shell .workspace-navigation :is(a,button):focus-visible {outline:2px solid var(--green);outline-offset:3px}
 
-.app-shell .workspace-navigation .sidebar-group-head {display:grid;grid-template-columns:minmax(0,1fr) 44px;min-width:0;border-radius:12px}
-.app-shell .workspace-navigation .sidebar-group-label {padding-right:4px;border-radius:12px 0 0 12px}
-.app-shell .workspace-navigation .sidebar-group-toggle {width:44px;min-width:44px;align-self:stretch;justify-content:center;padding:0;border-radius:0 12px 12px 0}
-.app-shell .workspace-navigation .sidebar-group-toggle>svg {width:14px;height:14px;flex-basis:14px}
-.app-shell .workspace-navigation .analytics-subnav {display:grid;gap:4px;margin:4px 0 8px 23px;padding-left:12px;border-left:1px solid var(--line)}
+/* Platform sub-pages sit under Analytics Workspace, always visible. */
+.app-shell .workspace-navigation .workspace-nav-sub {display:grid;gap:2px;margin:2px 0 2px 22px;padding-left:12px;border-left:1px solid var(--line)}
 
-/* Section labels have their own shared hierarchy; they are not navigation rows. */
-.app-shell .workspace-navigation .workspace-nav-section {font-family:var(--sidebar-nav-font);font-size:10px;font-weight:650;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:22px var(--sidebar-nav-padding) 8px;text-align:left}
-.app-shell .workspace-navigation .workspace-nav-section:first-child {padding-top:4px}
-.app-shell .sidebar .workspace-settings-trigger {font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);letter-spacing:var(--sidebar-nav-letter-spacing);text-align:left;min-height:var(--sidebar-nav-row);padding:12px var(--sidebar-nav-padding);gap:var(--sidebar-nav-gap)}
+/* Section labels have their own shared hierarchy; they are not navigation rows.
+   The coloured dot distinguishes sections at a glance: green for the
+   workspace, blue for Analytics, amber for AI & Content. */
+.app-shell .workspace-navigation .workspace-nav-section {display:flex;align-items:center;gap:8px;font-family:var(--sidebar-nav-font);font-size:10px;font-weight:650;line-height:1.5;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:8px var(--sidebar-nav-padding) 4px;text-align:left}
+.app-shell .workspace-navigation .workspace-nav-section::before {content:'';width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.app-shell .workspace-navigation .workspace-nav-section--blue::before {background:var(--accent-blue)}
+.app-shell .workspace-navigation .workspace-nav-section--amber::before {background:var(--accent-amber)}
+.app-shell .sidebar .workspace-settings-trigger {font-family:var(--sidebar-nav-font);font-size:var(--sidebar-nav-size);font-weight:var(--sidebar-nav-weight);line-height:var(--sidebar-nav-line-height);letter-spacing:var(--sidebar-nav-letter-spacing);text-align:left;min-height:var(--sidebar-nav-row);padding:6px var(--sidebar-nav-padding);gap:var(--sidebar-nav-gap)}
 .app-shell .sidebar .workspace-settings-trigger>svg:first-child {width:var(--sidebar-nav-icon);height:var(--sidebar-nav-icon);flex-shrink:0}
 html[data-theme="dark"] .app-shell .sidebar {--sidebar-nav-active-text:#e5f6ec;--sidebar-nav-active-bg:#2c5742}
+.app-shell .sidebar-bottom{padding-top:6px}
+
+/* Mobile drawer: roomier rows for touch; the drawer scrolls when needed. */
+@media(max-width:760px){
+ .app-shell .sidebar {--sidebar-nav-row:40px}
+ .app-shell .workspace-navigation {gap:4px}
+ .app-shell .workspace-navigation .workspace-nav-section {padding:10px var(--sidebar-nav-padding) 6px}
+ .app-shell .workspace-navigation .workspace-nav-sub {gap:4px;margin:2px 0 4px 22px}
+}
+
+/* Six-accent colour system (revised 2026-12-09): section labels read in
+   their section colour, and the active row takes a tinted background in
+   its own section colour (from lib/workspace-features.ts). Green
+   Administration/brand, blue Analytics, amber AI & Content, teal
+   Followers & Social Media Posts, terracotta Reports, plum Workvivo. */
+.app-shell .workspace-navigation .workspace-nav-section--green{color:var(--green)}
+.app-shell .workspace-navigation .workspace-nav-section--green::before{background:var(--green)}
+.app-shell .workspace-navigation .workspace-nav-section--blue{color:var(--accent-blue)}
+.app-shell .workspace-navigation .workspace-nav-section--amber{color:var(--accent-amber)}
+.app-shell .workspace-navigation a.nav-accent--green.active{background:var(--accent-green-bg);color:var(--green);box-shadow:inset 3px 0 var(--green)}
+.app-shell .workspace-navigation a.nav-accent--blue.active{background:var(--accent-blue-bg);color:var(--accent-blue);box-shadow:inset 3px 0 var(--accent-blue)}
+.app-shell .workspace-navigation a.nav-accent--amber.active{background:var(--accent-amber-bg);color:var(--accent-amber);box-shadow:inset 3px 0 var(--accent-amber)}
+.app-shell .workspace-navigation a.nav-accent--teal.active{background:var(--accent-teal-bg);color:var(--accent-teal);box-shadow:inset 3px 0 var(--accent-teal)}
+.app-shell .workspace-navigation a.nav-accent--terracotta.active{background:var(--accent-terracotta-bg);color:var(--accent-terracotta);box-shadow:inset 3px 0 var(--accent-terracotta)}
+.app-shell .workspace-navigation a.nav-accent--plum.active{background:var(--accent-plum-bg);color:var(--accent-plum);box-shadow:inset 3px 0 var(--accent-plum)}
+.app-shell .workspace-navigation a.nav-accent--green:hover{background:var(--accent-green-bg);color:var(--green)}
+.app-shell .workspace-navigation a.nav-accent--blue:hover{background:var(--accent-blue-bg);color:var(--accent-blue)}
+.app-shell .workspace-navigation a.nav-accent--amber:hover{background:var(--accent-amber-bg);color:var(--accent-amber)}
+.app-shell .workspace-navigation a.nav-accent--teal:hover{background:var(--accent-teal-bg);color:var(--accent-teal)}
+.app-shell .workspace-navigation a.nav-accent--terracotta:hover{background:var(--accent-terracotta-bg);color:var(--accent-terracotta)}
+.app-shell .workspace-navigation a.nav-accent--plum:hover{background:var(--accent-plum-bg);color:var(--accent-plum)}
+html[data-theme="dark"] .app-shell .workspace-navigation a.nav-accent--green.active{background:#2c5742;color:#e5f6ec}
