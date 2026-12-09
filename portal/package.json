@@ -72,7 +72,9 @@
     "test:shared-post-form": "node scripts/test-shared-post-form.mjs",
     "test:shared-post-form-browser": "node scripts/test-shared-post-form-browser.mjs",
     "test:unified-analytics": "node scripts/test-unified-analytics.mjs",
-    "test:unified-analytics-browser": "node scripts/test-unified-analytics-browser.mjs"
+    "test:unified-analytics-browser": "node scripts/test-unified-analytics-browser.mjs",
+    "test:analytics-presentation": "node scripts/test-analytics-presentation.mjs",
+    "test:analytics-presentation-browser": "node scripts/test-analytics-presentation-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

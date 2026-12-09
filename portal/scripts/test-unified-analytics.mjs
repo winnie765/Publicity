@@ -58,9 +58,9 @@ const common={data,onOpen(){},initialFilters:base,loading:false};
 for(const view of ['executive','posts','patterns','audience','quality','summary']){
  const html=renderToStaticMarkup(React.createElement(Dashboard,{...common,initialView:view}));
  assert(html.includes('Social Media Analytics'));assert.equal((html.match(/aria-label="Dashboard filters"/g)||[]).length,1);assert(!html.includes('NaN'));
- if(view==='executive')for(const text of ['Average Engagement Per Measured Post','Recorded Views','Latest Followers / Measurement Date','2026-11-30','Calculated Platform Performance Findings'])assert(html.includes(text),text);
- if(view==='patterns')assert(html.includes('Engagement by Brand'));
- if(view==='audience')for(const text of ['total followers','Monthly Growth','Adjacent-Month Change'])assert(html.includes(text),text);
+ if(view==='executive')for(const text of ['Average Interactions Per Post','Recorded Views','Latest Followers / Measurement Date','2026-11-30','What the Platform Figures Show'])assert(html.includes(text),text);
+ if(view==='patterns')assert(html.includes('Interactions by Brand'));
+ if(view==='audience')for(const text of ['total followers','Monthly Change (%)','Followers Gained or Lost'])assert(html.includes(text),text);
  if(view==='summary')assert(html.includes('Brand Detail Analysis'));
 }
 const navigation=renderToStaticMarkup(React.createElement(Navigation,{page:11,platform:'Facebook'}));assert(navigation.includes('Social Media Analytics'));assert(!navigation.includes('/analytics/facebook'));assert(!navigation.includes('/analytics/instagram'));
