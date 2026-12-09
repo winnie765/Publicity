@@ -74,7 +74,9 @@
     "test:unified-analytics": "node scripts/test-unified-analytics.mjs",
     "test:unified-analytics-browser": "node scripts/test-unified-analytics-browser.mjs",
     "test:analytics-presentation": "node scripts/test-analytics-presentation.mjs",
-    "test:analytics-presentation-browser": "node scripts/test-analytics-presentation-browser.mjs"
+    "test:analytics-presentation-browser": "node scripts/test-analytics-presentation-browser.mjs",
+    "test:key-findings": "node scripts/test-key-findings.mjs",
+    "test:key-findings-browser": "node scripts/test-key-findings-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
