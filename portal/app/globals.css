@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Design tokens (PR-1 foundation, colour system revised 2026-12-09).
-   Colour: Tzu Chi green stays the main colour. Six accents, one per
+   The workspace blue theme in workspace-blue.css overrides the legacy
+   brand token. Chart and status accents retain their meanings. Six accents, one per
    section, so every page reads in its own colour at a glance:
    green (--accent-green-bg) for Administration / brand, blue
    (--accent-blue) for Analytics, amber (--accent-amber) for AI & Content,
@@ -18,7 +19,7 @@
    labels and active-row tints, page eyebrow, card top accents, table
    header tints, badge and button variants, notice tints) so every page
    benefits from one system; never colour a single page on its own.
-   Buttons: .button.primary is the filled-green primary action;
+   Buttons: .button.primary uses the shared brand primary action;
    .button (or .button.secondary) is the white secondary action;
    .button.tint-<accent> is a tinted secondary used consistently by
    context (blue for analytics / View Public Site, teal for post actions,

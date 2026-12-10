@@ -1,0 +1,60 @@
+/* Brand UI uses blue; the legacy --green name remains for shared components.
+   Chart series and semantic warning/error/success tokens are not repurposed. */
+:root{
+ --green:#1f5d8c;--dark:#233b50;--muted:#526779;--line:#dbe4ec;
+ --paper:#f3f6fa;--white:#fff;--accent-green-bg:#e8f1f9;
+ --workspace-primary-fill:#1f5d8c;--workspace-primary-hover:#18486e;
+ --workspace-positive:#286445;--workspace-positive-bg:#eaf3ed;
+}
+html[data-theme=dark]{
+ --green:#9bcaf1;--dark:#e4edf5;--muted:#afbdcc;--line:#34495d;
+ --paper:#111c28;--white:#1b2b3b;--accent-green-bg:#203c56;
+ --workspace-primary-fill:#296a9c;--workspace-primary-hover:#347cae;
+ --workspace-positive:#8fd0b0;--workspace-positive-bg:#1e3328;
+}
+.app-shell .sidebar{background:#f8fbfe;border-color:var(--line)}
+html[data-theme=dark] .app-shell .sidebar{background:#142333}
+.app-shell .topbar{background:var(--white);border-color:var(--line)}
+.app-shell .sidebar .workspace-navigation a[class*="nav-accent--"].active,
+html[data-theme=dark] .app-shell .sidebar .workspace-navigation a[class*="nav-accent--"].active{
+ background:var(--accent-green-bg);color:var(--green);box-shadow:inset 3px 0 var(--green);
+}
+.app-shell .sidebar .workspace-navigation a[class*="nav-accent--"]:hover{background:var(--accent-green-bg);color:var(--green)}
+.app-shell .sidebar .workspace-nav-section{color:var(--green)}
+.app-shell .sidebar .workspace-nav-section::before{background:var(--green)}
+:root .button.primary,html[data-theme=dark] body .button.primary{
+ background:var(--workspace-primary-fill);border-color:var(--workspace-primary-fill);color:#fff;
+}
+:root .button.primary:hover:not(:disabled),html[data-theme=dark] body .button.primary:hover:not(:disabled){
+ background:var(--workspace-primary-hover);border-color:var(--workspace-primary-hover);
+}
+.app-shell .tabs .selected,html[data-theme=dark] .app-shell .tabs .selected{background:var(--accent-green-bg);color:var(--green)}
+.calendar-popup .rdp-root{--rdp-accent-color:var(--green);--rdp-today-color:var(--green)}
+.calendar-popup .rdp-selected .rdp-day_button,.month-picker .month-picker-month[aria-pressed=true]{
+ background:var(--workspace-primary-fill);border-color:var(--workspace-primary-fill);color:#fff;
+}
+.app-shell .analytics-dashboard .dashboard-delta.up,.app-shell .follower-overview-card .follower-growth-positive{
+ color:var(--workspace-positive);
+}
+.app-shell .confidence-high{color:var(--workspace-positive);background:var(--workspace-positive-bg)}
+.app-shell .epi-key-card--positive,.app-shell .epi-breakdown-card--improved{border-top-color:var(--workspace-positive)}
+.work-email-login>.card{color:#233b50;border-color:#dbe4ec}
+.work-email-login .login-organisation,.work-email-login .login-password>button{color:#1f5d8c}
+.work-email-login input{color:#233b50;background:#f8fafd;border-color:#dbe4ec}
+.work-email-login :is(input,button,a):focus-visible{outline-color:#1f5d8c}
+
+:root :is(input,textarea,select,[role=combobox]):focus-visible{outline-color:var(--green)}
+.app-shell .date-filter-input:focus-within{border-color:var(--green)}
+.work-email-login :is(h1,h2,.field){color:#233b50}
+.work-email-login p{color:#526779}
+.work-email-login input::placeholder{color:#607385}
+.work-email-login>.card>svg{color:#1f5d8c}
+
+.app-shell :is(.filters,.date-filter){border-color:var(--line)}
+html[data-theme=dark] .app-shell :is(.filters,.summary-banner,.method-note,.mission,.brand-insight){background:var(--white);border-color:var(--line);color:var(--dark)}
+html[data-theme=dark] .button:not(.primary):not(.destructive):not(.danger){background:#20364b;border-color:var(--line);color:var(--dark)}
+html[data-theme=dark] :is(.app-shell,.modal,.workspace-editor) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--white);color:var(--dark);border-color:var(--line)}
+html[data-theme=dark] .app-shell :is(th,.labelled-bar-track){background:#203346;border-color:var(--line);color:var(--dark)}
+html[data-theme=dark] .app-shell tr:hover{background:#22394f}
+html[data-theme=dark] .badge.neutral{background:#233a50;color:var(--dark)}
+html[data-theme=dark] .work-email-login input{background:#f8fafd;color:#233b50;border-color:#dbe4ec}

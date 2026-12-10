@@ -2,9 +2,9 @@
 
 Reviewed 10 December 2026.
 
-The public website now uses professional blue as its primary colour, with pale blue, cream and restrained gold accents. The hero, section headings, buttons, links, brand cards, social links, invitation and footer follow the blue palette. The existing official Tzu Chi logo and uploaded photographs remain unchanged. The staff workspace retains its existing theme.
+The public website now uses professional blue as its primary colour, with pale blue, cream and restrained gold accents. The hero, section headings, buttons, links, brand cards, social links, invitation and footer follow the blue palette. The existing official Tzu Chi logo and uploaded photographs remain unchanged. The staff workspace now has a matching blue theme, documented in workspace-blue.md.
 
-All selectors are scoped to `.public-site`. Staff workspace colours and analytics styling are unaffected; public previews inside Public Site Manager intentionally show the same public palette. Accents are decorative, not new brand identities, ranking indicators or status labels. No animations, replacement photographs or dependencies were added.
+All selectors are scoped to `.public-site`. The public stylesheet is separate from workspace-blue.css; public previews inside Public Site Manager intentionally show the public palette. Accents are decorative, not new brand identities, ranking indicators or status labels. No animations, replacement photographs or dependencies were added.
 
 The existing public sections, featured/monthly selection, order, original media, image proportions, full-image viewer, content, links and publishing controls are unchanged. No production database operations or deployment were performed.
 
