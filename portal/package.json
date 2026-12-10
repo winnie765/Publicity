@@ -60,6 +60,7 @@
     "test:planner-removal-browser": "node scripts/test-planner-removal-browser.mjs",
     "test:public-corporate-preview": "node scripts/test-public-corporate-preview.mjs",
     "test:public-ranking": "node scripts/test-public-ranking.mjs",
+    "test:showcase-source-links": "node scripts/test-showcase-source-links.mjs",
     "test:public-ranking-browser": "node scripts/test-public-ranking-browser.mjs",
     "test:remove-recent-posts": "node scripts/test-remove-recent-posts.mjs",
     "test:account-collaboration": "node scripts/test-account-collaboration.mjs",
@@ -78,7 +79,8 @@
     "test:key-findings": "node scripts/test-key-findings.mjs",
     "test:key-findings-browser": "node scripts/test-key-findings-browser.mjs",
     "test:public-colours-browser": "node scripts/test-public-colours-browser.mjs",
-    "test:workspace-blue-browser": "node scripts/test-workspace-blue-browser.mjs"
+    "test:workspace-blue-browser": "node scripts/test-workspace-blue-browser.mjs",
+    "test:sidebar-headings-browser": "node scripts/test-sidebar-headings-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
