@@ -19,9 +19,7 @@
 .public-site .ps-post-grid .ps-card-meta time{flex-basis:100%;font-size:12px;color:#647568}
 .public-site .ps-post-grid .ps-card-copy h3{font-size:clamp(19px,1.5vw,22px);font-weight:600;line-height:1.5;letter-spacing:-.2px;word-break:normal;line-break:strict;overflow-wrap:anywhere;hyphens:auto;margin:0;text-wrap:pretty}
 .public-site .ps-post-grid .ps-card-copy>p{font-size:14px;line-height:1.75;color:#536558;margin:0}
-.public-site .ps-post-grid .ps-card-copy>.ps-post-availability{margin-top:auto;padding-top:4px;font-size:11px;color:#647568}
 .public-site .ps-post-grid .ps-card-copy>.ps-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;align-self:flex-start;margin-top:auto;color:#2f644b;font-size:14px;font-weight:600;text-underline-offset:4px}
-.public-site .ps-post-grid .ps-card-copy>.ps-post-availability+.ps-link{margin-top:0}
 .public-site .ps-post-grid .ps-card-copy>.ps-link:hover{text-decoration:underline}
 .public-site .ps-post-grid .ps-content-card:not(:has(.ps-card-image)){border-top:3px solid #35694f;height:auto;align-self:start}
 .public-site .ps-post-grid .ps-card-copy :is(a,summary):focus-visible{outline:3px solid #35694f;outline-offset:4px;border-radius:3px}

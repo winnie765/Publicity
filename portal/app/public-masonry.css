@@ -12,7 +12,7 @@
 }
 .public-site .ps-card-copy{flex:0 0 auto;padding:20px;gap:10px}
 .public-site .ps-card-copy h3{font-size:19px;line-height:1.45}
-.public-site .ps-card-copy>.ps-post-availability,.public-site .ps-card-copy>.ps-link{margin-top:0}
+.public-site .ps-card-copy>.ps-link{margin-top:0}
 .public-site .ps-article-cover:has(>.ps-adaptive-stage[data-layout=natural]){height:auto;max-height:none;overflow:visible}
 .public-site .ps-article-cover>.ps-adaptive-stage[data-layout=natural]{height:auto;min-height:0;max-height:none;aspect-ratio:auto}
 .public-site .ps-photo-gallery.ps-masonry img.cc-adaptive-image{width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
