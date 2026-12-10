@@ -1,6 +1,8 @@
+import {monthCoverage} from './performance-trends';
+import {contentPatternKey} from './matched-comparison-evidence';
 import {previousFollowerMonth} from './follower-months';
 import {publicationAnalyticsPosts} from './post-identity';
-import {matchedPeerStatistics,compatibleInteractions,interactionDefinition,recordedMeasurementAge} from './comparison-policy';
+import {matchedPeerStatistics,compatibleInteractions,interactionDefinition} from './comparison-policy';
 import {benchmarkPeriod} from './benchmark-period';
 import {interactionReading,rateReading,summariseValues} from './post-measurements';
 import type {Dataset,Post} from '../app/model';
@@ -49,17 +51,18 @@ export function peerPerformance(posts:Post[]){
 }
 export function contentPatterns(posts:Post[],dimension:'type'|'topic'){
  const names=[...new Set(posts.map(p=>p[dimension]))].filter(n=>n&&n!=='Unclassified');
- return names.map(name=>{const rows=posts.filter(p=>p[dimension]===name),stats=summarisePosts(rows);let actual=0,expected=0,n=0,peerCount=0;const peerIds=new Set<string>();
+ // Keep the existing within-stratum calculation, but never pool platform results.
+ return [...new Set(posts.map(p=>p.platform))].flatMap(platform=>names.map(name=>{const platformPosts=posts.filter(p=>p.platform===platform),rows=platformPosts.filter(p=>p[dimension]===name),stats=summarisePosts(rows);let actual=0,expected=0,n=0,peerCount=0;const peerIds=new Set<string>(),targetIds=new Set<string>();
  const strata=new Map<string,Post[]>();
- for(const p of posts){if(!interactionDefinition(p).comparable||!p[dimension]||p[dimension]==='Unclassified')continue;const key=JSON.stringify([p.platform,p.account,p.date.slice(0,7),interactionReading(p).basis,recordedMeasurementAge(p),...(dimension==='topic'?[p.type]:[])]);strata.set(key,[...(strata.get(key)||[]),p]);}
- for(const group of strata.values()){const target=group.filter(p=>p[dimension]===name),others=group.filter(p=>p[dimension]!==name);if(target.length<3||others.length<3)continue;const base=mean(others.map(p=>interactionReading(p).value!))!;actual+=target.reduce((n,p)=>n+interactionReading(p).value!,0);expected+=base*target.length;n+=target.length;others.forEach(p=>peerIds.add(p.id));}peerCount=peerIds.size;
- return {name,posts:stats.posts,measured:stats.measured,average:stats.average,matched:n,peers:peerCount,ratio:expected>0?actual/expected:null};
- }).sort((a,b)=>(b.average??-1)-(a.average??-1));
+ for(const p of platformPosts){const key=contentPatternKey(p,dimension);if(key===null)continue;strata.set(key,[...(strata.get(key)||[]),p]);}
+ for(const group of strata.values()){const target=group.filter(p=>p[dimension]===name),others=group.filter(p=>p[dimension]!==name);if(target.length<3||others.length<3)continue;const base=mean(others.map(p=>interactionReading(p).value!))!;actual+=target.reduce((n,p)=>n+interactionReading(p).value!,0);expected+=base*target.length;n+=target.length;target.forEach(p=>targetIds.add(p.id));others.forEach(p=>peerIds.add(p.id));}peerCount=peerIds.size;
+ return {platform,name,posts:stats.posts,measured:stats.measured,average:stats.average,matched:n,peers:peerCount,ratio:expected>0?actual/expected:null,targetIds:[...targetIds],comparisonIds:[...peerIds]};
+ })).sort((a,b)=>(b.average??-1)-(a.average??-1));
 }
-export function frequencyAssociations(posts:Post[],start:string,end:string){
+export function frequencyAssociations(posts:Post[],start:string,end:string,now=new Date()){
  const accounts=[...new Map(posts.map(p=>[JSON.stringify([p.platform,p.account]),{platform:p.platform,account:p.account}])).values()];
  return accounts.map(account=>{
-  const pairs=monthKeys(start,end).flatMap(month=>{const last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);if(start>month+'-01'||end<last)return [];
+  const pairs=monthKeys(start,end).flatMap(month=>{const last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);if(start>month+'-01'||end<last||!monthCoverage(month,start,end,now).full)return [];
    const rows=posts.filter(p=>p.account===account.account&&p.platform===account.platform&&p.date.startsWith(month)),stats=summarisePosts(rows),bases=[...new Set(rows.map(p=>interactionReading(p).basis))];
    return stats.posts&&stats.measured===stats.posts&&bases.length===1&&rows.every(p=>interactionDefinition(p).comparable)?[{month,posts:stats.posts,average:stats.average!,basis:bases[0]}]:[];
   });

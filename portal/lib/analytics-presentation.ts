@@ -15,7 +15,8 @@ const labels:Record<string,string>={
  'Quarter-on-Quarter':'Compared With the Previous Quarter',
  'Year-on-Year':'Compared With Last Year',
  'Matched relative interactions':'Results Compared With Similar Posts',
- 'Leading post relative interactions':'A Post With Stronger Recorded Results',
+ 'Leading post relative interactions':'Leading Post Compared With Similar Posts',
+ 'Highest recorded post interactions':'Highest Recorded Post',
  'Measurement Coverage':'Posts With Recorded Measurements',
  'Interaction Coverage':'Posts With Recorded Measurements',
  'Insufficient matched evidence':'Not enough data for a fair comparison',
@@ -26,6 +27,7 @@ export const analyticsLabel=(value:string)=>labels[value]||value;
 export const interactionDefinitionText='Interactions use the recorded likes or reactions, comments, shares and saves, or a recorded platform total. Views and followers are separate. Missing figures are not counted as zero.';
 const number=(value:number)=>new Intl.NumberFormat('en-SG',{maximumFractionDigits:1}).format(value);
 export function findingMeaning(finding:Finding){
+ if(finding.leadingPost&&!finding.leadingPost.comparisonEligible)return 'This is a ranking of recorded totals. It does not establish outperformance against similar posts.';
  if(finding.kind==='quality')return 'Missing figures limit the comparison. They do not mean that a post received no response.';
  if(finding.kind==='pattern')return 'This is a difference between recorded results. It does not prove that a post feature caused the difference.';
  if(/posts/i.test(finding.metric))return 'The publishing volume changed. More posts alone do not prove stronger audience response.';

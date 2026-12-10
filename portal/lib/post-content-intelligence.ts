@@ -27,7 +27,7 @@ export function postAssessor(posts:Post[]){
  const indexes=new Map(metrics.map(metric=>[metric,matchedPeerStatistics(posts,p=>contentMetricValue(p,metric),metric==='engagement'?undefined:p=>matchedMetricPeerKey(p,metric))]));
  return (post:Post):PostAssessment=>{
   const benchmarks=metrics.map(metric=>{const current=contentMetricValue(post,metric),age=metric==='engagement'?recordedMeasurementAge(post):recordedMetricAge(post,metric);let sample=0,average:number|null=null,basis='At least three measured peers are required';
-   const peers=indexes.get(metric)!(post);if(peers.sample>=3){sample=peers.sample;average=peers.average;basis='same platform, account, format, publication month and explicit interaction definition; excluding this post; '+(age===null?'measurement age unknown ? accumulated counts':'actual Day '+age+' measurements');}
+   const peers=indexes.get(metric)!(post);sample=peers.sample;if(peers.sample>=3){sample=peers.sample;average=peers.average;basis='same platform, account, format, publication month and explicit interaction definition; excluding this post; '+(age===null?'measurement age unknown ? accumulated counts':'actual Day '+age+' measurements');}
    return {metric,current,average,sample,basis,ratio:current!==null&&average!==null&&average>0?current/average:null,difference:current!==null&&average!==null?current-average:null};
   });
   const engagement=benchmarks[0],classification=engagement.ratio===null?'Insufficient Evidence':engagement.ratio>=1.5?'High Performing':engagement.ratio<0.75?'Below Average':'Typical Range';

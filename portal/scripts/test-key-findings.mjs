@@ -16,7 +16,8 @@ const brand={...base,metric:'GLOW vs SEEN average interactions',baselineType:'Wi
 const comparison=present(brand);assert(comparison.result.startsWith("SEEN's Facebook Photo Album"));assert(comparison.numbers.includes('GLOW: 12.4'));assert(comparison.numbers.includes('SEEN: 25.2'));assert(comparison.sample.includes('31 GLOW posts and 46 SEEN posts'));assert(comparison.action.includes("Review SEEN's Photo Album posts"));assert(comparison.action.includes('for GLOW'));assert(comparison.limitations.includes('Recorded actions: Likes + Comments'));
 assert(present({...brand,current:25.2,benchmark:12.4}).result.startsWith("GLOW's"));
 assert(present({...brand,current:0,benchmark:0}).result.includes('same average'));
-assert(present({...base,platform:'Facebook / Instagram'}).scope.includes('compared separately'));
+assert.equal(present({...base,platform:'Facebook / Instagram'}).scope,'Platform needs review');
+assert.equal(present({...base,platform:'Facebook / Instagram'}).action,null);
 assert(present({...base,current:1.23456}).result.includes('23.5%'));
 assert(present({...base,current:0}).result.includes('100% fewer'));
 for(const current of [null,NaN,Infinity,-1])assert.equal(present({...base,current}).result,base.observation);

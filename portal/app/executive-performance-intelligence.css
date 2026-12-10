@@ -71,4 +71,8 @@
 .epi-key-next{font-size:14px;line-height:1.7;margin:4px 0 14px;overflow-wrap:anywhere}.epi-key-next strong{display:block;font-size:12px;color:var(--green);margin-bottom:4px}
 .epi-key-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:auto;padding-top:14px}.epi-key-links a{font-size:12px;color:var(--green);text-decoration:underline;text-underline-offset:3px}.epi-key-links .epi-analyst-link{margin:0;padding:0}
 .epi-key-note{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0 0}
+.epi-matched-evidence{font-size:12px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere;margin:0 0 12px}
+.epi-matched-evidence p{margin:6px 0}.epi-matched-evidence ul{padding-left:18px;margin:4px 0 8px}.epi-matched-evidence li{margin:3px 0}
+.epi-evidence-export{display:inline-block;background:none;border:0;padding:4px 0;color:var(--green);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.epi-evidence-export:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
 @media(max-width:760px){.epi-key-card{padding:18px}.epi-key-grid{grid-template-columns:minmax(0,1fr)}}

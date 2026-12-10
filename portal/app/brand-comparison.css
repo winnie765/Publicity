@@ -3,4 +3,13 @@
 
 /* Equal-height label rows keep each brand metric on a shared numeric baseline. */
 .brand-summary-card dl>div{display:flex;flex-direction:column;min-width:0}.brand-summary-card dd{margin:auto 0 8px;padding-top:8px;font-variant-numeric:tabular-nums}
+.brand-platform-comparison{margin:0 0 28px;min-width:0}.brand-platform-comparison>h3{font-size:22px;margin:0 0 16px;color:var(--dark)}
+.brand-platform-comparison .brand-summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.brand-platform-comparison .brand-summary-card{padding:20px;border-radius:14px;background:var(--white)}.brand-platform-comparison .brand-summary-card h4{font-size:19px;margin:0 0 18px;overflow-wrap:anywhere}
+.brand-platform-comparison .brand-summary-card dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.brand-platform-comparison .brand-summary-card dt{font-size:12px;min-height:3.2em}.brand-platform-comparison .brand-summary-card dd{font-size:23px}
+.brand-platform-comparison .brand-summary-card dd small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.brand-format-comparisons{margin-top:20px;display:grid;gap:12px}.brand-format-comparisons>h4{margin:0;font-size:16px}.brand-format-comparison{border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.brand-format-comparison h5{font-size:15px;margin:0 0 6px}.brand-format-comparison p,.brand-comparison-limit{font-size:12px;line-height:1.65;color:var(--muted);margin:6px 0;overflow-wrap:anywhere}.brand-format-comparison ul{display:flex;flex-wrap:wrap;gap:8px 24px;padding:0;margin:8px 0;list-style:none;font-size:13px;line-height:1.7}
+.brand-platform-conclusion{font-size:14px;line-height:1.7;margin:16px 0 8px;overflow-wrap:anywhere}
+@media(max-width:760px){.brand-platform-comparison .brand-summary-card dl>div{flex-direction:column;align-items:stretch}.brand-platform-comparison .brand-summary-card dd{margin:auto 0 4px}.brand-format-comparison ul{display:grid;gap:6px}.brand-platform-comparison .brand-summary-card{padding:16px}}
 @media(max-width:760px){.brand-summary-card dl>div{flex-direction:row}.brand-summary-card dd{margin:8px 0;padding-top:0}}
