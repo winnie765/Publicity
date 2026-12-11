@@ -21,8 +21,8 @@ try{
 
 
  const navigate=async path=>{await send('Page.navigate',{url:base+path});await pause(250);};
- await navigate('/workspace?start=2026-11-01&end=2026-11-30');await until("document.querySelector('.epi-key-card')");
- const cards=await evaluate("[...document.querySelectorAll('.epi-key-card')].map(e=>e.innerText)");assert(cards.length);for(const card of cards){for(const label of ['What happened?','What does this mean?'])assert(card.includes(label),card);assert(!card.includes('Supporting Metrics and Sources'));}
+ await navigate('/workspace?start=2026-11-01&end=2026-11-30');await until("document.querySelector('.compact-insight-card')");await evaluate("document.querySelector('.compact-insight-open').click()");await until("document.querySelector('dialog[open] .epi-key-card')");
+ const cards=await evaluate("[...document.querySelectorAll('dialog .epi-key-card')].map(e=>e.innerText)");assert(cards.length);for(const card of cards){for(const label of ['What happened?','What does this mean?'])assert(card.includes(label),card);assert(!card.includes('Supporting Metrics and Sources'));}
  assert(await evaluate("document.querySelector('.epi-key-card .finding-explanation')!==null"));assert(await evaluate("document.querySelector('.epi-key-card .brand-evidence-download')!==null"));assert.equal(await evaluate("document.querySelectorAll('.epi-key-card table,.epi-key-card details').length"),0);
  for(const width of [1440,768,390]){await send('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:width===390});await evaluate("document.querySelector('.epi-key-card').scrollIntoView({block:'start'})");await pause(250);assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);await shot('findings-'+width);}
  await navigate('/workspace/analytics?view=patterns&platform=Facebook&start=2026-11-01&end=2026-11-30');await until("document.querySelector('.ad-interpretation')");assert(await evaluate("document.querySelector('.ad-interpretation').textContent.includes('What does this mean?')"));assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);await shot('analytics-390');

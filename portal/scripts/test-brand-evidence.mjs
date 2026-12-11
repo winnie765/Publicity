@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {testCompiler} from './test-support/compiler.mjs';
 const load=testCompiler('.sites-runtime/brand-evidence-tests');
@@ -24,7 +23,7 @@ for(const [platform,format,gAverage,sAverage,gN,sN] of [['Facebook','Photo Album
  for(const [brand,average,n] of [['GLOW',gAverage,gN],['SEEN',sAverage,sN]]){const b=e.brands.find(b=>b.name===brand),rows=e.records.filter(r=>r.brand===brand);assert.equal(b.average,average);assert.equal(b.measured,n);assert.equal(rows.reduce((sum,r)=>sum+r.value,0)/n,average);assert.deepEqual(new Set(b.sourceIds),new Set(rows.map(r=>r.id)));assert.equal(b.accounts[0].name,platform+' '+brand);assert.deepEqual(b.accounts[0].months,[brand==='GLOW'?'2026-10':'2026-11']);}
  const finding=analysis.findings.find(f=>f.platform===platform&&f.cohort===format+'|likes + comments + shares');assert(finding);assert.equal(finding.brandEvidence.id,e.id);assert.equal(finding.current,gAverage);assert.equal(finding.benchmark,sAverage);
  const pack=executiveEvidence(finding),fact=JSON.parse(pack.facts[0].text);assert.equal(fact.measurementDefinition.label,e.label);assert.deepEqual(fact.measurementDefinition.components,['likes','comments','shares']);assert.equal(fact.measurementDefinition.evidenceId,e.id);assert.equal(fact.measurementDefinition.groups[0].average,gAverage);assert(!JSON.stringify(pack).includes('PRIVATE_TITLE'));assert(!JSON.stringify(pack).includes(platform+' GLOW'));assert(!JSON.stringify(pack).includes('album-g0'));
- const html=renderToStaticMarkup(React.createElement(KeyFindingCard,{finding,analysis,mode:'custom'}));for(const text of [e.id,e.label,platform+' GLOW',platform+' SEEN',filters.start,filters.end,'Measurement age','Unavailable','Download source records (CSV)'])assert(html.includes(text),text);assert(!html.includes('<details'));assert(!html.includes('<table'));
+ const html=renderToStaticMarkup(KeyFindingCard({finding,analysis,mode:'custom'}).props.children);for(const text of [e.id,e.label,platform+' GLOW',platform+' SEEN',filters.start,filters.end,'Measurement age','Unavailable','Download source records (CSV)'])assert(html.includes(text),text);assert(!html.includes('<details'));assert(!html.includes('<table'));
  assert.equal(brandCohortEvidence([...posts.filter(p=>e.records.some(r=>r.id===p.id))].reverse(),filters.start,filters.end).id,e.id,'Evidence IDs are stable across source ordering');
  const exported=brandEvidenceRows(e,'https://portal.fixture');assert.equal(exported.length,gN+sN);assert(exported.every(r=>r['Comparison Evidence ID']===e.id));assert(exported.every(r=>r['Source Record'].startsWith('https://portal.fixture/workspace/posts?view=')));
 }

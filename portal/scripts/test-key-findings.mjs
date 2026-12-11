@@ -24,7 +24,7 @@ for(const current of [null,NaN,Infinity,-1])assert.equal(present({...base,curren
 assert.equal(present({...base,n:2}).result,base.observation);assert.equal(present({...base,benchmark:2}).result,base.observation);
 assert.equal(present({...base,action:''}).action,null);assert.equal(present({...base,conflict:true}).action,null);
 assert(!present({...base,conflict:true}).result.includes('10%'));
-const card=renderToStaticMarkup(React.createElement(KeyFindingCard,{finding:brand,analysis:{filters:{}},mode:'custom'}));
+const card=renderToStaticMarkup(KeyFindingCard({finding:brand,analysis:{filters:{}},mode:'custom'}).props.children);
 for(const text of ['Photo Album','SEEN','12.4','25.2','31','46','Facebook','2026-11-01','2026-11-30','What should we do next?','view=patterns','Ask AI Analyst'])assert(card.includes(text),text);
 for(const retired of ['Influenced','Supporting metrics and sources','epi-evidence-strip','<table','<details','What does it mean?'])assert(!card.includes(retired),retired);
 assert.equal(JSON.stringify(base),snapshot);

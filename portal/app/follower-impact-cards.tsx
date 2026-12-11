@@ -1,3 +1,4 @@
+import {CompactInsightCard,InsightCardGrid} from './compact-insight-card';
 import {plainInsightText} from '../lib/insight-language';
 import {Trophy,Film,TrendingUp,Info} from 'lucide-react';
 
@@ -12,10 +13,10 @@ export function presentGrowthAssociation(finding:string,selection=''){
  return {title:'Growth Evidence Coverage',metric:null,caption:'Available evidence',kind:'content',Icon:Info,meaning:'Coverage determines whether a relationship can be assessed. Missing evidence is not evidence of no impact.'};
 }
 export default function FollowerImpactCards({findings,selection}:{findings:string[];selection:string}){
- return <div className="follower-impact-grid">{findings.map((finding,index)=>{const item=presentGrowthAssociation(finding,selection),Icon=item.Icon,relationship=item.metric?.startsWith('r = '),months=finding.match(/^Across (\d+) measured months/)?.[1];return <article className={'strategic-insight-card follower-impact-card insight-'+item.kind} key={index}>
+ return <InsightCardGrid>{findings.map((finding,index)=>{const item=presentGrowthAssociation(finding,selection),Icon=item.Icon,relationship=item.metric?.startsWith('r = '),months=finding.match(/^Across (\d+) measured months/)?.[1];return <CompactInsightCard key={index} title={item.title} label="Follower history" observation={relationship&&months?(selection||'The account')+': Top Hit counts and follower changes were compared across '+months+' recorded months.':plainInsightText(finding)} meaning={plainInsightText(item.meaning)} context={item.metric===null?item.caption:item.metric+' / '+item.caption}><article className={'strategic-insight-card follower-impact-card insight-'+item.kind}>
   <header><span className="follower-evidence-icon"><Icon size={28} aria-hidden="true"/></span><h4>{item.title}</h4></header>
   {item.metric!==null&&<div className="follower-impact-kpi"><strong>{relationship?months||'Recorded':item.metric}</strong><span>{relationship?'Measured months compared':item.caption}</span>{relationship&&<small>Supporting statistic: {item.metric}</small>}</div>}
   <div className="follower-impact-finding"><h5>What happened?</h5><p>{relationship&&months?(selection||'The account')+': Top Hit counts and follower changes were compared across '+months+' recorded months.':plainInsightText(finding)}</p></div>
   <div className="follower-impact-meaning"><h5>What does this mean?</h5><p>{plainInsightText(item.meaning)}</p></div>
- </article>})}</div>;
+ </article></CompactInsightCard>})}</InsightCardGrid>;
 }

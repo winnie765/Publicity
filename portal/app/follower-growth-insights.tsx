@@ -1,3 +1,4 @@
+import {CompactInsightCard,InsightCardGrid} from './compact-insight-card';
 import FindingExplanation from './finding-explanation';
 import {TrendingUp, Activity, Rocket, Database} from 'lucide-react';
 
@@ -16,16 +17,16 @@ export function presentFollowerFinding(finding:string){
 export default function FollowerGrowthInsights({findings}:{findings:string[]}){
  return <section className="card follower-growth-insights" aria-labelledby="follower-growth-insights-title">
   <div className="card-head"><div><h3 id="follower-growth-insights-title">Follower Growth Insights</h3></div></div>
-  <div className="follower-evidence-grid">{findings.map((finding,index)=>{
+  <InsightCardGrid>{findings.map((finding,index)=>{
    const item=presentFollowerFinding(finding),Icon=item.metric===null?Database:item.title==='Growth Summary'?TrendingUp:item.title==='Average Monthly Follower Change'?Activity:Rocket;
-   return <article className={'strategic-insight-card follower-evidence-card insight-'+item.kind} key={index}>
+   return <CompactInsightCard key={index} title={item.title} label="Follower growth" observation={finding} meaning={item.metric===null?'There is not enough recorded history to explain a growth pattern.':'Follower change compares account totals. Monthly totals are not added together.'} action={item.metric===null?'Record consecutive monthly account totals before assessing growth.':"Check next month's total to see whether the recorded pattern continues."} context={item.metric===null?item.caption:item.metric+' / '+item.caption}><article className={'strategic-insight-card follower-evidence-card insight-'+item.kind}>
     <header><span className="follower-evidence-icon"><Icon size={26} aria-hidden="true"/></span><h4>{item.title}</h4></header>
     {item.metric!==null&&<strong className="follower-evidence-metric">{item.metric}</strong>}
     <span className="follower-evidence-caption">{item.caption}</span>
     <FindingExplanation observation={finding} meaning={item.metric===null?'There is not enough recorded history to explain a growth pattern.':'Follower change compares account totals. Monthly totals are not added together.'} action={item.metric===null?'Record consecutive monthly account totals before assessing growth.':"Check next month's total to see whether the recorded pattern continues."}/>
     <footer><span className="follower-confidence-badge">Calculated evidence</span><small>Confidence: not assessed</small></footer>
-   </article>;
-  })}</div>
+   </article></CompactInsightCard>;
+  })}</InsightCardGrid>
   
  </section>;
 }

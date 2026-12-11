@@ -6,6 +6,7 @@ import type {Dataset} from './model';
 import {decisionAnalysis,type DecisionAnalysis,type GrowthMode} from '../lib/analytics-decision';
 import type {AIResponse,Filters,Scope,StrategyInsight} from '../lib/intelligence/types';
 import {ExecutiveIntelligenceLink} from './executive-intelligence-link';
+import {InsightCardGrid} from './compact-insight-card';
 import {ExecutiveInsightCard} from './ai-intelligence';
 import './analytics-decision-support.css';
 import {analyticsLabel} from '../lib/analytics-presentation';
@@ -22,11 +23,11 @@ export function DecisionAnalysisView({analysis,result,loading=false,showTakeaway
   </section>
   {!!analysis.components?.length&&<div className="decision-details"><h4>Recorded Interaction Components</h4><div className="table-wrap"><table><thead><tr><th>Platform / Component</th><th>Current</th><th>Previous</th><th>Number Gained or Lost</th><th>Growth</th><th>Measurements and Comparison Limits</th></tr></thead><tbody>{analysis.components.map(row=><tr key={row.id}><td>{row.platform} / {row.label}</td><td>{number(row.current)}</td><td>{number(row.benchmark)}</td><td>{number(row.difference)}</td><td>{row.percentage===null?(row.difference===null?'Not comparable':'Undefined: zero baseline'):number(row.percentage)+'%'}</td><td>{row.coverage}</td></tr>)}</tbody></table></div></div>}
   {!!analysis.historical.length&&<div className="decision-details"><h4>Comparison With Earlier Recorded Posts</h4><div className="decision-metrics">{analysis.historical.map(row=><article key={row.id}><h3>{row.platform}</h3><p>{row.label}</p><dl><div><dt>Current</dt><dd>{number(row.current)}</dd></div><div><dt>Average of Earlier Posts</dt><dd>{number(row.benchmark)}</dd></div><div><dt>Compared With Earlier Posts</dt><dd>{relativeResult(row.ratio)||'Comparison unavailable'}</dd></div></dl><small>{row.coverage}</small><p>{row.insight}</p></article>)}</div></div>}
-  <div className="decision-details"><h4>Analysis by Chart &amp; Trend ({analysis.charts.length})</h4><p className="decision-method" role="status">{loading?'AI analysis is running in the background. Calculated observations and actions are available now.':generated?'AI interpretations cite calculated chart evidence.':showTakeaways?'Calculated observations and recommendations are shown. AI analysis is unavailable for this selection.':'Calculated chart evidence is shown here. Open AI Social Media Analyst for deeper interpretation.'}</p><div className="decision-chart-list">{analysis.charts.map((chart,index)=>{
+  <div className="decision-details"><h4>Analysis by Chart &amp; Trend ({analysis.charts.length})</h4><p className="decision-method" role="status">{loading?'AI analysis is running in the background. Calculated observations and actions are available now.':generated?'AI interpretations cite calculated chart evidence.':showTakeaways?'Calculated observations and recommendations are shown. AI analysis is unavailable for this selection.':'Calculated chart evidence is shown here. Open AI Social Media Analyst for deeper interpretation.'}</p><InsightCardGrid>{analysis.charts.map((chart,index)=>{
    const ai=generated?result.report.chartInsights?.find(item=>item.chartId===chart.id):undefined;
    const item:StrategyInsight=ai||{title:chart.title,finding:chart.observation,explanation:chart.meaning,recommendation:chart.action,possibleFactors:chart.possibleFactors,confidenceLevel:chart.confidence,confidenceReason:'Qualitative assessment of recorded sample size and coverage. Explanations remain hypotheses.',evidenceIds:[]};
-   return <div key={chart.id} className="decision-chart"><ExecutiveInsightCard item={item} index={index} facts={ai?result?.facts:[]}/></div>;
-  })}</div></div>
+   return <ExecutiveInsightCard key={chart.id} item={item} index={index} facts={ai?result?.facts:[]}/>;
+  })}</InsightCardGrid></div>
  </section>;
 }
 export default function AnalyticsDecisionSupport({data,scope,filters}:{data:Dataset;scope:Scope;filters:Filters;revision?:string;enabled?:boolean}){
