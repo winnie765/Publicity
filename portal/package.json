@@ -93,7 +93,9 @@
     "audit:performance-trends": "node scripts/audit-performance-trends.mjs",
     "test:comparison-periods": "node scripts/test-comparison-periods.mjs",
     "test:comparison-periods-browser": "node scripts/test-comparison-periods-browser.mjs",
-    "audit:comparison-periods": "node scripts/audit-comparison-periods.mjs"
+    "audit:comparison-periods": "node scripts/audit-comparison-periods.mjs",
+    "test:insight-language": "node scripts/test-insight-language.mjs",
+    "test:insight-language-browser": "node scripts/test-insight-language-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -25,8 +25,8 @@ assert.equal(present({...base,n:2}).result,base.observation);assert.equal(presen
 assert.equal(present({...base,action:''}).action,null);assert.equal(present({...base,conflict:true}).action,null);
 assert(!present({...base,conflict:true}).result.includes('10%'));
 const card=renderToStaticMarkup(React.createElement(KeyFindingCard,{finding:brand,analysis:{filters:{}},mode:'custom'}));
-for(const text of ['Photo Album','SEEN','12.4','25.2','31','46','Facebook','2026-11-01','2026-11-30','Next step','view=patterns','Ask AI Analyst'])assert(card.includes(text),text);
-for(const retired of ['Influenced','Supporting metrics and sources','epi-evidence-strip','<table','<details','What happened?','What does it mean?'])assert(!card.includes(retired),retired);
+for(const text of ['Photo Album','SEEN','12.4','25.2','31','46','Facebook','2026-11-01','2026-11-30','What should we do next?','view=patterns','Ask AI Analyst'])assert(card.includes(text),text);
+for(const retired of ['Influenced','Supporting metrics and sources','epi-evidence-strip','<table','<details','What does it mean?'])assert(!card.includes(retired),retired);
 assert.equal(JSON.stringify(base),snapshot);
 const config=structuredClone(defaultConfig),posts=['Picture','Photo Album'].flatMap((type,t)=>Array.from({length:4},(_,i)=>({...blankPost(),id:type+i,title:type+i,platform:'Facebook',account:'Facebook GLOW',brand:'GLOW',date:'2026-11-12',status:'published',type,likes:t?40:10,comments:0,shares:0,reportedMetrics:['likes','comments','shares']})));
 const data={posts,followers:[],interactions:[],config},before=JSON.stringify(executiveIntelligence(data,{start:period.start,end:period.end}));

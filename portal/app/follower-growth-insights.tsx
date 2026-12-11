@@ -1,3 +1,4 @@
+import FindingExplanation from './finding-explanation';
 import {TrendingUp, Activity, Rocket, Database} from 'lucide-react';
 
 // Presentation only: values come verbatim from the existing calculated findings.
@@ -21,7 +22,7 @@ export default function FollowerGrowthInsights({findings}:{findings:string[]}){
     <header><span className="follower-evidence-icon"><Icon size={26} aria-hidden="true"/></span><h4>{item.title}</h4></header>
     {item.metric!==null&&<strong className="follower-evidence-metric">{item.metric}</strong>}
     <span className="follower-evidence-caption">{item.caption}</span>
-    <p className="follower-evidence-finding">{finding}</p>
+    <FindingExplanation observation={finding} meaning={item.metric===null?'There is not enough recorded history to explain a growth pattern.':'Follower change compares account totals. Monthly totals are not added together.'} action={item.metric===null?'Record consecutive monthly account totals before assessing growth.':"Check next month's total to see whether the recorded pattern continues."}/>
     <footer><span className="follower-confidence-badge">Calculated evidence</span><small>Confidence: not assessed</small></footer>
    </article>;
   })}</div>

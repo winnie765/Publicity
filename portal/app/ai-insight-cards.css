@@ -129,3 +129,9 @@
 .follower-impact-chart{margin:24px 0}
 @media(max-width:1100px){.follower-impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.follower-impact-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+/* Plain-language insight presentation: retain evidence without oversized cards. */
+.ai-card-experience .ai-strategy-card,.executive-briefing-card.strategic-insight-card{min-height:0}
+.ai-card-experience .ai-insight-heading{padding:16px 18px 0;gap:8px}.ai-card-experience .ai-insight-icon{width:34px;height:34px}
+.ai-card-experience .ai-strategy-step{padding:12px 18px;font-size:14px;line-height:1.65}.ai-card-experience .briefing-insight-title{margin:12px 18px;font-size:20px;line-height:1.4}
+.ai-card-experience .ai-strategy-step h4{font-size:13px;text-transform:none;letter-spacing:0}.ai-card-experience .ai-strategy-step p{margin:6px 0}.ai-card-experience .ai-insight-details{padding:12px 18px}

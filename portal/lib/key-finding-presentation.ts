@@ -1,5 +1,5 @@
 import type {Finding} from './executive-intelligence';
-import {analyticsLabel} from './analytics-presentation';
+import {analyticsLabel} from './insight-language';
 
 const number=(n:number)=>new Intl.NumberFormat('en-SG',{maximumFractionDigits:1}).format(n);
 const available=(n:number|null):n is number=>n!==null&&Number.isFinite(n)&&n>=0;
@@ -20,8 +20,12 @@ export function keyFindingPresentation(f:Finding){
  const period=f.period.start+' to '+f.period.end;
  const previous=f.baselineType==='Previous selected period'?'Compared with '+f.period.previousStart+' to '+f.period.previousEnd:null;
  const result={title:analyticsLabel(f.metric),result:f.observation,numbers:'',sample:f.metric==='Followers'?'Verified account follower records':f.metric==='Logged stakeholder actions'?`${f.n} logged actions and ${f.peers} comparison logged actions`:`${f.n} posts and ${f.peers} comparison posts`,action:f.action||null,scope,period,previous,limitations,tone:'neutral'};
+ if(!f.conflict&&f.kind==='change'&&f.n>0&&f.peers>0&&f.metric==='Followers'&&available(f.current)&&available(f.benchmark)&&f.baselineType==='Previous selected period'){
+  result.title=(f.account||f.platform)+' followers '+(f.current>f.benchmark?'increased':f.current<f.benchmark?'decreased':'were unchanged');
+  result.action=f.action?"Record next month's follower total and check whether this change continues.":null;
+ }
  if(f.conflict){return {...result,result:'The recorded comparison needs review before a conclusion can be presented.',action:null,numbers:'Conflicting measurements',tone:'neutral'};}
- if(f.leadingPost)return {...result,title:f.leadingPost.comparisonEligible&&f.leadingPost.ratio!==null&&f.leadingPost.ratio>=1.5?'Leading post compared with similar posts':'Highest recorded post',sample:`${f.peers} eligible peers; the source post is excluded.`,tone:f.leadingPost.comparisonEligible&&f.leadingPost.ratio!==null&&f.leadingPost.ratio>=1.5?'positive':'neutral'};
+ if(f.leadingPost)return {...result,title:f.leadingPost.comparisonEligible&&f.leadingPost.ratio!==null&&f.leadingPost.ratio>=1.5?'Leading post compared with similar posts':'Highest recorded post',sample:`${f.peers} similar posts compared; this post is excluded.`,tone:f.leadingPost.comparisonEligible&&f.leadingPost.ratio!==null&&f.leadingPost.ratio>=1.5?'positive':'neutral'};
  if(f.metric==='Leading post relative interactions'&&f.baselineType==='Selected platform average')return {...result,title:'Highest recorded post',result:available(f.current)?`${number(f.current)} recorded interactions. Not enough similar posts for a fair comparison.`:'Not enough similar posts for a fair comparison.',sample:'No verified matched-peer comparison supplied.',action:null};
  if(f.baselineType==='Matched internal content groups'&&f.metric==='Matched relative interactions'){
   if(!['Facebook','Instagram'].includes(f.platform))return {...result,title:'Comparison needs review',result:'Not enough platform-specific evidence for a fair comparison.',scope:'Platform needs review',action:null,numbers:'',sample:''};
@@ -29,9 +33,9 @@ export function keyFindingPresentation(f:Finding){
   if(!name||!['type','topic'].includes(dimension)||!available(f.current)||f.benchmark!==1||f.n<3||f.peers<3)return result;
   const subject=dimension==='type'?name+' posts':'Posts about '+name,percent=Math.abs(f.current-1)*100;
   const amount=percent>0&&percent<0.05?'less than 0.1':number(percent);
-  return {...result,title:dimension==='type'?name+' performance':name+' content',
+  return {...result,title:f.current===1?name+' posts had the same average':name+' posts received '+(f.current>1?'more':'fewer')+' interactions',
    result:f.current===1?`${subject} recorded the same interactions as expected from similar posts.`:`${subject} recorded around ${amount}% ${f.current>1?'more':'fewer'} interactions than expected from similar posts.`,
-   sample:f.matchedEvidence?.details?`${f.n} eligible ${dimension==='type'?name:'topic'} posts compared with ${f.peers} similar posts.`:`Based on ${f.n} ${dimension==='type'?name:'topic'} posts and ${f.peers} comparison posts.`,
+   sample:f.matchedEvidence?.details?`${f.n} suitable ${dimension==='type'?name:'topic'} posts compared with ${f.peers} similar posts.`:`Based on ${f.n} ${dimension==='type'?name:'topic'} posts and ${f.peers} comparison posts.`,
    limitations:dimension==='topic'?['Topic comparisons also match post type.',...limitations]:limitations,
    action:!f.action?null:f.current>1?`Review the stronger ${name} source posts and test one observed content idea within the same account.`:`Review the ${name} source posts alongside similar posts from the same account. Test one change before changing the content mix.`,
    tone:f.current>1?'positive':f.current<1?'attention':'neutral'};
@@ -40,7 +44,7 @@ export function keyFindingPresentation(f:Finding){
   const [format,basis]=f.cohort.split('|');
   if(!format||!basis||!available(f.current)||!available(f.benchmark)||f.n<3||f.peers<3)return result;
   const stronger=f.current>f.benchmark?'GLOW':'SEEN',other=stronger==='GLOW'?'SEEN':'GLOW';
-  return {...result,title:format+' average interactions',
+  return {...result,title:f.current===f.benchmark?format+' posts had the same average':stronger+"'s "+f.platform+' '+format+' posts received more interactions',
    result:f.current===f.benchmark?`GLOW and SEEN ${f.platform} ${format} posts recorded the same average interactions per post.`:`${stronger}'s ${f.platform} ${format} posts recorded more average interactions per post than ${other}.`,
    numbers:`GLOW: ${number(f.current)} average interactions | SEEN: ${number(f.benchmark)}`,
    sample:`Based on ${f.n} GLOW posts and ${f.peers} SEEN posts.`,
