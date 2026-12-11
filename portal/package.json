@@ -90,7 +90,10 @@
     "test:workspace-blue-browser": "node scripts/test-workspace-blue-browser.mjs",
     "test:sidebar-headings-browser": "node scripts/test-sidebar-headings-browser.mjs",
     "test:performance-trends": "node scripts/test-performance-trends.mjs",
-    "audit:performance-trends": "node scripts/audit-performance-trends.mjs"
+    "audit:performance-trends": "node scripts/audit-performance-trends.mjs",
+    "test:comparison-periods": "node scripts/test-comparison-periods.mjs",
+    "test:comparison-periods-browser": "node scripts/test-comparison-periods-browser.mjs",
+    "audit:comparison-periods": "node scripts/audit-comparison-periods.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

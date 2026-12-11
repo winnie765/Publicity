@@ -5,32 +5,36 @@ import {managementBriefing,interactionDefinitionText} from '../lib/analytics-pre
 import {executiveIntelligence} from '../lib/executive-intelligence';
 import PlatformPerformanceCard from './platform-performance-card';
 import ExecutiveBrandComparison from './executive-brand-comparison';
-import ExecutivePerformanceIntelligence from './executive-performance-intelligence';
-import {useMemo} from 'react';
+import ExecutivePerformanceIntelligence,{ExecutiveComparisonControls} from './executive-performance-intelligence';
+import {useMemo,useState,useEffect} from 'react';
 import Link from 'next/link';
 import {ArrowRight,ArrowUpRight,ArrowDownRight,Minus} from 'lucide-react';
 import type {Dataset,Post} from './model';
 import type {Filters} from '../lib/intelligence/types';
+import {comparisonMode,type PeriodMode} from '../lib/benchmark-period';
 import {dashboardView,change} from './dashboard-intelligence';
 import {Section,number} from './analytics-ui';
 import {workspaceFeatures as features} from '../lib/workspace-features';
-type Props={decisionSupport?:React.ReactNode;data:Dataset;posts:Post[];start:string;end:string;onOpen:(p:Post)=>void;onNavigate:(page:number)=>void;aiSummary?:React.ReactNode;filters?:Filters;revision?:string;enabled?:boolean;onQuickAction?:(kind:'posts'|'followers'|'interactions',platform?:string)=>void};
+type Props={initialComparison?:PeriodMode;decisionSupport?:React.ReactNode;data:Dataset;posts:Post[];start:string;end:string;onOpen:(p:Post)=>void;onNavigate:(page:number)=>void;aiSummary?:React.ReactNode;filters?:Filters;revision?:string;enabled?:boolean;onQuickAction?:(kind:'posts'|'followers'|'interactions',platform?:string)=>void};
 function Delta({value,label}:{value:ReturnType<typeof change>;label:string}){const Icon=value.delta===null||value.delta===0?Minus:value.delta>0?ArrowUpRight:ArrowDownRight;return <div className={'dashboard-delta '+(value.delta===null||value.delta===0?'neutral':value.delta>0?'up':'down')}><Icon size={14}/><span>{value.delta===null?'Comparison unavailable':(value.delta>0?'+':'')+number(value.delta)+(value.percentage===null?' · no positive baseline': ' ('+(value.percentage>0?'+':'')+number(value.percentage)+'%)')}<small>{label}</small></span></div>}
 function Metric({title,value,note,delta,label}:{title:string;value:React.ReactNode;note:string;delta?:ReturnType<typeof change>;label?:string}){return <article className="metric executive-presentation-metric"><span>{title}</span><strong className={typeof value==='string'&&value.length>10?'word-metric':''}>{value}</strong><small>{note}</small>{delta&&<Delta value={delta} label={label||'Previous period'}/>}</article>}
 
-export default function ExecutiveDashboard({data,posts,start,end,filters={}}:Props){
- const selectedFilters=useMemo(()=>({...filters,...(start?{start}:{}),...(end?{end}:{})}),[filters,start,end]),view=useMemo(()=>dashboardView(data,posts,selectedFilters),[data,posts,selectedFilters]);
- const intelligence=useMemo(()=>{try{return executiveIntelligence(data,{...selectedFilters,start:view.start,end:view.end});}catch{return undefined;}},[data,selectedFilters,view.start,view.end]);
+export default function ExecutiveDashboard({data,posts,start,end,filters={},initialComparison='custom'}:Props){
+ const [mode,setMode]=useState<PeriodMode>(initialComparison);
+ useEffect(()=>{const sync=()=>setMode(comparisonMode(new URLSearchParams(window.location.search).get('comparison')));sync();window.addEventListener('popstate',sync);return()=>window.removeEventListener('popstate',sync);},[]);
+ const chooseMode=(next:PeriodMode)=>{setMode(next);const url=new URL(window.location.href);for(const key of ['start','end','platform','brand','account','location'] as const){if(selectedFilters[key])url.searchParams.set(key,selectedFilters[key]!);else url.searchParams.delete(key);}if(next==='custom')url.searchParams.delete('comparison');else url.searchParams.set('comparison',next);window.history.replaceState(null,'',url);};
+ const selectedFilters=useMemo(()=>({...filters,...(start?{start}:{}),...(end?{end}:{})}),[filters,start,end]),view=useMemo(()=>dashboardView(data,posts,selectedFilters,mode),[data,posts,selectedFilters,mode]);
+ const intelligence=useMemo(()=>{try{return executiveIntelligence(data,{...selectedFilters,start:view.start,end:view.end},mode);}catch{return undefined;}},[data,selectedFilters,view.start,view.end,mode]);
  const briefing=useMemo(()=>managementBriefing(view,intelligence),[view,intelligence]);
- return <div className="executive-page executive-presentation analytics-dashboard"><ManagementSummary briefing={briefing}/><LinkedBrandPosts data={data} filters={selectedFilters}/>
+ return <div className="executive-page executive-presentation analytics-dashboard"><div className="epi-control-bar"><ExecutiveComparisonControls mode={mode} setMode={chooseMode}/><p role="status">{view.previous.summary}. {view.previous.note}</p></div><ManagementSummary briefing={briefing}/><LinkedBrandPosts data={data} filters={selectedFilters}/>
 
  <div className="section-heading" id="dashboard-overview"><div><span className="eyebrow">WHAT HAPPENED?</span><h2>Performance at a Glance</h2><p>{view.start} to {view.end}. {view.previous.label}: {view.previous.start} to {view.previous.end}</p></div><Link className="button" href={features.analytics.href}>Explore Social Media Analytics <ArrowRight size={14}/></Link></div>
  <div className="executive-kpis"><Metric title="Total Posts" value={number(view.stats.posts)} note="Published Facebook and Instagram posts" delta={view.changes.posts} label={view.previous.label}/><Metric title="Total Recorded Interactions" value={view.stats.measured?number(view.stats.engagement):'Unavailable'} note={'Reported for '+view.stats.measured+' of '+view.stats.posts+' posts'} delta={view.changes.engagement} label={view.previous.label}/><Metric title="Total Followers" value={number(view.followers.total)} note="Latest account totals; the same person may follow more than one account" delta={view.changes.followers} label="Latest counts as of comparison end"/><Metric title="Average Interactions Per Post" value={number(view.stats.average)} note="Only posts with recorded interactions" delta={view.changes.average} label={view.previous.label}/></div>
  
  <p className="method-note">{interactionDefinitionText}</p>
  <Section title="Platform Summary" sub="Which platform contributes recorded activity?"><div className="platform-performance-grid">{view.platforms.map(p=><PlatformPerformanceCard key={p.platform} platform={p.platform} stats={p.stats} reported={p.reported} metric={p.metric} href={features.analytics.href+'?'+new URLSearchParams({...selectedFilters,platform:p.platform}).toString()}/>)}</div></Section>
- <ExecutivePerformanceIntelligence initialAnalysis={intelligence} data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/>
- <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
+ <ExecutivePerformanceIntelligence comparisonMode={mode} initialAnalysis={intelligence} data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/>
+ <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison mode={mode} filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
  <Section title="Explore the Detail"><div className="dashboard-quick-actions">{(['analytics','followers','content','analyst'] as const).map(id=><Link className="button" key={id} href={features[id].href}>{features[id].label} <ArrowRight size={14}/></Link>)}</div></Section>
  </div>;
 }

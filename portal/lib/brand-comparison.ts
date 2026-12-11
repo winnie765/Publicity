@@ -1,5 +1,5 @@
 import {brandCohortEvidence} from './brand-cohort-evidence';
-import {benchmarkPeriod} from './benchmark-period';
+import {benchmarkPeriod,type PeriodMode} from './benchmark-period';
 import {compatibleInteractions,interactionDefinition,recordedMeasurementAge} from './comparison-policy';
 import type {Post} from '../app/model';
 import {externalPosts} from '../app/analytics-overview';
@@ -8,14 +8,14 @@ import {monthKeys,summarisePosts} from './analytical-dashboards';
 import {interactionReading} from './post-measurements';
 
 /** One source for brand summaries, detailed cohorts and monthly management trends. */
-export function brandComparison(selected:Post[],previous:Post[],start:string,end:string){
+export function brandComparison(selected:Post[],previous:Post[],start:string,end:string,mode:PeriodMode='custom'){
  const unique=(rows:Post[])=>{const seen=new Set<string>();return rows.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true;});};
- const posts=externalPosts(unique(selected)),prior=externalPosts(unique(previous)),periodEligible=benchmarkPeriod(start,end).eligible;
+ const posts=externalPosts(unique(selected)),prior=externalPosts(unique(previous)),periodEligible=benchmarkPeriod(start,end,mode).eligible;
  const names=[...new Set([...posts,...prior].map(p=>p.brand))].filter(Boolean).sort();
  // Retained aggregate activity for existing consumers; it must not rank brand performance.
  const brands=[...new Set(['GLOW','SEEN',...names])].map(name=>{
   const rows=posts.filter(p=>p.brand===name),old=prior.filter(p=>p.brand===name),current=summarisePosts(rows),baseline=summarisePosts(old);
-  return {name,current,previous:baseline,changes:{posts:change(current.posts,periodEligible?baseline.posts:null),total:change(current.total,periodEligible&&compatibleInteractions(rows,old).eligible?baseline.total:null),average:change(current.average,compatibleInteractions(rows,old).eligible?baseline.average:null)}};
+  return {name,current,previous:baseline,changes:{posts:change(current.posts,periodEligible?baseline.posts:null),total:change(current.total,periodEligible&&compatibleInteractions(rows,old).eligible?baseline.total:null),average:change(current.average,periodEligible&&compatibleInteractions(rows,old).eligible?baseline.average:null)}};
  });
  const cohorts=(keys:(p:Post)=>string[])=>{
   const groups=new Map<string,{dimensions:string[];rows:Post[]}>();
