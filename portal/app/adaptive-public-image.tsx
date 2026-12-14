@@ -2,6 +2,7 @@
 import {useRef,useState,useEffect,lazy,Suspense} from 'react';
 import {Expand} from 'lucide-react';
 import {publicImageSources} from '../lib/public-image-source';
+import {imagePositionStyle,type ImagePosition} from '../lib/image-position';
 import ContentImage from './content-image';
 import {usePublicImageDimensions,rememberPublicImageDimensions,usePublicImageMemoryAllowed} from './public-image-metadata';
 import './adaptive-public-image.css';
@@ -10,10 +11,10 @@ function PreviewUnavailable({src,onClose}:{src:string;onClose:()=>void}){useEffe
 const ImagePreview=lazy(()=>import('./public-image-preview').catch(()=>({default:PreviewUnavailable})));
 
 /** Dedicated cropped previews; originals and galleries retain their own proportions. */
-export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',layout,width,height,loading='lazy',fetchPriority,previewable=true}:{previewable?:boolean;src:string;originalSrc?:string;alt:string;variant?:'card'|'banner'|'gallery';layout?:'natural'|'framed'|'preview';width?:number;height?:number;loading?:'lazy'|'eager';fetchPriority?:'high'|'low'|'auto'}){
+export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',layout,width,height,loading='lazy',fetchPriority,previewable=true,position}:{position?:ImagePosition;previewable?:boolean;src:string;originalSrc?:string;alt:string;variant?:'card'|'banner'|'gallery';layout?:'natural'|'framed'|'preview';width?:number;height?:number;loading?:'lazy'|'eager';fetchPriority?:'high'|'low'|'auto'}){
  const host=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),[failed,setFailed]=useState(false),[open,setOpen]=useState(false),[retry,setRetry]=useState(0);
  const classify=(w:number,h:number)=>h>w*2.2?'poster':h>w*1.15?'portrait':w>h*1.15?'landscape':'square';
- const plan=publicImageSources(src,originalSrc||''),source=plan.primary,original=plan.original||source;
+ const plan=publicImageSources(position&&originalSrc?originalSrc:src,originalSrc||''),source=plan.primary,original=plan.original||source;
  const cacheAllowed=usePublicImageMemoryAllowed(),recorded=usePublicImageDimensions(source),known=width&&height?{width,height}:recorded;
  const knownWidth=known?.width,knownHeight=known?.height;
  const [orientation,setOrientation]=useState(()=>known?classify(known.width,known.height):'unknown');
@@ -26,7 +27,7 @@ export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',
  const loadingImage=!imageInfo.width&&!failed;
  if(!source&&!original)return <div className="ps-adaptive-stage ps-adaptive-empty" data-layout={presentation} role="img" aria-label="No image available">No Image Available</div>;
  const imageContent=<>
-    <ContentImage key={source+retry} {...dimensions} src={source||original} fallbackSrc={plan.fallback} style={presentation==='natural'&&imageInfo.width?{maxWidth:imageInfo.width,maxHeight:imageInfo.height}:undefined} missingLabel="Image unavailable" alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" referrerPolicy="no-referrer" onLoad={event=>{const image=event.currentTarget;setFailed(false);setImageInfo({source:image.getAttribute('src')||source,width:image.naturalWidth,height:image.naturalHeight});if(cacheAllowed)rememberPublicImageDimensions(image.getAttribute('src')||source,{width:image.naturalWidth,height:image.naturalHeight});setOrientation(classify(image.naturalWidth,image.naturalHeight));}} onUnavailable={()=>setFailed(true)}/>
+    <ContentImage key={source+retry} {...dimensions} src={source||original} fallbackSrc={plan.fallback} style={presentation==='preview'?imagePositionStyle(position):presentation==='natural'&&imageInfo.width?{maxWidth:imageInfo.width,maxHeight:imageInfo.height}:undefined} missingLabel="Image unavailable" alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" referrerPolicy="no-referrer" onLoad={event=>{const image=event.currentTarget;setFailed(false);setImageInfo({source:image.getAttribute('src')||source,width:image.naturalWidth,height:image.naturalHeight});if(cacheAllowed)rememberPublicImageDimensions(image.getAttribute('src')||source,{width:image.naturalWidth,height:image.naturalHeight});setOrientation(classify(image.naturalWidth,image.naturalHeight));}} onUnavailable={()=>setFailed(true)}/>
     {loadingImage&&(presentation==='preview'||presentation==='natural'&&!reservation)&&<span className="ps-image-load-placeholder">Loading image...</span>}
     {previewable&&!failed&&<span className="ps-adaptive-expand" aria-hidden="true"><Expand size={16}/> View image</span>}
  </>;
