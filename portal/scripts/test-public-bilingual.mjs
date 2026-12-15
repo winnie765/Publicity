@@ -18,8 +18,38 @@ const {preparePostContentAction}=await load('lib/post-content-actions.ts');
 const {publicPortalData}=await load('lib/workspace-service.ts');
 const {cmsAction,cmsPreview}=await load('lib/site-manager-service.ts');
 const {PublicLanguageProvider}=await load('app/public-language.tsx');
-const {HighlightCard}=await load('app/public-components.tsx');
+const {HighlightCard,PartnerCard}=await load('app/public-components.tsx');
+const {default:PublicValues}=await load('app/public-values.tsx');
 const tr=fields=>({zhCN:{approved:true,fields}});
+const partnerDescriptions=[
+ ['AIC','Agency for Integrated Care supports seniors and caregivers, connecting people to care services and helping communities age well.','为长者与照护者提供支持，协助他们对接照护服务，帮助社区居民健康乐龄。'],
+ ['Healthy Tec','AgeTech social enterprise that uses technology to support seniors and caregivers, promoting healthy ageing, cognitive wellness and community engagement.','运用科技支持长者与照护者的乐龄科技社会企业，促进健康乐龄、认知健康及社区参与。'],
+ ['Feiyue','Supports seniors, families and individuals through counselling, active ageing programmes and community outreach, promoting well-being and social connections.','通过辅导、活跃乐龄计划及社区外展，支持长者、家庭与个人，促进身心健康及社会联系。'],
+ ['Heartware Network','Empowers youths through volunteerism, community service and leadership development, connecting generations and supporting seniors through meaningful engagement.','通过志愿服务、社区服务及领导力培养，帮助青年成长，并以有意义的参与连接不同世代、支持长者。']
+];
+const partnerData={stories:[],programmes:[],events:[],partners:partnerDescriptions.map(([title,description],index)=>({id:'partner-'+index,title,description,imageUrl:'https://images.fixture.test/logo-'+index+'.png',url:'https://partner'+index+'.fixture.test/'}))};
+const partnerSnapshot=JSON.stringify(partnerData),chinesePartners=localizePublicData(partnerData,'zh-CN');
+for(const [index,partner]of chinesePartners.partners.entries()){
+ assert.equal(partner.description,partnerDescriptions[index][2]);
+ for(const key of ['id','title','imageUrl','url'])assert.equal(partner[key],partnerData.partners[index][key]);
+ const html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{initialLanguage:'zh-CN'},React.createElement(PartnerCard,{partner})));
+ assert(html.includes(partnerDescriptions[index][2]));assert(!html.includes(partnerDescriptions[index][1]));
+}
+assert.equal(JSON.stringify(partnerData),partnerSnapshot);assert.deepEqual(localizePublicData(partnerData,'en').partners,partnerData.partners);
+partnerData.partners[0].translations=tr({description:'员工审核的合作伙伴介绍'});
+assert.equal(localizePublicData(partnerData,'zh-CN').partners[0].description,'员工审核的合作伙伴介绍');
+const valueNames=['Cultivate Sincerity','Integrity','Faith','Steadfastness Within','Practise Loving-Kindness','Compassion','Joy','Equanimity'];
+const chineseValues=['诚','正','信','实','慈','悲','喜','舍'];
+const valueData={home:{...structuredClone(defaultPublicHome),values:valueNames.map(title=>({title,description:''}))},stories:[],programmes:[],events:[],partners:[]};
+const localizedValues=localizePublicData(valueData,'zh-CN');
+assert.deepEqual(localizedValues.home.values.map(value=>value.title),chineseValues,'Actual eight saved value names have maintained Chinese translations without manual overrides');
+assert.deepEqual(localizePublicData(valueData,'en').home.values.map(value=>value.title),valueNames);
+const valuesHtml=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{initialLanguage:'zh-CN'},React.createElement(PublicValues,{settings:localizedValues.home})));
+assert.equal((valuesHtml.match(/class="ps-value-card"/g)||[]).length,8);for(const title of chineseValues)assert(valuesHtml.includes('<h3>'+title+'</h3>'));
+valueNames.forEach(title=>assert.equal(publicPostTitle({title},'zh-CN'),title,'Value dictionaries must never translate a social post title'));
+valueData.home.values[0].translations=tr({title:'经审核的中文标题'});
+assert.equal(localizePublicData(valueData,'zh-CN').home.values[0].title,'经审核的中文标题','Approved manual wording takes priority');
+assert.equal(valueData.home.values[1].title,'Integrity','Rendering never rewrites saved value names');
 assert.equal(publicPostTitle({title:'Home'},'zh-CN'),'Home','Titles must never enter the interface dictionary');
 assert.equal(publicText('Home','zh-CN'),'首页');
 assert.equal(publicPostTitle({title:'Original / 原标题',title_en:'Staff English',title_zh:'员工手动标题'},'zh-CN'),'员工手动标题');

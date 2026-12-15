@@ -2,6 +2,16 @@
 
 Reviewed: 15 December 2026.
 
+### Partner-description coverage correction
+
+The maintained dictionary now includes the existing English descriptions shown for AIC, Healthy Tec, Feiyue and Heartware Network. Chinese mode displays the corresponding Chinese descriptions; English mode retains the original copy. Names, logos, links and record IDs are unchanged. Approved Chinese descriptions saved in Public Site Manager take priority over these defaults. The regression suite renders all four partner cards and verifies those properties and immutable source data. New or edited custom descriptions still use staff-reviewed Chinese fields or English fallback.
+
+### Value-name coverage correction
+
+The saved eight-value titles shown in the public site were absent from the initial dictionary. The section heading translated, but those names consequently used English fallback. The dictionary now covers Cultivate Sincerity, Integrity, Faith, Steadfastness Within, Practise Loving-Kindness, Compassion, Joy and Equanimity as **诚、正、信、实、慈、悲、喜、舍**. Existing approved Chinese overrides still take priority; no saved names or social post titles are rewritten. Regression fixtures now use these actual English names, rather than only synthetic values with supplied Chinese text.
+
+Terminology references: [Tzu Chi Singapore's English values](https://yc.tzuchi.org.sg/assets/Reports/FY2024_Tzu-Chi-Foundation-Singapore_Annual-Report.pdf#page=9) and [Tzu Chi's Chinese statement](https://www.tzuchi.org.hk/zh-hant/about_tzu_chi/about_tzu_chi/) identify the corresponding values. The Chinese display uses Simplified Chinese characters.
+
 ## What changed
 
 The public website uses maintained interface dictionaries and reviewed bilingual content stored with the existing records. No translation service, i18n subscription, AI title translation, automatic title splitting or separate language-specific post records were introduced.
@@ -21,7 +31,7 @@ Public title fallback is identical everywhere:
 | English | Saved English → saved Chinese → unchanged original title |
 | 中文 | Saved Chinese → saved English → unchanged original title |
 
-No script detection or guessed language assignment is performed for legacy titles. Social title elements use `translate="no"`; known manually supplied title languages receive the appropriate `lang` attribute. Visitors never see missing-title warnings. Post Library shows **Both Titles Available**, **English Title Missing**, **Chinese Title Missing**, or **Both Titles Missing**, with a **Title Translation Status** filter and existing Edit actions.
+No script detection or guessed language assignment is performed for legacy titles. Social title elements use `translate="no"`; known manually supplied title languages receive the appropriate `lang` attribute. Visitors never see missing-title warnings. Post Library shows **Both Titles Available**, **English Title Missing**, **Chinese Title Missing**, or **Both Titles Missing**, beside each post, with existing Edit actions. The title-status dropdown has been removed.
 
 Imports accept explicit English/Chinese title columns. Blank language columns in metric imports preserve existing wording. Explicit nonblank changes still follow reliable identity matching, import review and duplicate checks. Clear a saved title through Edit Post when deliberate removal is needed.
 
@@ -74,7 +84,7 @@ Tests use isolated memory/SQLite stores and a production-build Edge browser harn
 | Production build | Passed |
 | Edge public/private bilingual browser test | Passed; desktop 1440px, tablet 768px, mobile 390px |
 
-The browser test verifies default language, switching, refresh/navigation persistence, document metadata, manual/historical title fallbacks, eight configured values, approved brand wording, original links/crops, public/private separation, Facebook and Instagram creation, editing only one title, status filtering and bilingual private preview. Runtime errors are rejected. Rankings/source IDs remain unchanged by switching languages. Fixture test posts remain one record per publication.
+The browser test verifies default language, switching, refresh/navigation persistence, document metadata, manual/historical title fallbacks, eight configured values, approved brand wording, original links/crops, public/private separation, Facebook and Instagram creation, editing only one title, status indicators and bilingual private preview. Runtime errors are rejected. Rankings/source IDs remain unchanged by switching languages. Fixture test posts remain one record per publication.
 
 Run with the repository Node/npm setup:
 
