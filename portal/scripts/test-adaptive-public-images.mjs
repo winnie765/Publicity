@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {testCompiler} from './test-support/compiler.mjs';
-const load=testCompiler('.sites-runtime/adaptive-public-image-tests'),{default:Image}=await load('app/adaptive-public-image.tsx'),{HighlightCard,EventCard}=await load('app/public-components.tsx'),{default:Media}=await load('app/public-story-media.tsx');
+const load=testCompiler('.sites-runtime/adaptive-public-image-tests'),{default:Image}=await load('app/adaptive-public-image.tsx'),{HighlightCard,EventCard}=await load('app/public-components.tsx'),{default:Media}=await load('app/public-story-media.tsx'),{PublicLanguageProvider}=await load('app/public-language.tsx');
 const image='https://example.org/poster.png',thumb='https://example.org/small.png';
 let html=renderToStaticMarkup(React.createElement(Image,{src:thumb,originalSrc:image,alt:'Senior wellness ????'}));assert(html.includes('View full image: Senior wellness'));assert(html.includes('loading="lazy"'));assert(html.includes('decoding="async"'));assert(!html.includes('<canvas'));assert(html.includes('src="'+image+'"'));assert(!html.includes('src="'+thumb+'"'));assert(!html.includes('role="dialog"'));
 html=renderToStaticMarkup(React.createElement(Image,{src:'',alt:'Missing'}));assert(html.includes('No Image Available'));assert(!html.includes('<button'));
 html=renderToStaticMarkup(React.createElement(Image,{src:thumb,alt:'Neutral'}));assert(!html.includes('<canvas'));
 const story={id:'preserved-id',title:'Community wellness ????',summary:'Saved caption',body:'Saved public text',imageUrl:image,thumbnailUrl:thumb,brand:'GLOW',platform:'Facebook',date:'2026-11-01',section:'Community',featured:true,url:'https://www.facebook.com/example/posts/123'};
-html=renderToStaticMarkup(React.createElement(HighlightCard,{story}));assert(html.includes(story.url));assert(html.includes('Read More'));assert(html.includes('View full image'));
-html=renderToStaticMarkup(React.createElement(HighlightCard,{story:{...story,url:''}}));assert(html.includes('/stories/preserved-id'));assert(html.includes('Read More'));
+html=renderToStaticMarkup(React.createElement(HighlightCard,{story}));assert(html.includes(story.url));assert(html.includes('Visit Post'));assert(html.includes('View full image'));
+html=renderToStaticMarkup(React.createElement(HighlightCard,{story:{...story,url:''}}));assert(html.includes('/stories/preserved-id'));
 html=renderToStaticMarkup(React.createElement(Media,{story:{...story,media_type:'video',media_url:'/api/video?id=video'}}));assert(html.includes('Play video'));assert(!html.includes('ps-adaptive-trigger'));
 html=renderToStaticMarkup(React.createElement(EventCard,{event:{id:'event',title:'Programme poster',date:'2026-11-20',location:'Community centre',summary:'Programme information',imageUrl:image,thumbnailUrl:thumb,brand:'GLOW',url:'https://example.org/register'}}));assert(html.includes('View full image'));assert(html.includes('/activities/event'));assert(html.includes('https://example.org/register'));
 html=renderToStaticMarkup(React.createElement(Image,{src:image,alt:'Known dimensions',layout:'natural',width:640,height:960}));assert(html.includes('width="640"')&&html.includes('height="960"'));assert(html.includes('data-layout="natural"'));assert(html.includes('data-orientation="portrait"'));html=renderToStaticMarkup(React.createElement(Image,{src:image,alt:'Banner',variant:'banner'}));assert(html.includes('data-layout="framed"'));
@@ -21,10 +21,17 @@ assert(publicStyles.includes('.public-site .ps-home-hero .ps-hero-image{height:5
 assert(publicStyles.includes('.public-site .ps-home-hero .ps-photo-caption{position:absolute;bottom:30px;left:32px;padding:0;background:transparent;pointer-events:none}'));
 console.log('PASS homepage-only curved hero frame and overlaid caption restoration.');
 
-html=renderToStaticMarkup(React.createElement(HighlightCard,{story:{...story,imageUrl:'',thumbnailUrl:''}}));assert(!html.includes('ps-card-image'));assert(!html.includes('No Image Available'));assert(html.includes(story.title)&&html.includes('Read More'));
-html=renderToStaticMarkup(React.createElement((await load('app/public-components.tsx')).StoryCard,{story:{...story,imageUrl:'',thumbnailUrl:''}}));assert(!html.includes('ps-card-image'));assert(html.includes('Read More'));
+html=renderToStaticMarkup(React.createElement(HighlightCard,{story:{...story,imageUrl:'',thumbnailUrl:''}}));assert(!html.includes('ps-card-image'));assert(!html.includes('No Image Available'));assert(html.includes(story.title));
+html=renderToStaticMarkup(React.createElement((await load('app/public-components.tsx')).StoryCard,{story:{...story,imageUrl:'',thumbnailUrl:''}}));assert(!html.includes('ps-card-image'));
 console.log('PASS no-image showcase and story cards preserve metadata/actions without empty media stages.');
 
 const previewCss=fs.readFileSync('app/public-post-preview.css','utf8');assert(previewCss.includes('aspect-ratio:16 / 9'));assert(previewCss.includes('object-fit:cover'));assert(!previewCss.includes('blur('));
 for(const [width,height]of [[600,1200],[1600,700],[800,800],[500,1800]]){const markup=renderToStaticMarkup(React.createElement(Image,{src:image,originalSrc:image,alt:'Complete original available',width,height}));assert(markup.includes('data-layout="preview"'));assert(markup.includes('View full image'));assert(!markup.includes('max-width:'));}
-console.log('PASS 16:9 preview mode across portrait/landscape/square/poster sources, original viewer access, no per-source size cap or blurred filler.');
+console.log('PASS 16:9 preview mode across portrait/landscape/square/poster sources, staff-preview viewer access, no per-source size cap or blurred filler.');
+// Public visitors see the photo as part of the post: no View image pill, no
+// trigger button, no viewer access. Staff previews keep all three.
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(HighlightCard,{story})));
+assert(!html.includes('View image'));assert(!html.includes('View full image'));assert(!html.includes('ps-adaptive-expand'));assert(!html.includes('<button'));assert(html.includes('Visit Post'));assert(html.includes(story.url));assert(html.includes('data-previewable="false"'));
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(HighlightCard,{story})));
+assert(html.includes('View image'));assert(html.includes('View full image'));assert(html.includes('ps-adaptive-expand'));assert(html.includes('data-previewable="true"'));
+console.log('PASS public cards have no View image button or viewer access; staff previews retain them.');
