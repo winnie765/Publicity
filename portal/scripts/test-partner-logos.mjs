@@ -60,6 +60,13 @@ await save('private-only',{category:'Others',imageUrl:'https://logos.example/pri
 const preserved=await preparePublicTranslations('partner',original,()=>{throw Error('Partner logo edits must not call AI');});assert.deepEqual(preserved.record,original);assert.throws(()=>publicTranslationInput({kind:'partner',sourceLanguage:'en',fields:{description:'Retired'}}));
 const html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{initialLanguage:'en'},React.createElement(Carousel,{partners:[{id:'logo',imageUrl:'https://logos.example/logo.png',logoAlt:'Accessible historical name',category:'Government'}]})));
 assert(html.includes('alt="Accessible historical name"'));assert(!html.includes('<a'));assert(!html.includes('Government'));assert(!html.includes('<p'));assert(!html.includes('Visit Website'));
+const managedLogo='/api/media?key=partners/14c07fb5-6c78-4d0b-8527-37050d7693fc.jpg';
+let carouselHtml=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(Carousel,{partners:[{id:'managed',imageUrl:managedLogo,logoAlt:'Managed partner',category:'Others'}]})));
+assert(carouselHtml.includes('src="/_next/image?url='+encodeURIComponent(managedLogo)+'&amp;w=256&amp;q=75"'));
+assert(carouselHtml.includes('192w')&&carouselHtml.includes('256w')&&carouselHtml.includes('384w'));
+assert(carouselHtml.includes('sizes="(max-width: 480px) 128px, (max-width: 800px) 144px, 168px"'));
+carouselHtml=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(Carousel,{partners:[{id:'managed',imageUrl:managedLogo,logoAlt:'Managed partner',category:'Others'}]})));
+assert(carouselHtml.includes('src="'+managedLogo+'"'));assert(!carouselHtml.includes('/_next/image'));
 const manager=renderToStaticMarkup(React.createElement(Manager,{partners:data.partners,drafts:[],entries:[],onChanged:async()=>{}}));for(const label of ['Add Partner Logo','Government','Schools','Others','Display order:','Preview Carousel'])assert(manager.includes(label));for(const label of ['Partner Name','Partner Description','Website URL','Translation'])assert(!manager.includes(label));
 assert.equal(logoAltFromFilename('Community_School-logo.png'),'Community School logo');assert.equal(logoAltFromFilename('IMG123.png'),'Partner logo');assert.deepEqual(sortPartnerLogos([{id:'x',imageUrl:'',category:'Others'},{id:'z',imageUrl:'',category:'Government'}]).map(p=>p.id),['z','x']);
 assert(fs.readFileSync('app/partner-carousel.css','utf8').includes('object-fit:contain'));
