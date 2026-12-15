@@ -22,6 +22,8 @@ export const publicChinese:Record<string,string>={
  'Activities Conducted':'已举办活动','Volunteers Engaged':'参与志工','Events Conducted':'已举办项目','Programmes Delivered':'已开展计划','Participants Engaged':'参与人次','Partnership Activities':'合作活动','Recorded format':'已记录的内容形式','Picture':'图片','Photo Album':'相册','Reel':'短视频','Reels':'短视频','Video':'视频','Image':'图片','Community Care':'社区关怀',
  'The comparison identifies a recorded difference, not its cause. Account, format, timing and measurement coverage can affect the result.':'比较反映已记录结果的差异，并不证明原因。账号、内容形式、时间及数据完整度都可能影响结果。','This post does not yet have a measured engagement value and a positive, sufficiently observed peer baseline.':'此帖文尚未具备完整的互动记录，或缺少足够的相似帖文作为公平比较基础。','Create a comparable follow-up using the recorded theme or format, and compare engagement per post.':'可尝试相近主题或形式的后续内容，并比较每篇帖文的互动。','Review the original content, then test one storytelling or format change against a comparable post on the same account.':'先回顾原有内容，再在同一账号尝试一项叙事或形式调整，并与相似帖文比较。','Record consistent metrics and verified content themes, then compare a small set of similar posts before choosing a winning approach.':'持续记录一致的数据与已核实的主题，再比较相似帖文，作为后续内容的参考。','Review the original content and distribution, test one format or storytelling change, then compare the same reported visibility metric.':'回顾内容与传播方式，尝试一项形式或叙事调整，再比较同一种已记录的浏览指标。'
 };
+publicChinese['Partners']='合作伙伴';
+publicChinese['Partner logos']='合作伙伴标志';
 export function publicText(text:string,language:PublicLanguage){
  if(language==='en')return text;
  if(Object.hasOwn(publicChinese,text))return publicChinese[text];

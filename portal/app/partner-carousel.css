@@ -1,0 +1,15 @@
+.public-site .ps-partners-section{padding-block:32px}
+.public-site .ps-partners-section .ps-section-heading{margin-bottom:20px}
+.public-site .ps-partners-section h2{margin:0}
+.ps-logo-carousel{--logo-gap:48px;--logo-width:168px;width:100%;min-width:0}
+.ps-logo-viewport{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.ps-logo-viewport::-webkit-scrollbar{display:none}
+.ps-logo-viewport:focus-visible{outline:2px solid var(--green);outline-offset:5px}
+.ps-logo-track{display:flex;gap:var(--logo-gap);width:max-content;min-width:100%;align-items:center}
+.ps-logo-carousel[data-loop=false] .ps-logo-track{justify-content:center}
+.ps-logo-sequence{display:flex;align-items:center;gap:var(--logo-gap);flex:none}
+.ps-logo-item{width:var(--logo-width);height:96px;display:flex;align-items:center;justify-content:center;flex:none;background:transparent}
+.ps-logo-item img{display:block;width:auto;height:auto;max-width:100%;max-height:76px;object-fit:contain;user-select:none}
+@media(max-width:800px){.ps-logo-carousel{--logo-gap:32px;--logo-width:144px}.ps-logo-item{height:82px}.ps-logo-item img{max-height:64px}}
+@media(max-width:480px){.ps-logo-carousel{--logo-gap:24px;--logo-width:128px}.ps-logo-item{height:72px}.ps-logo-item img{max-height:56px}}
+@media(prefers-reduced-motion:reduce){.ps-logo-viewport{scroll-behavior:auto}}

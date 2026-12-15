@@ -2,9 +2,11 @@
 
 Reviewed: 15 December 2026.
 
-### Partner-description coverage correction
+The current, expanded automatic workflow is documented in [Automatic public website translations](automatic-public-translations.md). It replaces the partner-only restrictions described in the implementation history below.
 
-The maintained dictionary now includes the existing English descriptions shown for AIC, Healthy Tec, Feiyue and Heartware Network. Chinese mode displays the corresponding Chinese descriptions; English mode retains the original copy. Names, logos, links and record IDs are unchanged. Approved Chinese descriptions saved in Public Site Manager take priority over these defaults. The regression suite renders all four partner cards and verifies those properties and immutable source data. New or edited custom descriptions still use staff-reviewed Chinese fields or English fallback.
+### Partner logos
+
+Partners now displays only logos, with a bilingual section heading. Historical names remain accessible image descriptions; names, descriptions, URLs and translations are retained privately. No translation requests are made for partner logo edits. See [Partner logo carousel](partner-logo-carousel.md).
 
 ### Value-name coverage correction
 
@@ -14,7 +16,7 @@ Terminology references: [Tzu Chi Singapore's English values](https://yc.tzuchi.o
 
 ## What changed
 
-The public website uses maintained interface dictionaries and reviewed bilingual content stored with the existing records. No translation service, i18n subscription, AI title translation, automatic title splitting or separate language-specific post records were introduced.
+The public website uses maintained interface dictionaries and reviewed bilingual content stored with the existing records. Partner text is retired from the public interface. No new translation subscription, AI title translation, automatic title splitting or separate language-specific post records were introduced.
 
 The public header offers **English | 中文**. English is the first-visit default. The selector writes a preference cookie and preserves `lang=en` or `lang=zh-CN` in public navigation. Server rendering reads the same preference; page language, description and Open Graph locale follow the selected language. The existing blue theme and public navigation remain. No staff-login link was added.
 
@@ -43,7 +45,7 @@ Post publishing text uses the same structure in `public_translations`. Linked pu
 
 **Preview Language** in Public Site Manager selects English or Chinese. Previewing does not publish content or change the private workspace language. Chinese focus areas are entered one per line, in the same order as the English list.
 
-Maintained default interface/content phrases have Chinese dictionary entries. Arbitrary historical descriptions, stories, programme information and official names are **not automatically translated**: missing or unreviewed Chinese wording falls back to the original English. Staff must populate and approve that copy gradually. Dates, locations, registration instructions, official organisation terminology and Chinese programme names require organisational review before publishing.
+Maintained default interface/content phrases have Chinese dictionary entries. Partners use a logo-only workflow; other arbitrary historical descriptions, stories, programme information and official names retain manual Chinese entry. Missing or unreviewed Chinese wording falls back to the original English. Staff must approve that copy gradually. Dates, locations, registration instructions, official organisation terminology and Chinese programme names require organisational review before publishing.
 
 ## Duplicate validation and storage
 

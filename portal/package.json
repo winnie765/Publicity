@@ -6,6 +6,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "test:partner-logos": "node scripts/test-partner-logos.mjs",
+    "test:partner-logos-browser": "node scripts/test-partner-logos-browser.mjs",
     "test:december-fixes": "node scripts/test-december-fixes.mjs",
     "test:december-browser": "node scripts/test-december-browser.mjs",
     "test:muse-fixes": "node scripts/test-muse-fixes.mjs",
