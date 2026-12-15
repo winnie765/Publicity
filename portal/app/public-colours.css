@@ -2,20 +2,20 @@
 .public-site,html[data-theme=dark] .public-site{
  --ps-ink:#233b50;--ps-muted:#526779;--ps-soft:#edf3fa;
  --green:#1f5d8c;--dark:#233b50;--muted:#526779;--white:#fff;--paper:#f3f6fa;--line:#dbe4ec;
- --ps-mist:#edf3fa;--ps-cream:#faf6ec;--ps-blue:#edf3f7;--ps-gold:#97732e;
+ --ps-mist:#edf3fa;--ps-pale:#e9f1f9;--ps-blue:#edf3f7;
  color:var(--ps-ink);background:#fff;
 }
 .public-site .ps-header{background:#fff;border-bottom-color:#dbe4ec;border-top:4px solid #1f5d8c}
-.public-site .ps-home-hero{background:linear-gradient(115deg,#faf6ec 0%,#edf3fa 65%,#edf3f7 100%);border-bottom:1px solid #dce5ef}
+.public-site .ps-home-hero{background:linear-gradient(115deg,#e9f1f9 0%,#edf3fa 65%,#edf3f7 100%);border-bottom:1px solid #dce5ef}
 .public-site .ps-hero h1,.public-site .ps-section h2{color:#233b50}
 .public-site .ps-eyebrow{color:#355f80}
-.public-site .ps-hero-note{color:#695326}
+.public-site .ps-hero-note{color:#355f80}
 .public-site .ps-button,.public-site .ps-brand-website{background:#1f5d8c;color:#fff;border-color:#1f5d8c}
 .public-site .ps-button:hover,.public-site .ps-brand-website:hover{background:#18486e;border-color:#18486e}
-.public-site .ps-values-section{background:var(--ps-cream);border-block:1px solid #eee7d8}
+.public-site .ps-values-section{background:var(--ps-pale);border-block:1px solid #d7e3ef}
 .public-site .ps-value-card{border-color:#dbe4ec;box-shadow:none;border-top:3px solid #6085a5;background:#fff}
 .public-site .ps-value-card:nth-child(3n+2){border-top-color:#658296;background:#f4f8fa}
-.public-site .ps-value-card:nth-child(3n){border-top-color:#a08245;background:#fffcf5}
+.public-site .ps-value-card:nth-child(3n){border-top-color:#2f6da3;background:#f2f7fc}
 .public-site #content-showcases{background:#fff}
 .public-site #content-showcases>h3{color:#244f72;border-left:4px solid #6085a5;padding-left:14px}
 .public-site #content-showcases>h3:not(:first-of-type){border-left-color:#718c9c;color:#365a70}
@@ -26,19 +26,19 @@
 .public-site #programmes{background:var(--ps-mist);border-block:1px solid #dbe5ee}
 .public-site .ps-programme-showcase{border-color:#d3e0eb;border-top:4px solid #6085a5;box-shadow:none;background:#fff}
 .public-site .ps-programme-showcase:nth-child(3n+2){border-top-color:#718c9c}
-.public-site .ps-programme-showcase:nth-child(3n){border-top-color:#a08245}
+.public-site .ps-programme-showcase:nth-child(3n){border-top-color:#2f6da3}
 .public-site .ps-programme-focus{border-top-color:#e0e8ef}
 .public-site .ps-programme-focus svg{color:#37698f}
 .public-site .ps-social-section{background:#f2f6f9;border-bottom:1px solid #dfe7ed}
 .public-site .ps-social-account{background:#fff;border-color:#d5e0e6;color:#2c5675}
 .public-site .ps-social-icon{background:#e9f1f8;color:#1f5d8c}
-.public-site .ps-partners-section{background:#fdfbf6}
+.public-site .ps-partners-section{background:#f4f8fc}
 .public-site .ps-invitation{background:#204e73;color:#fff;border-color:#204e73}
 .public-site .ps-invitation :is(span,p){color:#fff}
-.public-site .ps-invitation>svg{color:#eddaaa}
+.public-site .ps-invitation>svg{color:#bcd6ee}
 .public-site .ps-footer{background:#17364f;color:#edf3f8;border-top-color:#41637e}
 .public-site .ps-footer :is(small,a,p){color:#edf3f8}
-.public-site :is(a,button,summary,input,select):focus-visible{outline:3px solid #8a6525;outline-offset:4px}
+.public-site :is(a,button,summary,input,select):focus-visible{outline:3px solid #2f6da3;outline-offset:4px}
 
 .public-site .ps-hero-image:after{background:linear-gradient(transparent,#173d60e0)}
 .public-site .ps-hero:not(.ps-home-hero) .ps-photo-caption{background:#204e73}
@@ -55,3 +55,13 @@ body:has(.public-site):not(:has(.app-shell)) .ps-image-dialog{background:#fff;co
 body:has(.public-site):not(:has(.app-shell)) .ps-image-dialog-toolbar :is(button,a){background:#edf3fa;color:#244f72;border-color:#d3e0eb}
 body:has(.public-site):not(:has(.app-shell)) .ps-image-viewport{background:#edf3fa}
 body:has(.public-site):not(:has(.app-shell)) :is(.ps-image-dialog-toolbar button,.ps-image-dialog-toolbar a,.ps-image-viewport):focus-visible{outline-color:#1f5d8c}
+
+/* Shared image/carousel styles keep their staff-preview colours; blue on the public site only. */
+.public-site .ps-adaptive-expand{color:#244f72}
+.public-site .ps-adaptive-trigger:focus-visible{outline-color:#2f6da3}
+.public-site .ps-image-source-note{color:#526779;background:#f3f6fa}
+.public-site .ps-image-load-placeholder{background:#edf3fa;color:#526779}
+.public-site .ps-image-recovery{background:#f3f6fa;color:#2c5675}
+.public-site .community-showcase{box-shadow:0 12px 44px #233b5008}
+body:has(.public-site):not(:has(.app-shell)) .ps-image-opening{border-color:#dbe4ec;color:#233b50}
+body:has(.public-site):not(:has(.app-shell)) .ps-image-opening :is(a,button){color:#1f5d8c}
