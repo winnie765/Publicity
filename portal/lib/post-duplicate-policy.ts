@@ -7,12 +7,13 @@ export function postTitleKey(post:Pick<Post,'title'|'brand'|'platform'>):string|
  const platform=duplicateText(post.platform),brand=duplicateText(post.brand),title=duplicateText(post.title);
  return ['facebook','instagram'].includes(platform)&&brand&&title?JSON.stringify([brand,platform,title]):null;
 }
+export function postTitleKeys(post:Pick<Post,'title'|'brand'|'platform'|'title_en'|'title_zh'>):string[]{return [...new Set([post.title,post.title_en,post.title_zh].map(title=>postTitleKey({...post,title:title||''})).filter((key):key is string=>!!key))];}
 export function sameOriginalPost(a:Post,b:Post){const url=normalisedPostUrl(a);return samePublishedPost(a,b)||!!url&&url===normalisedPostUrl(b);}
 export function duplicatePostReason(post:Post,other:Post,previous?:Post):'title'|'url'|null{
  if(post.id===other.id)return null;
  if(sameOriginalPost(post,other)&&(!previous||!sameOriginalPost(previous,post)))return 'url';
- const key=postTitleKey(post);
- if(key&&key===postTitleKey(other)&&(!previous||key!==postTitleKey(previous)))return 'title';
+ const old=previous?postTitleKeys(previous):[],otherKeys=postTitleKeys(other);
+ if(postTitleKeys(post).some(key=>!old.includes(key)&&otherKeys.includes(key)))return 'title';
  return null;
 }
 export function duplicatePostMessage(reason:'title'|'url',existing?:Post){

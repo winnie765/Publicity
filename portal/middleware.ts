@@ -7,7 +7,7 @@ import {workspaceAuthMode} from './lib/workspace-env';
 import {accountRequestAllowed} from './lib/workspace-permissions';
 const publicPages=new Set(['/','/community','/showcase','/programmes','/stories','/impact','/activities','/partners','/what-were-doing','/workspace/login']);
 export async function middleware(request:NextRequest){return withSupabaseCookies(request,await guardedMiddleware(request));}
-function next(request:NextRequest){forwardSupabaseCookies(request);return NextResponse.next({request});}
+function next(request:NextRequest){forwardSupabaseCookies(request);const headers=new Headers(request.headers);headers.delete('x-public-language');headers.delete('x-public-page');const path=request.nextUrl.pathname;if(!path.startsWith('/workspace')&&!path.startsWith('/api/')&&(publicPages.has(path)||/^\/(stories|programmes|activities)\/[^/]+$/.test(path))){const requested=request.nextUrl.searchParams.get('lang')||request.cookies.get('tzuchi_public_language')?.value;headers.set('x-public-page','1');headers.set('x-public-language',requested==='zh-CN'?'zh-CN':'en');}return NextResponse.next({request:{headers}});}
 async function guardedMiddleware(request:NextRequest){
  const path=request.nextUrl.pathname;
  if(retiredPlannerPath(path))return new NextResponse('Not Found',{status:404,headers:{'Cache-Control':'no-store'}});

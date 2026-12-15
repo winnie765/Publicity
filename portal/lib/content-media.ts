@@ -1,11 +1,13 @@
+import {validatePostTitles} from './post-titles';
+import {validatePublicTranslations,type PublicTranslations} from './public-translations';
 import {validateImagePosition,type ImagePosition} from './image-position';
 import {validateWorkvivoMetrics,validWorkvivoDate} from './workvivo-metrics';
 import type {PostRelationships} from './post-standard';
 import {validateOriginalPostUrl} from './original-post-url';
 export type GalleryImage={position?:ImagePosition;url:string;alt:string;thumbnail?:string};
-export type PostContent=PostRelationships & {featured_image_position?:ImagePosition;workvivo_metrics?:import('./workvivo-metrics').WorkvivoMetrics;workvivo_publication_date?:string;workvivo_unlink_confirmed?:boolean;is_workvivo_associated?:boolean;workvivo_category?:string;workvivo_url?:string;workvivo_caption?:string;original_post_url?:string;media_type?:'image'|'video';media_url?:string;featured_image_url?:string;featured_image_alt_text?:string;thumbnail_url?:string;gallery_images?:GalleryImage[];show_on_public_site?:boolean;show_on_home_page?:boolean;show_in_community_highlights?:boolean;show_in_stories?:boolean;show_on_programme_page?:boolean;public_summary?:string;public_article?:string;public_category?:string};
+export type PostContent=PostRelationships & {title_en?:string;title_zh?:string;public_translations?:PublicTranslations;featured_image_position?:ImagePosition;workvivo_metrics?:import('./workvivo-metrics').WorkvivoMetrics;workvivo_publication_date?:string;workvivo_unlink_confirmed?:boolean;is_workvivo_associated?:boolean;workvivo_category?:string;workvivo_url?:string;workvivo_caption?:string;original_post_url?:string;media_type?:'image'|'video';media_url?:string;featured_image_url?:string;featured_image_alt_text?:string;thumbnail_url?:string;gallery_images?:GalleryImage[];show_on_public_site?:boolean;show_on_home_page?:boolean;show_in_community_highlights?:boolean;show_in_stories?:boolean;show_on_programme_page?:boolean;public_summary?:string;public_article?:string;public_category?:string};
 export const mediaFolders=['facebook','instagram','workvivo','stories','events','community-highlights','homepage','programmes','partners','general'] as const;
-export const contentFields=['linked_brand_ids','collaborating_account_ids','workvivo_metrics','workvivo_publication_date','workvivo_record_id','content_type','is_shared_content','shared_from','is_collaboration_post','collaborating_with','workvivo_sync_mode','workvivo_snapshot','is_workvivo_associated','workvivo_category','workvivo_url','workvivo_caption','original_post_url','media_type','media_url','featured_image_url','featured_image_position','featured_image_alt_text','thumbnail_url','gallery_images','show_on_public_site','show_on_home_page','show_in_community_highlights','show_in_stories','show_on_programme_page','public_summary','public_article','public_category'] as const;
+export const contentFields=['title_en','title_zh','public_translations','linked_brand_ids','collaborating_account_ids','workvivo_metrics','workvivo_publication_date','workvivo_record_id','content_type','is_shared_content','shared_from','is_collaboration_post','collaborating_with','workvivo_sync_mode','workvivo_snapshot','is_workvivo_associated','workvivo_category','workvivo_url','workvivo_caption','original_post_url','media_type','media_url','featured_image_url','featured_image_position','featured_image_alt_text','thumbnail_url','gallery_images','show_on_public_site','show_on_home_page','show_in_community_highlights','show_in_stories','show_on_programme_page','public_summary','public_article','public_category'] as const;
 export const visibilityFields=['show_on_public_site','show_on_home_page','show_in_community_highlights','show_in_stories','show_on_programme_page'] as const;
 export const maxImageBytes=10*1024*1024;
 export const maxGalleryImages=20;
@@ -15,6 +17,7 @@ export function validateGallery(value:unknown):GalleryImage[]{if(value===undefin
 export function validateContent(value:PostContent,platform?:string,_status?:string){
  // Keep the existing call signature; image descriptions no longer depend on publishing status.
  void _status;
+ validatePostTitles(value);validatePublicTranslations(value.public_translations,'post');
  validateImagePosition(value.featured_image_position);
  validateOriginalPostUrl(value.original_post_url);
  if(value.is_workvivo_associated!==undefined&&typeof value.is_workvivo_associated!=='boolean')throw Error('Choose a valid Workvivo association.');

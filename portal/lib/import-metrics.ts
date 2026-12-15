@@ -35,6 +35,9 @@ export function reconcileImportedPosts(input:Post[],existing:Post[]){
    if(old!==value){(next as unknown as Record<string,unknown>)[key]=value;if(key!=='engagementTotal'&&!next.reportedMetrics?.includes(key))(next.reportedMetrics??=[]).push(key);row.changed.push(key);}
    if(!prior||old!==value||measured&&(!stamp||measured>stamp)){next.metric_observed_at![key]=measured;provenance=true;}
   }
+  // Only explicitly supplied manual title columns can update bilingual wording.
+  if(prior)for(const key of ['title_en','title_zh'] as const)if(incoming[key]?.trim()&&incoming[key]!==prior[key]){next[key]=incoming[key];row.changed.push(key);}
+  const titleConflict=prior&&working.find(other=>duplicatePostReason(next,other,prior));if(titleConflict){row.outcome='review';row.reason=duplicatePostMessage(duplicatePostReason(next,titleConflict,prior)!,titleConflict);rows.push(row);continue;}
   // Existing editorial/publication fields are never replaced by parser defaults.
   if(prior){next.id=prior.id;row.id=prior.id;row.outcome=row.changed.length||provenance?'updated':'unchanged';if(row.preserved.length)row.reason='Older source measurements kept out: '+row.preserved.join(', ')+'.';if(prior.engagementTotal!==undefined&&row.changed.some(k=>['likes','comments','shares','saves'].includes(k))&&!row.changed.includes('engagementTotal'))row.reason+=' Saved reported engagement total is retained and still takes precedence; include a verified Engagement Total to update it.';if(row.uncertain)row.reason+=(row.reason?' ':'')+'Measurement dates are unknown or conflicting. Review before replacing recorded values.';}
   if(!prior&&measured)next.metrics_measured_at=measured;
@@ -43,6 +46,6 @@ export function reconcileImportedPosts(input:Post[],existing:Post[]){
  }
  posts.push(...writes.values());const reviewed=rows.filter(r=>r.outcome==='review'||r.uncertain||r.preserved.length).length;
  const summary={added:new Set(rows.filter(r=>r.outcome==='added').map(r=>r.id)).size,updated:new Set(rows.filter(r=>r.outcome==='updated'&&existing.some(p=>p.id===r.id)).map(r=>r.id)).size,unchanged:rows.filter(r=>r.outcome==='unchanged').length,duplicatesPrevented:duplicates,missingFields:input.filter(p=>['likes','comments','shares',...(p.platform==='Instagram'?['saves'] as PostMetricKey[]:[])].some(k=>metricReading(p,k as PostMetricKey)===null)).length,requiringReview:reviewed,failedRows:rows.filter(r=>r.outcome==='review').length};
- const revision=hash(JSON.stringify({input:input.map(p=>({id:p.id,identity:identity(p),publication:platformPostIdentity(p),url:url(p),metrics:postMetricKeys.map(k=>metricReading(p,k)),measured:p.metrics_measured_at})),existing:existing.map(p=>({id:p.id,identity:identity(p),url:url(p),metrics:postMetricKeys.map(k=>metricReading(p,k)),observed:p.metric_observed_at,measured:p.metrics_measured_at,updated:p.metrics_updated_at})).sort((a,b)=>a.id.localeCompare(b.id))}));
+ const revision=hash(JSON.stringify({input:input.map(p=>({id:p.id,title_en:p.title_en,title_zh:p.title_zh,identity:identity(p),publication:platformPostIdentity(p),url:url(p),metrics:postMetricKeys.map(k=>metricReading(p,k)),measured:p.metrics_measured_at})),existing:existing.map(p=>({id:p.id,identity:identity(p),url:url(p),metrics:postMetricKeys.map(k=>metricReading(p,k)),observed:p.metric_observed_at,measured:p.metrics_measured_at,updated:p.metrics_updated_at})).sort((a,b)=>a.id.localeCompare(b.id))}));
  return {posts,rows,ids,summary,revision,requiresApproval:rows.some(r=>r.outcome==='updated'&&r.changed.length&&existing.some(p=>p.id===r.id))};
 }

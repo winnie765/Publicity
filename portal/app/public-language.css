@@ -1,0 +1,10 @@
+.public-site .ps-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.public-language-selector{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;color:var(--green,#28598c);font-size:14px;white-space:nowrap}
+.public-language-selector button{padding:10px 8px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.public-language-selector button[aria-pressed=true]{font-weight:700;background:var(--paper,#edf3fa)}
+.public-language-selector button:focus-visible{outline:3px solid var(--green,#28598c);outline-offset:2px}
+[data-public-language=zh-CN]{font-family:Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;line-break:auto;overflow-wrap:anywhere}
+.bilingual-content-fields{padding:18px;border:1px solid var(--line);border-radius:12px;margin-top:20px;display:grid;gap:14px}
+.bilingual-content-fields h3,.bilingual-content-fields p{margin:0}.bilingual-content-fields .field{display:grid;gap:6px}.bilingual-content-fields .translation-review{display:flex;align-items:flex-start;gap:8px;font-size:14px}
+.bilingual-status{font-size:12px;color:var(--green,#28598c);display:inline-block;margin:6px 0}
+@media(max-width:540px){.public-site .ps-header{gap:8px;padding-inline:16px}.public-site .ps-header>a{min-width:0}.public-site .ps-header .official-logo-full{max-width:220px}.public-language-selector{gap:2px;font-size:13px}}
