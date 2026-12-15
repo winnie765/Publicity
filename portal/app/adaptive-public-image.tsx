@@ -12,10 +12,14 @@ function PreviewUnavailable({src,onClose}:{src:string;onClose:()=>void}){const {
 const ImagePreview=lazy(()=>import('./public-image-preview').catch(()=>({default:PreviewUnavailable})));
 
 /** Dedicated cropped previews; originals and galleries retain their own proportions. */
-export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',layout,width,height,loading='lazy',fetchPriority,previewable=true,position}:{position?:ImagePosition;previewable?:boolean;src:string;originalSrc?:string;alt:string;variant?:'card'|'banner'|'gallery';layout?:'natural'|'framed'|'preview';width?:number;height?:number;loading?:'lazy'|'eager';fetchPriority?:'high'|'low'|'auto'}){const {t,preview:staffPreview}=usePublicLanguage();
+export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',layout,width,height,loading,fetchPriority,previewable=true,position}:{position?:ImagePosition;previewable?:boolean;src:string;originalSrc?:string;alt:string;variant?:'card'|'banner'|'gallery';layout?:'natural'|'framed'|'preview';width?:number;height?:number;loading?:'lazy'|'eager';fetchPriority?:'high'|'low'|'auto'}){const {t,preview:staffPreview}=usePublicLanguage();
  // Public visitors see the photo as part of the post: no "View image" button
  // and no full-image viewer. Only staff previews keep the viewer access.
  const canPreview=previewable&&staffPreview;
+ // Homepage card photos are small display copies now, so public cards load
+ // promptly instead of waiting for scroll; hero keeps high priority and
+ // staff previews keep the previous lazy behaviour exactly.
+ const effectiveLoading=loading??(!staffPreview&&variant==='card'?'eager':'lazy');
  const host=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),[failed,setFailed]=useState(false),[open,setOpen]=useState(false),[retry,setRetry]=useState(0);
  const classify=(w:number,h:number)=>h>w*2.2?'poster':h>w*1.15?'portrait':w>h*1.15?'landscape':'square';
  const presentation=layout||(variant==='banner'?'framed':variant==='card'?'preview':'natural');
@@ -41,7 +45,7 @@ export default function AdaptivePublicImage({src,originalSrc,alt,variant='card',
  const loadingImage=!imageInfo.width&&!failed;
  if(!source&&!original)return <div className="ps-adaptive-stage ps-adaptive-empty" data-layout={presentation} role="img" aria-label={t("No image available")}>{t("No Image Available")}</div>;
  const imageContent=<>
-    <ContentImage key={displaySource.src+retry} {...dimensions} src={displaySource.src} srcSet={displaySource.srcSet||undefined} sizes={displaySource.sizes||undefined} fallbackSrc={displaySource.derivative?source:plan.fallback} fallbackSrcs={displaySource.derivative&&plan.fallback?[plan.fallback]:undefined} style={presentation==='preview'?imagePositionStyle(position):presentation==='natural'&&reservation?{maxWidth:reservation.width,maxHeight:reservation.height}:undefined} missingLabel={t("Image unavailable")} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" referrerPolicy="no-referrer" onLoad={event=>{const image=event.currentTarget,loaded=image.dataset.imageSource||displaySource.src,derivative=loaded.startsWith('/_next/image');setFailed(false);setImageInfo({source:loaded,width:image.naturalWidth,height:image.naturalHeight,derivative});if(cacheAllowed&&!derivative)rememberPublicImageDimensions(loaded,{width:image.naturalWidth,height:image.naturalHeight});setOrientation(classify(image.naturalWidth,image.naturalHeight));}} onUnavailable={()=>setFailed(true)}/>
+    <ContentImage key={displaySource.src+retry} {...dimensions} src={displaySource.src} srcSet={displaySource.srcSet||undefined} sizes={displaySource.sizes||undefined} fallbackSrc={displaySource.derivative?source:plan.fallback} fallbackSrcs={displaySource.derivative&&plan.fallback?[plan.fallback]:undefined} style={presentation==='preview'?imagePositionStyle(position):presentation==='natural'&&reservation?{maxWidth:reservation.width,maxHeight:reservation.height}:undefined} missingLabel={t("Image unavailable")} alt={alt} loading={effectiveLoading} fetchPriority={fetchPriority} decoding="async" referrerPolicy="no-referrer" onLoad={event=>{const image=event.currentTarget,loaded=image.dataset.imageSource||displaySource.src,derivative=loaded.startsWith('/_next/image');setFailed(false);setImageInfo({source:loaded,width:image.naturalWidth,height:image.naturalHeight,derivative});if(cacheAllowed&&!derivative)rememberPublicImageDimensions(loaded,{width:image.naturalWidth,height:image.naturalHeight});setOrientation(classify(image.naturalWidth,image.naturalHeight));}} onUnavailable={()=>setFailed(true)}/>
     {loadingImage&&(presentation==='preview'||presentation==='natural'&&!reservation)&&<span className="ps-image-load-placeholder">{t("Loading image...")}</span>}
     {canPreview&&!failed&&<span className="ps-adaptive-expand" aria-hidden="true"><Expand size={16}/> {t("View image")}</span>}
  </>;

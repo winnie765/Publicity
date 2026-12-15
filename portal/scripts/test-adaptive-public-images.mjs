@@ -67,3 +67,19 @@ assert(html.includes('Play video'));assert(html.includes('/_next/image?url='+enc
 html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(Media,{story:{...managedStory,media_type:'video',media_url:'/api/video?id=video'}})));
 assert(html.includes('src="'+managed+'"'));assert(!html.includes('/_next/image'));
 console.log('PASS public display-sized derivatives, staff originals, host allow-list, animated/vector exclusions and fallback chain wiring.');
+
+// Waiting-cards fix: public homepage card photos load promptly (eager, normal
+// priority so the hero keeps precedence); staff previews and gallery images
+// keep lazy loading exactly as before.
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(HighlightCard,{story:managedStory})));
+assert(html.includes('loading="eager"'),'public showcase cards load promptly');
+assert(!html.includes('fetchPriority="high"')&&!html.includes('fetchpriority="high"'),'cards do not take hero priority');
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(HighlightCard,{story:managedStory})));
+assert(html.includes('loading="lazy"'),'staff previews keep lazy card loading');
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(EventCard,{event:{id:'event',title:'Programme poster',date:'2026-11-20',location:'Community centre',summary:'Programme information',imageUrl:managed,thumbnailUrl:thumb,brand:'GLOW',url:'https://example.org/register'}})));
+assert(html.includes('loading="eager"'),'public event cards load promptly');
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(Image,{src:managed,alt:'Gallery photo',variant:'gallery'})));
+assert(html.includes('loading="lazy"'),'public gallery images keep lazy loading');
+const programmeSource=fs.readFileSync('app/programme-showcase.tsx','utf8');
+assert(programmeSource.includes("loading={staffPreview?'lazy':'eager'}"),'public programme cards load promptly, staff preview lazy');
+console.log('PASS public homepage cards load promptly; staff previews, gallery and hero priority unchanged.');
