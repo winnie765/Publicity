@@ -35,3 +35,35 @@ assert(!html.includes('View image'));assert(!html.includes('View full image'));a
 html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(HighlightCard,{story})));
 assert(html.includes('View image'));assert(html.includes('View full image'));assert(html.includes('ps-adaptive-expand'));assert(html.includes('data-previewable="true"'));
 console.log('PASS public cards have no View image button or viewer access; staff previews retain them.');
+
+// Display-sized copies: public rendering requests optimizer derivatives with
+// srcset/sizes; staff previews and ineligible sources keep declared originals.
+const {publicImageDisplaySource,publicImageSources}=await load('lib/public-image-source.ts');
+const managed='/api/media?key=facebook/35c2e80a-3741-4b24-b183-9fcea455b0ff.jpg';
+const managedStory={...story,imageUrl:managed,thumbnailUrl:thumb};
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(HighlightCard,{story:managedStory})));
+assert(html.includes('src="/_next/image?url='+encodeURIComponent(managed)+'&amp;w=640&amp;q=75"'));
+assert(html.includes('384w')&&html.includes('640w')&&html.includes('828w'));
+assert(html.includes('sizes="(max-width: 580px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 42px), 400px"'));
+assert(html.includes('data-display-source="derivative"'));
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(HighlightCard,{story:managedStory})));
+assert(html.includes('src="'+managed+'"'));assert(!html.includes('/_next/image'));assert(!html.includes('srcSet='));assert(html.includes('data-display-source="original"'));
+for(const [display,widths] of [['banner',[640,828,1080,1440]],['gallery',[384,640,828,1080]],['natural',[640,828,1080,1440]],['logo',[192,256,384]]]){
+ const plan=publicImageDisplaySource(managed,display,true);assert(plan.derivative);
+ for(const width of widths)assert(plan.srcSet.includes('&w='+width+'&q=75 '+width+'w'));
+}
+assert(publicImageDisplaySource('https://scontent.xx.fbcdn.net/photo.jpg','card',true).derivative);
+assert(!publicImageDisplaySource('https://example.org/photo.jpg','card',true).derivative,'unknown external hosts keep original delivery');
+assert(!publicImageDisplaySource('https://scontent.xx.fbcdn.net/logo.svg','logo',true).derivative);
+assert(!publicImageDisplaySource('https://scontent.xx.fbcdn.net/photo.gif','card',true).derivative);
+assert(!publicImageDisplaySource(managed,'card',false).derivative,'staff previews disable derivatives');
+assert.equal(publicImageSources('/api/media?key=workvivo/35c2e80a-3741-4b24-b183-9fcea455b0ff.jpg').primary,'');
+const contentImageSource=fs.readFileSync('app/content-image.tsx','utf8');
+assert(contentImageSource.includes('fallbackSrcs'));assert(contentImageSource.includes('source===primary&&srcSet'));
+const nextConfig=fs.readFileSync('next.config.ts','utf8');
+assert(nextConfig.includes("pathname:'/api/media'"));assert(nextConfig.includes("hostname:'**.fbcdn.net'"));assert(!nextConfig.includes("hostname:'**'"));
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:false},React.createElement(Media,{story:{...managedStory,media_type:'video',media_url:'/api/video?id=video'}})));
+assert(html.includes('Play video'));assert(html.includes('/_next/image?url='+encodeURIComponent(managed)));assert(html.includes('384w'));
+html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{preview:true},React.createElement(Media,{story:{...managedStory,media_type:'video',media_url:'/api/video?id=video'}})));
+assert(html.includes('src="'+managed+'"'));assert(!html.includes('/_next/image'));
+console.log('PASS public display-sized derivatives, staff originals, host allow-list, animated/vector exclusions and fallback chain wiring.');
