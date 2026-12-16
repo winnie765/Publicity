@@ -9,12 +9,12 @@ import ThemedSelect from './themed-select';
 import type {PeriodMode} from '../lib/benchmark-period';
 import {brandComparison} from '../lib/brand-comparison';
 import type {Filters} from '../lib/intelligence/types';
-import type {Post} from './model';
+import type {Config,Post} from './model';
 import './brand-comparison.css';
 import BrandPerformanceComparison from './brand-performance-comparison';
-export default function ExecutiveBrandComparison({posts,prior,start,end,previousLabel,filters={},mode='custom'}:{mode?:PeriodMode;filters?:Filters;posts:Post[];prior:Post[];start:string;end:string;previousLabel:string}){
- const result=useMemo(()=>brandComparison(posts,prior,start,end,mode),[posts,prior,start,end,mode]),[platform,setPlatform]=useState(''),activePlatform=filters.platform==='Facebook'||filters.platform==='Instagram'?filters.platform:(result.platforms.some(p=>p.platform===platform&&p.groups.length>0)?platform:'')||result.platforms.find(p=>p.groups.some(b=>b.posts>0))?.platform||'Facebook',chosen=result.platforms.find(p=>p.platform===activePlatform)!,trendBrands=chosen.groups.filter(b=>b.measured>0).map(b=>b.name);
- const monthly=useMemo(()=>monthlyPerformance(posts,start,end),[posts,start,end]).filter(r=>r.platform===activePlatform),chartRows=chosen.trend.map(r=>({...r,monthLabel:r.month+(monthCoverage(r.month,start,end).full?'':' *')}));
+export default function ExecutiveBrandComparison({posts,prior,start,end,previousLabel,filters={},mode='custom',config}:{config?:Config;mode?:PeriodMode;filters?:Filters;posts:Post[];prior:Post[];start:string;end:string;previousLabel:string}){
+ const result=useMemo(()=>brandComparison(posts,prior,start,end,mode,config),[posts,prior,start,end,mode,config]),[platform,setPlatform]=useState(''),activePlatform=filters.platform==='Facebook'||filters.platform==='Instagram'?filters.platform:(result.platforms.some(p=>p.platform===platform&&p.groups.length>0)?platform:'')||result.platforms.find(p=>p.groups.some(b=>b.posts>0))?.platform||'Facebook',chosen=result.platforms.find(p=>p.platform===activePlatform)!,trendBrands=chosen.groups.filter(b=>b.measured>0).map(b=>b.name);
+ const monthly=useMemo(()=>monthlyPerformance(posts,start,end,new Date(),config),[posts,start,end,config]).filter(r=>r.platform===activePlatform),chartRows=chosen.trend.map(r=>({...r,monthLabel:r.month+(monthCoverage(r.month,start,end).full?'':' *')}));
  const detailUrl='/workspace/analytics?'+new URLSearchParams({view:'brands',start,end,...(filters.platform?{platform:filters.platform}:{}),...(filters.account?{account:filters.account}:{}),...(filters.brand?{brand:filters.brand}:{}),...(filters.location?{location:filters.location}:{})}).toString();
  return <>
  <BrandPerformanceComparison result={result} detailHref={detailUrl} previousLabel={previousLabel}/>

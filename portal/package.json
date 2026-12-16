@@ -29,7 +29,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:d1:generate": "drizzle-kit generate",
-    "test:collaboration": "node scripts/test-internal-brand-links.mjs && node scripts/test-linked-collaboration.mjs && node scripts/test-collaboration-stakeholders.mjs && node scripts/test-account-collaboration.mjs",
+    "test:collaboration": "node scripts/test-internal-brand-links.mjs && node scripts/test-linked-collaboration.mjs && node scripts/test-collaboration-stakeholders.mjs && node scripts/test-account-collaboration.mjs && node scripts/test-collaboration-counting.mjs",
     "test:post-management": "node scripts/test-record-management.mjs && node scripts/test-data-management-ui.mjs",
     "test:post-management-browser": "node scripts/test-post-management-browser.mjs",
     "test:social-display-layout-browser": "node scripts/test-social-display-layout-browser.mjs",

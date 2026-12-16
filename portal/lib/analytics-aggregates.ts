@@ -1,5 +1,6 @@
 import type {Dataset} from '../app/model';
 import {analyticalScope,analyticalTrend,defaultAnalyticalFilters,summarisePosts} from './analytical-dashboards';
+import {postBrands} from './internal-brand-links';
 
 /**
  * Pre-computed monthly / brand / platform totals for the default (unfiltered,
@@ -21,8 +22,10 @@ export function computeAnalyticsAggregates(data:Dataset):AnalyticsAggregates|nul
  if(!bounds.start||!bounds.end)return null;
  const posts=analyticalScope(data,{platform:'',account:'',brand:'',start:bounds.start,end:bounds.end}).selected;
  const platformRows=['Facebook','Instagram'].map(platform=>({platform,...summarisePosts(posts.filter(p=>p.platform===platform))}));
- const brandRows=[...new Set(posts.map(p=>p.brand).filter(Boolean))].sort().map(brand=>{
-  const stats=summarisePosts(posts.filter(p=>p.brand===brand));
+ // Brand rows include linked collaborations in full for each brand; the
+ // organisation stats above still count each publication once.
+ const brandRows=[...new Set(posts.flatMap(p=>postBrands(p,data.config)).filter(Boolean))].sort().map(brand=>{
+  const stats=summarisePosts(posts.filter(p=>postBrands(p,data.config).includes(brand)));
   return {brand,posts:stats.posts,measured:stats.measured,total:stats.total,coverage:stats.coverage,average:stats.average};
  });
  // Latest recorded snapshot per account within each month (gaps stay gaps).

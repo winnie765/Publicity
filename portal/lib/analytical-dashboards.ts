@@ -10,6 +10,8 @@ import {metricReading} from './social-post-workflow';
 import {originalPostUrl} from './original-post-url';
 import {latestFollower} from '../app/follower-snapshots';
 import {locationMatches} from './post-locations';
+import {matchesInsightScope,accountAttributionOrRecorded,participatingAccounts} from './internal-brand-links';
+import type {Config} from '../app/model';
 
 export type AnalyticalFilters={platform:string;account:string;brand:string;start:string;end:string;location?:string};
 export const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
@@ -24,7 +26,7 @@ export function defaultAnalyticalFilters(data:Dataset):AnalyticalFilters{
 export function analyticalScope(data:Dataset,filters:AnalyticalFilters){
  const errors:string[]=[];if(!validDate(filters.start)||!validDate(filters.end))errors.push('Choose a valid start and end date.');else if(filters.start>filters.end)errors.push('Start date must be on or before end date.');
  const eligible=publicationAnalyticsPosts(data.posts).filter(p=>['Facebook','Instagram'].includes(p.platform)&&p.status!=='draft');
- const match=(p:Post)=>(!filters.platform||p.platform===filters.platform)&&(!filters.account||p.account===filters.account)&&(!filters.brand||p.brand===filters.brand)&&(!filters.location||locationMatches(p.location,filters.location));
+ const match=(p:Post)=>matchesInsightScope(p,data.config,filters)&&(!filters.location||locationMatches(p.location,filters.location));
  const duration=errors.length?0:Math.round((Date.parse(filters.end)-Date.parse(filters.start))/dayMs)+1;
  const window=errors.length?null:benchmarkPeriod(filters.start,filters.end);const previous={start:window?.previousStart||'',end:window?.previousEnd||''};
  const selected=errors.length?[]:eligible.filter(p=>match(p)&&validDate(p.date)&&p.date>=filters.start&&p.date<=filters.end);
@@ -59,11 +61,11 @@ export function contentPatterns(posts:Post[],dimension:'type'|'topic'){
  return {platform,name,posts:stats.posts,measured:stats.measured,average:stats.average,matched:n,peers:peerCount,ratio:expected>0?actual/expected:null,targetIds:[...targetIds],comparisonIds:[...peerIds]};
  })).sort((a,b)=>(b.average??-1)-(a.average??-1));
 }
-export function frequencyAssociations(posts:Post[],start:string,end:string,now=new Date()){
- const accounts=[...new Map(posts.map(p=>[JSON.stringify([p.platform,p.account]),{platform:p.platform,account:p.account}])).values()];
+export function frequencyAssociations(posts:Post[],start:string,end:string,now=new Date(),config?:Config){
+ const accounts=[...new Map(posts.flatMap(p=>config?participatingAccounts(p,config).map(a=>({platform:p.platform,account:a.name})):[{platform:p.platform,account:p.account}]).map(a=>[JSON.stringify([a.platform,a.account]),a])).values()];
  return accounts.map(account=>{
   const pairs=monthKeys(start,end).flatMap(month=>{const last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);if(start>month+'-01'||end<last||!monthCoverage(month,start,end,now).full)return [];
-   const rows=posts.filter(p=>p.account===account.account&&p.platform===account.platform&&p.date.startsWith(month)),stats=summarisePosts(rows),bases=[...new Set(rows.map(p=>interactionReading(p).basis))];
+   const rows=posts.filter(p=>(config?accountAttributionOrRecorded(p,account.account,config):p.account===account.account)&&p.platform===account.platform&&p.date.startsWith(month)),stats=summarisePosts(rows),bases=[...new Set(rows.map(p=>interactionReading(p).basis))];
    return stats.posts&&stats.measured===stats.posts&&bases.length===1&&rows.every(p=>interactionDefinition(p).comparable)?[{month,posts:stats.posts,average:stats.average!,basis:bases[0]}]:[];
   });
   // Do not pool months recorded using different interaction definitions.
@@ -77,7 +79,7 @@ export function accountComparisons(data:Dataset,filters:AnalyticalFilters,curren
  const periodEligible=validDate(filters.start)&&validDate(filters.end)&&filters.start<=filters.end?benchmarkPeriod(filters.start,filters.end).eligible:false;
  const accounts=[...data.config.accounts,...current.map(p=>({name:p.account,platform:p.platform,brand:p.brand})),...previous.map(p=>({name:p.account,platform:p.platform,brand:p.brand}))];
  return [...new Map(accounts.filter(a=>['Facebook','Instagram'].includes(a.platform)&&(!filters.platform||a.platform===filters.platform)&&(!filters.account||a.name===filters.account)&&(!filters.brand||a.brand===filters.brand)).map(a=>[a.platform+'|'+a.name,a])).values()].map(a=>{
- const now=current.filter(p=>p.account===a.name&&p.platform===a.platform),before=previous.filter(p=>p.account===a.name&&p.platform===a.platform),c=summarisePosts(now),p=summarisePosts(before);
+ const now=current.filter(p=>accountAttributionOrRecorded(p,a.name,data.config)&&p.platform===a.platform),before=previous.filter(p=>accountAttributionOrRecorded(p,a.name,data.config)&&p.platform===a.platform),c=summarisePosts(now),p=summarisePosts(before);
  const comparable=periodEligible&&compatibleInteractions(now,before).eligible,difference=comparable?c.total!-p.total!:null;
  return {...a,current:c,previous:p,difference,percent:difference!==null&&p.total!>0?difference/p.total!*100:null,attention:!c.posts&&p.posts?'No current-period posts recorded — review':c.posts&&!c.measured?'Missing measurements':c.measured<c.posts?'Incomplete coverage':difference!==null&&difference<0?'Recorded decline — review':'No measured decline established'};
  });

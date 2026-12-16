@@ -20,6 +20,31 @@ export function postBrandAttribution(post:Post,brand:string,config:Config):'dire
  if(publishingBrand(post,config)===brand)return 'direct';
  return post.is_collaboration_post&&(post.collaborating_account_ids===undefined&&linkedBrandNames(post,config).includes(brand)||participatingAccounts(post,config).some(a=>a.brand===brand&&postAccountAttribution(post,a.id,config)==='linked'))?'linked':null;
 }
+/** Every brand a post counts for in insights: the publishing brand plus each
+ * linked collaboration brand (16 Dec 2026 decision: collaborations count in
+ * full for both brands). Organisation-wide totals still count the post once
+ * because they iterate publications, not brand attributions. */
+export function postBrands(post:Post,config:Config):string[]{
+ const candidates=[...new Set([publishingBrand(post,config),...config.brands])];
+ return candidates.filter(brand=>postBrandAttribution(post,brand,config)!==null);
+}
+/** Insight-scope match: platform plus brand/account attribution, so a
+ * collaboration counts for the linked brand and, where the participating
+ * account is recorded, for that account too. Brand-only legacy links count
+ * at brand level only. Unconfigured account names fall back to the recorded
+ * account so historical records keep matching their own filter. */
+export function matchesInsightScope(post:Post,config:Config,filters:{brand?:string;account?:string;platform?:string}):boolean{
+ if(filters.platform&&post.platform!==filters.platform)return false;
+ if(filters.account){
+  const account=collaborationAccounts(config).find(a=>a.name===filters.account||a.id===filters.account);
+  if(account){if(filters.brand&&account.brand!==filters.brand)return false;if(!postAccountAttribution(post,filters.account,config))return false;}
+  else if(post.account!==filters.account)return false;
+ }
+ return !filters.brand||postBrandAttribution(post,filters.brand,config)!==null;
+}
+export function accountAttributionOrRecorded(post:Post,account:string,config:Config):boolean{
+ return collaborationAccounts(config).some(a=>a.name===account||a.id===account)?postAccountAttribution(post,account,config)!==null:post.account===account;
+}
 export function linkedBrandScope(data:Dataset,filters:Filters):Post[]{
  return filters.brand||filters.account?publicationAnalyticsPosts(data.posts).filter(p=>(filters.account?postAccountAttribution(p,filters.account,data.config)==='linked':postBrandAttribution(p,filters.brand!,data.config)==='linked')&&locationMatches(p.location,filters.location)&&(!filters.platform||p.platform===filters.platform)&&matchesPostVisibility(p,data.config,filters)&&(!filters.start||p.date>=filters.start)&&(!filters.end||p.date<=filters.end)):[];
 }
