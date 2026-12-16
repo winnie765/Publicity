@@ -8,7 +8,7 @@ const features=await load('lib/workspace-features.ts');
 const {workspaceFeatures,workspaceRoutes,sidebarFeatureIds,settingsFeatureIds,primaryPageRoutes}=features;
 assert.equal(new Set(sidebarFeatureIds).size,sidebarFeatureIds.length);
 assert.equal(new Set(sidebarFeatureIds.map(id=>workspaceFeatures[id].href)).size,sidebarFeatureIds.length);
-assert(sidebarFeatureIds.includes('guide'));assert(!settingsFeatureIds.includes('guide'));
+assert(!sidebarFeatureIds.includes('guide'));assert(!settingsFeatureIds.includes('guide'));assert(!('guide' in workspaceFeatures));assert(!workspaceRoutes['/workspace/user-guide']);
 assert(!sidebarFeatureIds.includes('reportArchive'));assert.equal(primaryPageRoutes[16],'/workspace/posts');
 for(const f of Object.values(workspaceFeatures)){assert(f.purpose);assert(fs.existsSync('app'+f.href+'/page.tsx'),f.href);assert(workspaceRoutes[f.href]);}
 assert.deepEqual(workspaceRoutes['/workspace/admin'],workspaceRoutes['/workspace/import']);
@@ -18,7 +18,7 @@ const render=(Component,props)=>renderToStaticMarkup(React.createElement(Compone
 const nav=render(Navigation,{page:19,platform:'Overview'});
 assert(!nav.includes('Outreach Evaluation'));assert(!nav.includes('/workspace/outreach'));assert(!workspaceRoutes['/workspace/outreach']);assert(!fs.readFileSync('app/portal.tsx','utf8').includes('Outreach source comparison'));assert(fs.readFileSync('app/workspace/outreach/page.tsx','utf8').includes("redirect('/workspace/analytics')"));
 assert(!nav.includes('Insight Engine'));assert(!nav.includes('/workspace/insights'));assert(!workspaceRoutes['/workspace/insights']);assert(!fs.readFileSync('app/portal.tsx','utf8').includes('How the insight engine works'));assert(fs.readFileSync('app/workspace/insights/page.tsx','utf8').includes("redirect('/workspace/analytics')"));
-assert(nav.includes('User Guide'));assert.equal((nav.match(/href="\/workspace\/analyst"/g)||[]).length,1);
+assert(!nav.includes('User Guide'));assert.equal((nav.match(/href="\/workspace\/analyst"/g)||[]).length,1);
 assert.equal((nav.match(/href="\/workspace\/reports"/g)||[]).length,1);
 const m=await load('lib/post-measurements.ts'),entry=await load('lib/social-post-workflow.ts'),analytics=await load('lib/analytical-dashboards.ts'),model=await load('app/model.ts'),{overview,recordedMetric}=await load('app/analytics-overview.ts'),{reportStats}=await load('lib/monthly-report.ts'),{observed}=await load('app/top-hits.ts');
 assert.equal(entry.metricReading,m.metricReading);assert.equal(analytics.interactionReading,m.interactionReading);assert.equal(analytics.rateReading,m.rateReading);
@@ -39,4 +39,4 @@ assert(comparison.includes('Facebook vs Instagram Comparison'));assert(!comparis
 const analyst=fs.readFileSync('app/social-analyst.tsx','utf8');assert(!analyst.includes('<Trend'));assert(!analyst.includes('<Kpi'));assert(analyst.includes('Key Findings & Recommended Actions'));assert(analyst.includes('Suggested Experiments & Follow-Up'));
 const recordSource=fs.readFileSync('app/record-manager.tsx','utf8');assert(recordSource.includes('AddToWorkvivo key={workvivoPost.id}'));assert(recordSource.includes("body.action==='associateWorkvivo'?'/api/data':'/api/records'"));
 const portal=fs.readFileSync('app/portal.tsx','utf8');assert(portal.includes('<DataManagement data={data}'));assert(fs.readFileSync('app/data-management.tsx','utf8').includes('Manage Social Media Posts'));assert(portal.includes("router.push('/workspace/posts?new=1'"));
-console.log('PASS: unique primary destinations, Settings-only guide, preserved aliases/routes, shared measurement function identity and cross-page totals, zero/missing coverage, concise Executive/Analyst, comparison table retained and canonical post shortcuts.');
+console.log('PASS: unique primary destinations, User Guide removed, preserved aliases/routes, shared measurement function identity and cross-page totals, zero/missing coverage, concise Executive/Analyst, comparison table retained and canonical post shortcuts.');

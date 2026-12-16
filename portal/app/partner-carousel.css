@@ -9,7 +9,7 @@
 .ps-logo-carousel[data-loop=false] .ps-logo-track{justify-content:center}
 .ps-logo-sequence{display:flex;align-items:center;gap:var(--logo-gap);flex:none}
 .ps-logo-item{width:var(--logo-width);height:96px;display:flex;align-items:center;justify-content:center;flex:none;background:transparent}
-.ps-logo-item img{display:block;width:auto;height:auto;max-width:100%;max-height:76px;object-fit:contain;user-select:none}
+.ps-logo-item img{display:block;width:auto;height:auto;max-width:100%;max-height:76px;object-fit:contain;user-select:none;mix-blend-mode:multiply}
 @media(max-width:800px){.ps-logo-carousel{--logo-gap:32px;--logo-width:144px}.ps-logo-item{height:82px}.ps-logo-item img{max-height:64px}}
 @media(max-width:480px){.ps-logo-carousel{--logo-gap:24px;--logo-width:128px}.ps-logo-item{height:72px}.ps-logo-item img{max-height:56px}}
 @media(prefers-reduced-motion:reduce){.ps-logo-viewport{scroll-behavior:auto}}

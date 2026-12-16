@@ -68,7 +68,7 @@ try{
  for(const width of [1440,768,390]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});await evaluate("document.querySelector('#partners').scrollIntoView({block:'center'})");await pause(300);
   assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,'No page overflow '+width);assert((await evaluate("document.querySelector('#partners').getBoundingClientRect().height"))<260,'Compact section height '+width);
-  assert(await evaluate("[...document.querySelectorAll('.ps-logo-item img')].every(img=>getComputedStyle(img).objectFit==='contain'&&img.getBoundingClientRect().height<=77)"));
+  assert(await evaluate("[...document.querySelectorAll('.ps-logo-item img')].every(img=>getComputedStyle(img).objectFit==='contain'&&getComputedStyle(img).mixBlendMode==='multiply'&&img.getBoundingClientRect().height<=77)"));
   await shot('carousel-'+width);
  }
  const touchBox=await evaluate("(()=>{const r=document.querySelector('.ps-logo-viewport').getBoundingClientRect();return {x:r.x+200,y:r.y+30}})()");position=await evaluate("document.querySelector('.ps-logo-viewport').scrollLeft");await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touchBox]});for(let i=1;i<=10;i++){await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:touchBox.x-i*14,y:touchBox.y}]});await pause(25);}await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause(200);assert(Math.abs(await evaluate("document.querySelector('.ps-logo-viewport').scrollLeft")-position)>20,'Touch scroll moves logos');

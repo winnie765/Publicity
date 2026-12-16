@@ -38,7 +38,6 @@
     "audit:public-accounts": "node scripts/audit-public-account-status.mjs",
     "test:public-account-connection": "node scripts/test-public-account-connection.mjs && node scripts/test-public-account-workflow.mjs",
     "test:account-profiles": "node scripts/test-account-profiles.mjs",
-    "test:user-guide": "node scripts/test-user-guide.mjs",
     "test:audit": "node scripts/test-audit-suite.mjs",
     "test:analytics": "node scripts/test-analytics-decisions.mjs",
     "test:content-intelligence": "node scripts/test-content-intelligence.mjs",
