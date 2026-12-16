@@ -58,12 +58,18 @@ const common={data,onOpen(){},initialFilters:base,loading:false};
 for(const view of ['executive','posts','patterns','audience','quality','summary']){
  const html=renderToStaticMarkup(React.createElement(Dashboard,{...common,initialView:view}));
  assert(html.includes('Social Media Analytics'));assert.equal((html.match(/aria-label="Dashboard filters"/g)||[]).length,1);assert(!html.includes('NaN'));
- if(view==='executive')for(const text of ['Average Interactions Per Post','Recorded Views','Latest Followers / Measurement Date','2026-11-30','What the Platform Figures Show'])assert(html.includes(text),text);
+ if(view==='executive'){for(const text of ['Average Interactions Per Post','Recorded Views','2026-11-30'])assert(html.includes(text),text);assert(!html.includes('What the Platform Figures Show'),'Below-the-fold analysis cards lazy-render after charts');}
  if(view==='patterns')assert(html.includes('Interactions by Brand'));
  if(view==='audience')for(const text of ['total followers','Monthly Change (%)','Followers Gained or Lost'])assert(html.includes(text),text);
  if(view==='summary')assert(html.includes('Brand Detail Analysis'));
 }
 const navigation=renderToStaticMarkup(React.createElement(Navigation,{page:11,platform:'Facebook'}));assert(navigation.includes('Social Media Analytics'));assert(!navigation.includes('/analytics/facebook'));assert(!navigation.includes('/analytics/instagram'));
+const {computeAnalyticsAggregates}=await load('lib/analytics-aggregates.ts');
+const aggregates=computeAnalyticsAggregates(data),defaultScope=a.analyticalScope(data,u.resolvedAnalyticalFilters(data,u.unfilteredAnalyticalSelection(),'2026-12-09'));
+assert.deepEqual(aggregates.stats,a.summarisePosts(defaultScope.selected),'Server aggregates match browser-computed stats');
+assert.deepEqual(aggregates.trend,a.analyticalTrend(defaultScope.selected,aggregates.start,aggregates.end),'Server monthly totals match browser trend');
+for(const row of aggregates.platformRows)assert.deepEqual(row,{platform:row.platform,...a.summarisePosts(defaultScope.selected.filter(p=>p.platform===row.platform))},'Server platform totals match browser');
+assert(aggregates.brandRows.length>=3&&aggregates.followerMonthly.length===3,'Brand and follower monthly totals pre-computed');
 assert.equal(JSON.stringify(data),snapshot,'Source posts and follower records remain unchanged');
 assert(fs.readFileSync('app/portal.tsx','utf8').includes('page===11&&<AnalyticalDashboards'));
 assert(!fs.readFileSync('app/portal.tsx','utf8').includes("import('./social-media-analytics')"));
