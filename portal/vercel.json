@@ -20,7 +20,7 @@
   "crons": [
     {
       "path": "/api/industry-trends/refresh",
-      "schedule": "17 0 * * *"
+      "schedule": "0 0 * * *"
     }
   ],
   "regions": [
