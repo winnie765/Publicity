@@ -22,5 +22,8 @@
       "path": "/api/industry-trends/refresh",
       "schedule": "17 0 * * *"
     }
+  ],
+  "regions": [
+    "sin1"
   ]
 }
