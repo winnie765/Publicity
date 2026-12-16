@@ -21,22 +21,22 @@ Excluded integrations: the AIC/NCSS/IMDA candidate endpoints checked did not sup
 
 ## Background refresh setup (required after deployment)
 
-The Vercel plan is unknown. Vercel Hobby allows daily cron only; a six-hour Vercel schedule would risk deployment rejection. The repository therefore supplies:
+The operating schedule is a daily refresh at 8:00am Singapore time (decision recorded 16 December 2026). The Vercel plan is unknown; Vercel Hobby allows daily cron only, which this schedule fits. The repository supplies:
 
-- GitHub Actions `.github/workflows/industry-trends.yml`: target every six hours, `17 */6 * * *` UTC, approximately 02:17, 08:17, 14:17 and 20:17 Singapore time.
-- `portal/vercel.json`: daily fallback, `17 0 * * *` UTC, approximately 08:17 Singapore time. Both call the same endpoint and respect its cache and lock.
+- `portal/vercel.json`: daily cron, `0 0 * * *` UTC = 08:00 Singapore time. This is the scheduler in use.
+- GitHub Actions `.github/workflows/industry-trends.yml`: an every-six-hours alternative (`17 */6 * * *` UTC) retained in the repository but not in use; the workflow is disabled in the GitHub Actions settings. If it is ever re-enabled it needs the repository secrets in step 3 below, otherwise each run fails. Both call the same endpoint and respect its cache and lock.
 
 1. Generate a random secret of at least 32 characters. Do not use the workspace password. In Vercel project Settings > Environment Variables add `CRON_SECRET` for Production. Keep existing database, Supabase and Gemini settings intact.
 2. Deploy this code and the new environment setting to Production. Local edits do not update the live website. No secrets have been configured by this implementation.
-3. In the connected GitHub repository, Settings > Secrets and variables > Actions, add repository secrets:
+3. Not required for the daily schedule. Only if the six-hour GitHub workflow is ever re-enabled, add repository secrets in Settings > Secrets and variables > Actions:
    - `INDUSTRY_TRENDS_URL`: the canonical HTTPS production URL ending `/api/industry-trends/refresh`, with no query or trailing slash. Use the production domain, not a preview deployment or redirecting alias.
    - `INDUSTRY_TRENDS_CRON_SECRET`: exactly the same value as Vercel `CRON_SECRET`.
-4. Enable GitHub Actions. The workflow must exist on the default branch for scheduled runs. Open Actions > Refresh industry sources > Run workflow to verify once.
-5. Open Industry Trends > Background refresh and source status. Verify a real Last scheduled run appears. A configured secret alone does not prove a scheduler is running. Check GitHub Actions/Vercel logs if it remains absent or overdue.
+4. Keep the GitHub workflow disabled while the daily Vercel schedule is in use. (If re-enabling it later, the workflow must exist on the default branch for scheduled runs; verify once via Actions > Refresh industry sources > Run workflow.)
+5. Open Industry Trends > Background refresh and source status. Verify a real Last scheduled run appears after the first 8:00am Singapore run. A configured secret alone does not prove a scheduler is running. Check Vercel cron logs if it remains absent or overdue.
 
 No new publisher API keys are needed for these feeds. Existing Gemini credentials are needed only for requested AI opportunities. Scheduled collection never invokes Gemini. Vercel deployment protection may block the external scheduler; an administrator must configure permitted automated access if protection is enabled. Do not expose storage or database credentials to GitHub.
 
-GitHub schedules are best-effort and may be delayed; inactivity can disable schedules on public repositories. Vercel Hobby's daily schedule is also not an exact-time guarantee. Six-hour refresh is a target, not a real-time SLA. If Pro is later confirmed, an administrator can instead set the Vercel schedule to `17 */6 * * *` and disable the GitHub workflow. Avoid two unnecessary primary schedulers.
+Vercel Hobby's daily schedule is not an exact-time guarantee; the 8:00am Singapore run may start a little late. Daily refresh is a target, not a real-time SLA. If more frequent refresh is ever wanted, an administrator can re-enable the GitHub workflow (best-effort timing; inactivity can disable schedules on public repositories) or, if Pro is confirmed, change the Vercel schedule. Avoid two unnecessary primary schedulers.
 
 Official references: [Vercel cron limits](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing), [cron security and deployment](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs), [GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [Google Trends API](https://developers.google.com/search/apis/trends), [CNA RSS terms](https://www.channelnewsasia.com/rss/rssterms).
 
