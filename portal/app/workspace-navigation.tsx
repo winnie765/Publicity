@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect} from 'react';
-import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,Globe,Database,Settings,Trash2,MessagesSquare,Library,BookOpen} from 'lucide-react';
+import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,Globe,Database,Settings,Trash2,MessagesSquare,Library} from 'lucide-react';
 import './workspace-navigation.css';
 import {workspaceFeatures as features,type FeatureId} from '../lib/workspace-features';
 import {workspaceData,workspaceDataScope} from './workspace-data-client';
@@ -37,6 +37,5 @@ export default function WorkspaceNavigation({page,trash=false,postsOnly=false,on
   {item('imports',Database,page===8)}
   {item('configuration',Settings,page===9)}
   {item('trash', Trash2,page===16&&trash)}
-  {item('guide',BookOpen,page===17)}
  </nav>;
 }

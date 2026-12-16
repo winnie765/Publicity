@@ -10,7 +10,7 @@ export async function accountRequestAllowed(request:Request,account:WorkspaceAcc
  if(path==='/workspace/admin/security')return false;
  if(path.startsWith('/api/staff-accounts')||path.startsWith('/api/authorised-users')||path.startsWith('/workspace/settings'))return !write;
  if(path.startsWith('/workspace')){
-  if(path==='/workspace'||path==='/workspace/user-guide')return true;
+  if(path==='/workspace')return true;
   if(/\/(analytics|top-hits|followers|workvivo|compare|outreach)(\/|$)/.test(path))return has('analytics');
   if(/\/(posts|records|trash)(\/|$)/.test(path))return has('posts');
   if(/\/(analyst|dashboard-builder|insights)(\/|$)/.test(path))return has('ai');

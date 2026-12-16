@@ -19,7 +19,6 @@ export const workspaceFeatures={
  imports:{label:'Data Management',href:'/workspace/import',page:8,accent:'green',purpose:'Workbook review, imports, exports and dataset operations'},
  configuration:{label:'Configuration',href:'/workspace/settings',page:9,accent:'green',purpose:'Shared master data'},
  trash:{label:'Trash & Recycling Bin',href:'/workspace/trash',page:16,accent:'green',purpose:'Recover retained records or confirm permanent deletion'},
- guide:{label:'User Guide',href:'/workspace/user-guide',page:17,accent:'green',purpose:'How to use the product; in the sidebar under Administration'},
  records:{label:'Records & Trash',href:'/workspace/records',page:16,accent:'teal',purpose:'Compatible generic record/archive maintenance'}
 } as const;
 export type FeatureId=keyof typeof workspaceFeatures;
@@ -27,7 +26,7 @@ export type FeatureId=keyof typeof workspaceFeatures;
     are teal, the trash view is Administration green). */
 export function pageAccent(page:number,postsOnly=false,trash=false):SectionAccent{
  if(page===16)return postsOnly?'teal':trash?'green':'teal';
- const byPage:Record<number,SectionAccent>={0:'green',2:'blue',5:'plum',8:'green',9:'green',10:'teal',11:'blue',12:'terracotta',15:'green',17:'green',18:'blue',19:'amber'};
+ const byPage:Record<number,SectionAccent>={0:'green',2:'blue',5:'plum',8:'green',9:'green',10:'teal',11:'blue',12:'terracotta',15:'green',18:'blue',19:'amber'};
  return byPage[page]??'green';
 }
 export type WorkspaceRoute={initialPage:number;initialReportsArchive?:boolean;initialRecordsTrash?:boolean;initialPostsOnly?:boolean};
@@ -35,8 +34,8 @@ export const workspaceRoutes:Record<string,WorkspaceRoute>=Object.fromEntries(Ob
 // Old URLs remain valid. They are aliases, not additional sidebar tools.
 for(const [alias,id] of Object.entries({'/workspace/admin':'imports','/workspace/publishing':'publicSite'} as const))workspaceRoutes[alias]=workspaceRoutes[workspaceFeatures[id].href];
 export const settingsFeatureIds:FeatureId[]=[];
-export const sidebarFeatureIds:FeatureId[]=['executive','posts','analytics','hits','workvivo','followers','trends','analyst','reports','publicSite','imports','configuration','trash','guide'];
+export const sidebarFeatureIds:FeatureId[]=['executive','posts','analytics','hits','workvivo','followers','trends','analyst','reports','publicSite','imports','configuration','trash'];
 export const primaryPageRoutes:Record<number,string>=Object.fromEntries(sidebarFeatureIds.filter(id=>id!=='trash').map(id=>[workspaceFeatures[id].page,workspaceFeatures[id].href]));
-primaryPageRoutes[16]=workspaceFeatures.posts.href;primaryPageRoutes[17]=workspaceFeatures.guide.href;
+primaryPageRoutes[16]=workspaceFeatures.posts.href;
 
 export function workspacePageName(page:number,postsOnly=false,trash=false){if(page===16)return postsOnly?workspaceFeatures.posts.label:trash?workspaceFeatures.trash.label:workspaceFeatures.records.label;if(page===12)return 'Monthly Report Generator';if(page===8)return 'Data Management';return Object.values(workspaceFeatures).find(f=>f.page===page)?.label||'Workspace';}
