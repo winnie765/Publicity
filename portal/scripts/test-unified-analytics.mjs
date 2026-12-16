@@ -53,7 +53,7 @@ for(const platform of ['Facebook','Instagram']){
 }
 const participants=collaborationAccounts(config),owner=posts[0],brand=internalBrandOptions(owner,config).find(b=>b.name==='SEEN');
 const collaboration={...owner,is_collaboration_post:true,linked_brand_ids:[brand.id],collaborating_account_ids:[participants.find(x=>x.name==='Facebook SEEN').id]};
-const shared={...data,posts:[collaboration]};assert.equal(a.analyticalScope(shared,base).selected.length,1);assert.equal(a.analyticalScope(shared,{...base,account:'Facebook SEEN'}).selected.length,0);assert.equal(linkedBrandScope(shared,{...base,account:'Facebook SEEN'}).length,1);
+const shared={...data,posts:[collaboration]};assert.equal(a.analyticalScope(shared,base).selected.length,1);assert.equal(a.analyticalScope(shared,{...base,account:'Facebook SEEN'}).selected.length,1,'collaboration counts for participating account');assert.equal(a.analyticalScope(shared,{...base,brand:'SEEN'}).selected.length,1,'collaboration counts for linked brand');assert.equal(linkedBrandScope(shared,{...base,account:'Facebook SEEN'}).length,1);
 const common={data,onOpen(){},initialFilters:base,loading:false};
 for(const view of ['executive','posts','patterns','audience','quality','summary']){
  const html=renderToStaticMarkup(React.createElement(Dashboard,{...common,initialView:view}));

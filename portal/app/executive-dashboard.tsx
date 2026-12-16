@@ -34,7 +34,7 @@ export default function ExecutiveDashboard({data,posts,start,end,filters={},init
  <p className="method-note">{interactionDefinitionText}</p>
  <Section title="Platform Summary" sub="Which platform contributes recorded activity?"><div className="platform-performance-grid">{view.platforms.map(p=><PlatformPerformanceCard key={p.platform} platform={p.platform} stats={p.stats} reported={p.reported} metric={p.metric} href={features.analytics.href+'?'+new URLSearchParams({...selectedFilters,platform:p.platform}).toString()}/>)}</div></Section>
  <ExecutivePerformanceIntelligence comparisonMode={mode} initialAnalysis={intelligence} data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/>
- <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison mode={mode} filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
+ <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison config={data.config} mode={mode} filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
  <Section title="Explore the Detail"><div className="dashboard-quick-actions">{(['analytics','followers','analyst'] as const).map(id=><Link className="button" key={id} href={features[id].href}>{features[id].label} <ArrowRight size={14}/></Link>)}</div></Section>
  </div>;
 }

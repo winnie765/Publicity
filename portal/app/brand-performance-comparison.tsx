@@ -9,7 +9,7 @@ type Comparison=ReturnType<typeof brandComparison>;
 const actions=(basis:string)=>basis.split(' + ').map(key=>key==='likes'?'Likes / reactions':key.charAt(0).toUpperCase()+key.slice(1)).join(' + ');
 export default function BrandPerformanceComparison({result,detailHref,previousLabel='Previous period'}:{result:Comparison;detailHref?:string;previousLabel?:string}){
  const platforms=result.platforms.filter(p=>p.groups.length>0);
- return <Section title="Brand Performance Comparison" sub="Source posts keep their original publishing brand and account. Totals describe recorded activity; averages use posts with measurements. Compare performance only within the eligible format groups below.">
+ return <Section title="Brand Performance Comparison" sub="Collaboration posts count in full for every linked brand, so brand totals can sum to more than the organisation total. Averages use posts with measurements. Compare performance only within the eligible format groups below.">
   {platforms.map(p=><section className="brand-platform-comparison" key={p.platform} aria-label={p.platform+' brand performance'}><h3>{p.platform}</h3><div className="brand-summary-grid">
    {p.groups.map(b=><article className="brand-summary-card" key={b.name} data-brand={b.name}><h4>{b.name}</h4><dl>
     <div><dt>Published posts</dt><dd>{number(b.posts)}</dd></div><div><dt>Measured posts</dt><dd>{number(b.measured)}</dd></div>

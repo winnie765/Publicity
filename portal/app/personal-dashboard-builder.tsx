@@ -1,4 +1,5 @@
 'use client';
+import {matchesInsightScope} from '../lib/internal-brand-links';
 import {useEffect,useMemo,useState} from 'react';
 import {Save,RotateCcw,ArrowUp,ArrowDown} from 'lucide-react';
 import type {Dataset,Post} from './model';
@@ -16,7 +17,7 @@ const labels:Record<DashboardWidget,string>={overview:'Performance Overview',tre
 export default function DashboardBuilder({data,onOpen}:{data:Dataset;onOpen:(post:Post)=>void}){
  const [layout,setLayout]=useState(defaultDashboardLayout),[message,setMessage]=useState('');
  useEffect(()=>{try{const saved=localStorage.getItem(dashboardLayoutKey);if(saved){const parsed=parseDashboardLayout(JSON.parse(saved));if(parsed)setLayout(parsed);else setMessage('Your saved layout could not be opened. The default layout is shown.');}}catch{setMessage('Browser preferences are unavailable. You can still build and preview a dashboard.');}},[]);
- const posts=useMemo(()=>data.posts.filter(post=>post.status!=='draft'&&['Facebook','Instagram'].includes(post.platform)&&(layout.brand==='All brands'||post.brand===layout.brand)&&(layout.platform==='All platforms'||post.platform===layout.platform)),[data.posts,layout.brand,layout.platform]);
+ const posts=useMemo(()=>data.posts.filter(post=>post.status!=='draft'&&['Facebook','Instagram'].includes(post.platform)&&(layout.brand==='All brands'||matchesInsightScope(post,data.config,{brand:layout.brand}))&&(layout.platform==='All platforms'||post.platform===layout.platform)),[data.posts,layout.brand,layout.platform]);
  const measured=posts.filter(observed),total=measured.reduce((value,post)=>value+(contentMetricValue(post,'engagement')??0),0),formats=groups(measured,'type'),trend=useMemo(()=>monthlyEngagement(posts),[posts]);
  const patch=(value:Partial<typeof layout>)=>{setLayout(current=>({...current,...value}));setMessage('Unsaved layout changes.');};
  const move=(key:DashboardWidget,direction:number)=>{const widgets=[...layout.widgets],index=widgets.indexOf(key),next=index+direction;if(next<0||next>=widgets.length)return;[widgets[index],widgets[next]]=[widgets[next],widgets[index]];patch({widgets});};
