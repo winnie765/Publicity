@@ -3,12 +3,11 @@ import {matchedPeerStatistics,matchedMetricPeerKey,recordedMetricAge,measurement
 import {engagement,type Dataset,type Post} from '../app/model';
 import {observed} from '../app/top-hits';
 import {locationMatches} from './post-locations';
-import type {EvidencePack,Filters,StrategyInsight} from './intelligence/types';
+import type {EvidencePack,StrategyInsight} from './intelligence/types';
 
 export type ContentMetric='engagement'|'views'|'reach'|'shares';
 export type PostBenchmark={metric:ContentMetric;current:number|null;average:number|null;ratio:number|null;difference:number|null;sample:number;basis:string};
 export type PostAssessment={id:string;title:string;platform:string;account:string;brand:string;theme:string;type:string;date:string;classification:'High Performing'|'Below Average'|'Typical Range'|'Insufficient Evidence';lowVisibility:boolean;benchmarks:PostBenchmark[];traits:string[];briefing:StrategyInsight};
-export type ContentRanking={name:string;platform:string;posts:number;measured:number;averageEngagement:number|null;averageReach:number|null;averageViews:number|null;rank:number|null};
 export const contentMetricValue=(post:Post,key:ContentMetric):number|null=>{
  if(post.status==='draft')return null;
  if(key==='engagement'){const value=observed(post)?engagement(post):null;return value!==null&&Number.isFinite(value)&&value>=0?value:null;}
@@ -40,14 +39,3 @@ export function postAssessor(posts:Post[]){
 }
 export function assessPost(posts:Post[],post:Post){return postAssessor(posts)(post)}
 export function postEvidence(assessment:PostAssessment):EvidencePack{return {version:'post-performance-v1',scope:'post-performance',filters:{platform:assessment.platform,account:assessment.account},facts:[{id:'P000',label:'Recorded performance',text:(assessment.benchmarks.some(metric=>metric.current!==null)?'1':'0')+' published posts with recorded performance metrics in this post assessment.'},{id:'P001',label:assessment.platform+' calculated post comparison',text:JSON.stringify({reference:'Selected post',classification:assessment.classification,benchmarks:assessment.benchmarks})},{id:'P002',label:'Verified content metadata',text:JSON.stringify(assessment.traits)},{id:'P003',label:'Interpretation limits',text:'No caption analysis, image-quality assessment, call-to-action review or causal attribution evidence is supplied. Never claim those features were observed. High performing means at least one and a half times the engagement baseline; below average means less than three quarters. A minimum of three measured peers is required.'}],limitations:[measurementAgeLimitation,'The target post is excluded from each matched publication-month baseline. Sparse, missing and zero baselines do not support relative performance claims.','Views and reach are different metrics. Reach is available here only when a measurement was explicitly recorded.','Possible contributing factors are hypotheses. Titles and unreviewed annotations do not establish themes, visual quality, participant stories or audience preferences.']};}
-export function contentPortfolio(data:Dataset,filters:Filters={}){
- const posts=publicationAnalyticsPosts(data.posts).filter(p=>p.status!=='draft'&&['Facebook','Instagram'].includes(p.platform)&&(!filters.platform||p.platform===filters.platform)&&(!filters.account||p.account===filters.account)&&(!filters.brand||p.brand===filters.brand)&&locationMatches(p.location,filters.location)&&(!filters.start||p.date>=filters.start)&&(!filters.end||p.date<=filters.end));
- const assess=postAssessor(publicationAnalyticsPosts(data.posts)),assessments=posts.map(assess);
- const rank=(dimension:'theme'|'brand'|'type'):ContentRanking[]=>{
-  const groups=new Map<string,Post[]>();for(const post of posts){const name=dimension==='theme'?recordedTheme(post):post[dimension],key=post.platform+'\u0000'+name;if(!name||['Unclassified','Not classified'].includes(name))continue;if(!groups.has(key))groups.set(key,[]);groups.get(key)!.push(post);}
-  const rows=[...groups].map(([key,items])=>{const [platform,name]=key.split('\u0000'),average=(metric:ContentMetric)=>{const values=items.map(p=>contentMetricValue(p,metric)).filter((v):v is number=>v!==null);return values.length?values.reduce((n,v)=>n+v,0)/values.length:null;};return {name,platform,posts:items.length,measured:items.filter(observed).length,averageEngagement:average('engagement'),averageReach:average('reach'),averageViews:average('views'),rank:null as number|null};});
-  for(const platform of ['Facebook','Instagram']){const platformRows=[...groups.values()].flat().filter(p=>p.platform===platform);if(!compatibleInteractions(platformRows,platformRows).eligible)continue;const comparable=rows.filter(row=>row.platform===platform&&row.measured>=3&&compatibleInteractions(groups.get(platform+'\u0000'+row.name)||[],groups.get(platform+'\u0000'+row.name)||[]).eligible).sort((a,b)=>b.averageEngagement!-a.averageEngagement!||a.name.localeCompare(b.name));let rank=0,prior:number|null=null;for(const [index,row] of comparable.entries()){if(row.averageEngagement!==prior)rank=index+1;row.rank=rank;prior=row.averageEngagement;}}
-  return rows.sort((a,b)=>a.platform.localeCompare(b.platform)||(a.rank??Infinity)-(b.rank??Infinity)||a.name.localeCompare(b.name));
- };
- return {posts:assessments,high:assessments.filter(p=>p.classification==='High Performing').sort((a,b)=>b.benchmarks[0].ratio!-a.benchmarks[0].ratio!),low:assessments.filter(p=>p.classification==='Below Average'||p.lowVisibility).sort((a,b)=>(a.benchmarks[0].ratio??Infinity)-(b.benchmarks[0].ratio??Infinity)),themes:rank('theme'),brands:rank('brand'),formats:rank('type')};
-}

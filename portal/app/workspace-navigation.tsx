@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect} from 'react';
-import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,Sparkles,Globe,Database,Settings,Trash2,MessagesSquare,Library,BookOpen} from 'lucide-react';
+import {LayoutDashboard,ChartNoAxesCombined,Flame,Network,Users,FileText,Globe,Database,Settings,Trash2,MessagesSquare,Library,BookOpen} from 'lucide-react';
 import './workspace-navigation.css';
 import {workspaceFeatures as features,type FeatureId} from '../lib/workspace-features';
 import {workspaceData,workspaceDataScope} from './workspace-data-client';
@@ -31,8 +31,6 @@ export default function WorkspaceNavigation({page,trash=false,postsOnly=false,on
   {item('trends',Globe,page===18)}
   <div className="workspace-nav-section workspace-nav-section--amber">AI &amp; Content</div>
   {item('analyst',MessagesSquare,page===19)}
-  {item('content',ChartNoAxesCombined,page===1)}
-  {item('studio',Sparkles,page===14)}
   {item('reports',FileText,page===12)}
   {item('publicSite',Globe,page===15)}
   <div className="workspace-nav-section workspace-nav-section--green">Administration</div>

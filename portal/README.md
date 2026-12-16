@@ -137,11 +137,10 @@ Automation is off by default. Enable monthly automation in the report workspace.
 
 Run node scripts/test-report-routes.mjs to verify calculations, archives against SQLite, report APIs, fallback/schema validation, DOCX structure, HTML escaping, automation defaults and duplicate prevention.
 
-## Workspace assistant and content studio
+## Workspace assistant
 
-The Workspace navigation includes AI Workspace Assistant at `/workspace/assistant`; `/workspace/advisor` remains available. The assistant uses the existing calculated evidence and Gemini provider, resolves this/last month in Asia/Singapore, and can cite fixed KPI snapshots from Reports Archive. Workvivo evidence stays separate from public outreach.
+The AI advisor panel in AI Insights uses the existing calculated evidence and Gemini provider, resolves this/last month in Asia/Singapore, and can cite fixed KPI snapshots from Reports Archive. Workvivo evidence stays separate from public outreach.
 
-AI Content Studio generates editable Facebook, Instagram and Workvivo drafts in English, Simplified Chinese or both. Actions include captions, hashtags, improvement, translation, rewriting, short and long versions. Copy or download drafts for staff review. Gemini credentials remain server-side; `/api/content-writing` requires the Workspace session and same-origin requests and shares the existing AI quota/cache. If Gemini is unavailable, source text remains editable and analytics keep working.
 
 Brand configuration includes GLOW, SEEN and Longevity Courtyard. Each configured brand receives independent Facebook and Instagram accounts and follower selectors; future brands can be added in Configuration. Missing Longevity Courtyard snapshots remain unavailable, not zero. All-account totals require complete account coverage. Existing imported posts and follower histories are not reassigned.
 

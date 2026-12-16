@@ -13,8 +13,7 @@ export async function accountRequestAllowed(request:Request,account:WorkspaceAcc
   if(path==='/workspace'||path==='/workspace/user-guide')return true;
   if(/\/(analytics|top-hits|followers|workvivo|compare|outreach)(\/|$)/.test(path))return has('analytics');
   if(/\/(posts|records|trash)(\/|$)/.test(path))return has('posts');
-  if(/\/(assistant|analyst|dashboard-builder|advisor|insights)(\/|$)/.test(path))return has('ai');
-  if(/\/content(\/|$)/.test(path))return has('analytics');
+  if(/\/(analyst|dashboard-builder|insights)(\/|$)/.test(path))return has('ai');
 
   if(/\/industry-trends(\/|$)/.test(path))return has('industry');
   if(/\/(site-manager|publishing)(\/|$)/.test(path))return has('publicSite');
@@ -45,7 +44,7 @@ export async function accountRequestAllowed(request:Request,account:WorkspaceAcc
  if(/\/api\/(reports|report-management)(\/|$)/.test(path))return has('reports');
  if(/\/api\/(industry-trends|public-post-intelligence)(\/|$)/.test(path))return has('industry');
 
- if(/\/api\/(intelligence|advisor|content-writing|content-studio|content-intelligence|social-analyst|dashboard-intelligence|dashboard-creator)(\/|$)/.test(path))return has('ai');
+ if(/\/api\/(intelligence|advisor|content-writing|content-intelligence|social-analyst|dashboard-intelligence|dashboard-creator)(\/|$)/.test(path))return has('ai');
  if(/\/api\/(post-content|workvivo-interactions|workvivo-metrics)(\/|$)/.test(path))return has('posts');
  return false;
 }
