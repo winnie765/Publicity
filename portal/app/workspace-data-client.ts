@@ -11,7 +11,7 @@ function reusable(url:string){const wanted=scope(url);return [...cache].filter((
 export function workspaceDataReceivedAt(url:string){const at=reusable(url)?.at;return at?new Date(at).toISOString():undefined;}
 /** Memory only: never persist protected records in browser storage. */
 export function workspaceCachedData<T=unknown>(url:string):T|undefined{const entry=reusable(url);return entry&&Date.now()-entry.at<workspaceCachePolicy.stale?entry.value:undefined;}
-export function workspaceDataScope(page:number){return [9,12,14,16,17,18,19].includes(page)?'config':[1,10,11].includes(page)?'followers':[2,15,20].includes(page)?'social':'core';}
+export function workspaceDataScope(page:number){return [9,12,16,17,18,19].includes(page)?'config':[10,11].includes(page)?'followers':[2,15,20].includes(page)?'social':'core';}
 export function invalidateWorkspaceData(){generation++;for(const entry of cache.values())entry.controller?.abort();cache.clear();}
 export function invalidateWorkspaceEvent(event:Event){if(handledChanges.has(event))return;handledChanges.add(event);invalidateWorkspaceData();}
 export function primeWorkspaceData<T>(url:string,value:T){cache.get(url)?.controller?.abort();cache.set(url,{value,at:Date.now()});}

@@ -2,7 +2,7 @@
 
 ## Workspace
 
-**Content Intelligence** (`/workspace/content`) reviews stronger and weaker posts and ranks recorded themes, brands and formats independently within Facebook and Instagram. Every saved post can open **Post Performance Analysis** from its details in the analytics pages or Post Library. Native Workvivo posts use their own peers. An associated Workvivo view has no engagement until internal measurements exist; external metrics are never copied into it.
+The Content Intelligence page was removed on 16 Dec 2026. Every saved post can open **Post Performance Analysis** from its details in the analytics pages or Post Library. Native Workvivo posts use their own peers. An associated Workvivo view has no engagement until internal measurements exist; external metrics are never copied into it.
 
 The comparison engine uses prefix sums over date-sorted peer groups. It excludes the target and later publication dates. Each metric first tries the same account and content type, then the same account, platform/type and platform, in that order. The chosen fallback and sample count are displayed. At least three measured peers are needed. A positive baseline supports a ratio; missing or zero baselines do not.
 

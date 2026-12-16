@@ -14,7 +14,6 @@
     "test:muse-fixes-browser": "node scripts/test-muse-fixes-browser.mjs",
     "test:public-post-delete-browser": "node scripts/test-public-post-delete-browser.mjs",
     "test:public-post-delete": "node scripts/test-public-post-delete.mjs",
-    "test:content-studio-facts": "node scripts/test-content-studio-facts.mjs",
     "test:ai-quality": "node scripts/test-ai-quality.mjs",
     "test:ai-quality-browser": "node scripts/test-ai-quality-browser.mjs",
     "install:ci": "node scripts/install-ci.mjs",

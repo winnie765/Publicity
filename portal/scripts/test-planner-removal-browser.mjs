@@ -32,21 +32,14 @@ try{
  assert.equal(await evaluate("fetch('/workspace/planner').then(r=>r.status)"),404);
  assert.equal(await evaluate("fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'plan',action:'save',record:{id:'blocked'}})}).then(r=>r.status)"),404);
  for(const width of [1440,768,390])await screenshot('dashboard-no-planner',width);
- for(const route of ['/workspace/assistant','/workspace/posts','/workspace/analytics','/workspace/reports','/workspace/publishing']){
+ for(const route of ['/workspace/content','/workspace/assistant','/api/content-studio'])assert.equal(await evaluate('fetch('+JSON.stringify(route)+').then(r=>r.status)'),404,route);
+ for(const route of ['/workspace/posts','/workspace/analytics','/workspace/reports','/workspace/publishing']){
   assert.equal(await evaluate('fetch('+JSON.stringify(route)+').then(r=>r.status)'),200,route);await send('Page.navigate',{url:base+route});await until("document.readyState==='complete'");await pause(800);
   assert(!await evaluate("document.body.innerText.includes('This page could not be opened')"),route);
   assert(!await evaluate("document.body.innerText.includes('Content Planner')"),route);
-  if(route==='/workspace/assistant'){
-   await until("document.querySelector('.cs-brief textarea')");await pause(300);
-   await evaluate("(()=>{const e=document.querySelector('.cs-brief textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'Suggest a proposed GLOW community activity invitation. All details need confirmation.');e.dispatchEvent(new Event('input',{bubbles:true}));})()");
-   await click('Create Draft');await until("document.querySelector('.cs-writing textarea')");
-   assert(await evaluate("document.querySelector('.cs-writing textarea').value.includes('community activity')"));
-   assert(await evaluate("document.body.innerText.includes('Download Draft')&&document.body.innerText.includes('Copy')"));
-   for(const width of [1440,390])await screenshot('ai-studio-independent',width);
-  }
 
  }
  assert.equal((await fetch(base+'/')).status,200);assert.deepEqual(runtimeErrors,[]);
  fs.writeFileSync(path.join(dir,'results.json'),JSON.stringify({passed:true,viewports:[1440,768,390],isolatedDatabase:true,liveGemini:false}));
- console.log('PASS: anonymous/authenticated retired routes 404, retired writes rejected, sidebar clean, AI Studio/posts/analytics/reports/public management render, public website accessible, responsive screenshots. Mock storage; no live Gemini call.');
+ console.log('PASS: anonymous/authenticated retired routes 404, retired writes rejected, sidebar clean, removed Content Intelligence/AI Content Studio routes 404, posts/analytics/reports/public management render, public website accessible, responsive screenshots. Mock storage; no live Gemini call.');
 }catch(error){console.error(output.slice(-2000));throw error;}finally{ws?.close();browser?.kill();server.kill();}

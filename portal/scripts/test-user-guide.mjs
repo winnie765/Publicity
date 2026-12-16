@@ -18,4 +18,4 @@ const {NextRequest}=await import('next/server.js');process.env.WORKSPACE_PASSWOR
 
 assert(guideMatches(guidePages.find(entry=>entry.id==='public-site'),'description optional'));assert(guideMatches(guidePages.find(entry=>entry.id==='configuration'),'inactive stakeholder'));assert(guideMatches(guidePages.find(entry=>entry.id==='public-site'),'Add Brand Page'));assert(!JSON.stringify([...guidePages,...guideActions]).match(/Quarterly Reports?|Quarterly Report Generator|Add Facebook Post|Add Instagram Post|Add Workvivo Post/i));console.log('PASS: reviewed date, required page structure, searchable current workflows and retired terminology checks.');
 
-assert(guidePages.some(p=>p.href==='/workspace/content'&&p.title==='Content Intelligence'),'current Content Intelligence workflow must be documented');
+assert(!guidePages.some(p=>['/workspace/content','/workspace/assistant'].includes(p.href)),'removed Content Intelligence and AI Content Studio must not be documented');assert(guidePages.some(p=>p.href==='/workspace/analyst'&&p.title==='AI Insights'),'AI Insights workflow must remain documented');
