@@ -24,7 +24,7 @@ export function CompactInsightCard({title,label,observation,meaning,action,conte
    <footer>{context&&<div className="compact-insight-context">{context}</div>}<button ref={trigger} type="button" className="compact-insight-open" onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-label={'Open details: '+title}>Open details <ArrowUpRight size={16} aria-hidden="true"/></button><small>Full explanation, evidence and limitations</small></footer>
   </article>
   {open&&createPortal(<dialog ref={dialog} className="compact-insight-dialog" aria-labelledby={titleId} onCancel={event=>{event.preventDefault();close();}} onClose={()=>{setOpen(false);trigger.current?.focus();}} onClick={event=>{if(event.target!==dialog.current)return;const rect=dialog.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}}>
-   <header className="compact-insight-dialog-heading"><h2 id={titleId}>{title}</h2><button type="button" autoFocus onClick={close} aria-label="Close details"><X size={22}/></button></header>
+   <header className="compact-insight-dialog-heading"><div>{label&&<p className="compact-insight-dialog-label">{label}</p>}<h2 id={titleId}>{title}</h2></div><button type="button" autoFocus onClick={close} aria-label="Close details"><X size={22}/></button></header>
    <div className="compact-insight-full">{children}</div>
   </dialog>,document.body)}
  </>;
