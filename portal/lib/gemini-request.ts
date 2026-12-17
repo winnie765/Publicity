@@ -13,7 +13,7 @@ export function reasoningPolicy(model:string,task:'analysis'|'writing'|'dashboar
  const configured=Number(process.env.AI_ANALYSIS_THINKING_BUDGET||0),budget=task==='writing'?0:Number.isInteger(configured)&&(configured===0||configured>=512&&configured<=2048)?configured:0;
  return {thinkingConfig:{thinkingBudget:budget,includeThoughts:false}};
 }
-export const aiCachePolicy=(model:string,task:'analysis'|'writing'|'dashboard')=>JSON.stringify([aiQualityPolicy,reasoningPolicy(model,task),...(task==='analysis'?['plain-insights-v2']:[])]);
+export const aiCachePolicy=(model:string,task:'analysis'|'writing'|'dashboard')=>JSON.stringify([aiQualityPolicy,reasoningPolicy(model,task),...(task==='analysis'?['plain-insights-v3']:[])]);
 export class GeminiServiceError extends Error{constructor(message:string,public category:'configuration'|'rate_limit'|'unavailable',public retryAfterSeconds=60){super(message);}}
 export const aiRetryDelay=(error:unknown)=>error instanceof GeminiServiceError&&error.category==='rate_limit'?error.retryAfterSeconds*1000:15000;
 /** One guarded request, with one free-model fallback on a 404 only. Domain and raw provider errors never reach clients. */
