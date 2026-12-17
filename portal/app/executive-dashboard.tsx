@@ -1,4 +1,5 @@
 'use client';
+import './executive-dashboard-pro.css';
 import LinkedBrandPosts from './linked-brand-posts';
 import ManagementSummary from './management-summary';
 import {managementBriefing,interactionDefinitionText} from '../lib/analytics-presentation';

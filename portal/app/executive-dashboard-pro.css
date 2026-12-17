@@ -1,0 +1,222 @@
+/* Executive Dashboard presentation layer (17 Dec 2026).
+   UI only: layout, spacing, typography, cards, colours, alignment, print.
+   No content, wording, sections, figures or logic are changed here.
+   Every rule is scoped to .executive-presentation so no other page is affected. */
+
+.executive-presentation{
+  --pro-ink:#1e3448;
+  --pro-body:#33475a;
+  --pro-muted:#5a6d7d;
+  --pro-line:#dde5ec;
+  --pro-soft:#edf3f8;
+  --pro-shadow:0 1px 2px rgb(30 52 72 / .04),0 10px 30px rgb(30 52 72 / .05);
+  gap:0;
+  color:var(--pro-body);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- Section rhythm & headings ---------- */
+.executive-presentation .section-heading{margin:34px 0 16px;align-items:flex-end}
+.executive-presentation .section-heading .eyebrow,
+.executive-presentation .epi-heading .eyebrow,
+.executive-presentation .sa-heading .eyebrow{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);
+}
+.executive-presentation .section-heading h2{font-size:26px;font-weight:680;letter-spacing:-.02em;color:var(--pro-ink);margin:6px 0 0}
+.executive-presentation .section-heading p{font-size:13px;line-height:1.6;color:var(--pro-muted);margin-top:6px}
+.executive-presentation .method-note{font-size:12.5px;line-height:1.7;color:var(--pro-muted);margin:12px 2px 0}
+
+/* ---------- Comparison toolbar ---------- */
+.executive-presentation>.epi-control-bar{
+  background:var(--white);border:1px solid var(--pro-line);border-radius:16px;
+  box-shadow:var(--pro-shadow);padding:16px 18px;margin:4px 0 22px;
+}
+.executive-presentation .epi-segmented{border-color:var(--pro-line);border-radius:11px;background:var(--pro-soft);padding:3px;gap:3px}
+.executive-presentation .epi-segmented .button{border-radius:8px;font-weight:600;color:var(--pro-body)}
+.executive-presentation .epi-segmented .button+.button{border-left:0}
+.executive-presentation .epi-segmented .button.primary{background:var(--green);color:#fff;box-shadow:0 2px 8px rgb(31 93 140 / .28)}
+.executive-presentation>.epi-control-bar p[role=status]{font-size:13.5px;line-height:1.65;color:var(--pro-body)}
+
+/* ---------- Major section cards: one consistent frame ---------- */
+.executive-presentation .management-summary,
+.executive-presentation .epi-workspace,
+.executive-presentation .analytics-section,
+.executive-presentation .social-analyst .card,
+.executive-presentation #brand-comparison>.card{
+  background:var(--white);border:1px solid var(--pro-line);border-top:3px solid var(--green);
+  border-radius:18px;box-shadow:var(--pro-shadow);padding:28px;
+}
+.executive-presentation .management-summary{margin:0 0 8px}
+.executive-presentation .epi-workspace{margin:34px 0 0}
+.executive-presentation .analytics-section{margin-top:22px}
+.executive-presentation .card-head h3,
+.executive-presentation .management-summary h2,
+.executive-presentation .epi-heading h2{
+  font-size:24px;font-weight:680;letter-spacing:-.02em;color:var(--pro-ink);
+}
+.executive-presentation .card-head p{font-size:13.5px;line-height:1.65;color:var(--pro-muted)}
+.executive-presentation .management-summary-scope{font-size:13.5px;color:var(--pro-muted)}
+.executive-presentation .management-summary-grid{gap:20px 32px}
+.executive-presentation .management-summary-grid article{
+  border-left:3px solid var(--pro-line);padding-left:18px;
+}
+.executive-presentation .management-summary-grid h3{font-size:15px;font-weight:700;color:var(--green);letter-spacing:.01em}
+.executive-presentation .management-summary-grid p{font-size:15px;line-height:1.75;color:var(--pro-body)}
+.executive-presentation .management-summary small{font-size:12px}
+
+/* ---------- KPI strip (existing figures, presentation only) ---------- */
+.executive-presentation .executive-kpis{gap:16px}
+.executive-presentation-metric{
+  border:1px solid var(--pro-line);border-top:3px solid var(--green);border-radius:16px;
+  box-shadow:var(--pro-shadow);padding:22px 22px 18px;min-height:0;
+}
+.executive-presentation-metric>span{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--pro-muted)}
+.executive-presentation-metric>strong{font-size:36px;font-weight:700;letter-spacing:-.03em;color:var(--pro-ink);margin:12px 0 8px}
+.executive-presentation-metric>small{font-size:12px;line-height:1.6;color:var(--pro-muted)}
+.executive-presentation .dashboard-delta{font-size:13px;font-weight:650;justify-content:flex-start;margin-top:auto;padding-top:14px}
+.executive-presentation .dashboard-delta small{font-size:11px;font-weight:400;color:var(--pro-muted)}
+
+/* ---------- Platform summary ---------- */
+.executive-presentation .platform-performance-grid{gap:16px}
+.executive-presentation .executive-platform-card{
+  border:1px solid var(--pro-line);border-radius:16px;background:var(--white);
+  box-shadow:var(--pro-shadow);padding:24px;
+}
+.executive-presentation .executive-platform-card h3{font-size:20px;font-weight:680;color:var(--pro-ink)}
+.executive-presentation .platform-performance-metrics dd{font-size:30px;font-weight:700;color:var(--pro-ink)}
+.executive-presentation .platform-performance-metrics dt{font-size:12px;color:var(--pro-muted)}
+.executive-presentation .platform-performance-coverage p{font-size:13px;line-height:1.7;color:var(--pro-muted)}
+
+/* ---------- Findings ---------- */
+.executive-presentation .epi-heading p{font-size:14px;color:var(--pro-muted)}
+.executive-presentation .epi-workspace .epi-control-bar{border-bottom:1px solid var(--pro-line);padding-bottom:18px}
+.executive-presentation .epi-period{font-size:13.5px;color:var(--pro-body)}
+.executive-presentation .badge.neutral{
+  background:var(--pro-soft);color:var(--green);border:1px solid var(--pro-line);
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap;
+}
+.executive-presentation .epi-section{margin-top:30px}
+.executive-presentation .epi-section>h3{
+  font-size:19px;font-weight:680;color:var(--pro-ink);
+  padding-bottom:10px;border-bottom:2px solid var(--pro-soft);margin-bottom:18px;
+}
+.executive-presentation .epi-breakdown-head h4{font-size:16.5px;font-weight:680;color:var(--pro-ink)}
+.executive-presentation .epi-count{
+  background:var(--pro-soft);color:var(--green);border-radius:999px;
+  padding:2px 10px;font-size:12px;font-weight:700;
+}
+.executive-presentation .compact-insight-grid{gap:16px}
+.executive-presentation .compact-insight-card{
+  border:1px solid var(--pro-line);border-top:3px solid var(--green);border-radius:16px;
+  box-shadow:var(--pro-shadow);padding:22px;
+}
+.executive-presentation .compact-insight-label{
+  align-self:flex-start;background:var(--pro-soft);color:var(--green);
+  border-radius:999px;padding:4px 11px;font-size:11px;letter-spacing:.05em;
+}
+.executive-presentation .compact-insight-title{font-size:19px;font-weight:680;letter-spacing:-.01em;color:var(--pro-ink)}
+.executive-presentation .compact-insight-sections h4{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
+.executive-presentation .compact-insight-sections p{font-size:14.5px;line-height:1.65;color:var(--pro-body)}
+.executive-presentation .compact-insight-card>footer{
+  display:block;min-width:0;max-width:100%;
+  border-top:1px solid var(--pro-line);padding-top:14px;
+}
+.executive-presentation .compact-insight-context{font-size:12.5px;color:var(--pro-muted);margin:0 0 10px}
+.executive-presentation .compact-insight-open{
+  border:1.5px solid var(--green);border-radius:999px;padding:8px 16px;vertical-align:middle;
+  color:var(--green);font-size:13.5px;font-weight:700;background:var(--white);
+}
+.executive-presentation .compact-insight-open:hover{background:var(--pro-soft)}
+.executive-presentation .compact-insight-card footer>small{display:inline-block;vertical-align:middle;margin-left:12px;font-size:11.5px;color:var(--pro-muted)}
+.executive-presentation .epi-action-card{
+  border:1px solid var(--pro-line);border-top:3px solid var(--green);border-radius:16px;
+  box-shadow:var(--pro-shadow);padding:20px 22px;
+}
+.executive-presentation .epi-action-text{font-size:14.5px;color:var(--pro-body)}
+.executive-presentation .epi-compact-empty{font-size:14px;color:var(--pro-muted)}
+.executive-presentation .epi-key-note{font-size:12.5px;color:var(--pro-muted)}
+
+/* ---------- AI Insights section: integrated, clearly labelled ---------- */
+.executive-presentation #ai-insights{margin-top:34px;scroll-margin-top:24px}
+.executive-presentation .sa-heading{margin:0 0 20px}
+.executive-presentation .sa-heading h2{font-size:26px;font-weight:680;letter-spacing:-.02em;color:var(--pro-ink);margin:6px 0}
+.executive-presentation .social-analyst .card{margin-bottom:18px}
+.executive-presentation .social-analyst h3{color:var(--pro-ink)}
+.executive-presentation .social-analyst p,
+.executive-presentation .social-analyst li{font-size:14.5px;line-height:1.75;color:var(--pro-body)}
+.executive-presentation .sa-recommendation{
+  border:1px solid var(--pro-line);border-radius:16px;background:var(--white);
+  box-shadow:var(--pro-shadow);padding:24px;
+}
+.executive-presentation .button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:650}
+.executive-presentation .button{border-radius:11px}
+
+/* ---------- Brand comparison ---------- */
+.executive-presentation #brand-comparison{margin-top:34px;scroll-margin-top:24px}
+.executive-presentation .brand-platform-comparison>h3{font-size:20px;font-weight:680;color:var(--pro-ink)}
+.executive-presentation .brand-platform-comparison .brand-summary-card{
+  border:1px solid var(--pro-line);border-left:4px solid var(--green);border-radius:16px;
+  box-shadow:var(--pro-shadow);padding:22px;background:var(--white);
+}
+.executive-presentation .brand-platform-comparison .brand-summary-card h4{font-size:19px;font-weight:680;color:var(--pro-ink)}
+.executive-presentation .brand-platform-comparison .brand-summary-card dd{
+  font-size:26px;font-weight:700;color:var(--pro-ink);text-align:left;
+}
+.executive-presentation .brand-platform-comparison .brand-summary-card dt{font-size:12px;color:var(--pro-muted)}
+.executive-presentation .brand-platform-comparison .brand-summary-card p{font-size:13px;line-height:1.7;color:var(--pro-body)}
+.executive-presentation table{font-variant-numeric:tabular-nums}
+.executive-presentation th{font-size:12px;letter-spacing:.03em;color:var(--pro-muted)}
+.executive-presentation td{font-size:13.5px;color:var(--pro-body)}
+
+/* ---------- Quick actions ---------- */
+.executive-presentation .dashboard-quick-actions{gap:12px;padding:4px 0 8px}
+.executive-presentation .dashboard-quick-actions .button{
+  border:1.5px solid var(--pro-line);background:var(--white);color:var(--green);
+  font-weight:650;padding:12px 18px;border-radius:12px;
+}
+
+/* ---------- Narrow widths / 150% zoom ---------- */
+@media(max-width:1100px){
+  .executive-presentation .management-summary,
+  .executive-presentation .epi-workspace,
+  .executive-presentation .analytics-section,
+  .executive-presentation .social-analyst .card,
+  .executive-presentation #brand-comparison>.card{padding:22px}
+  .executive-presentation-metric>strong{font-size:31px}
+}
+@media(max-width:650px){
+  .executive-presentation .management-summary,
+  .executive-presentation .epi-workspace,
+  .executive-presentation .analytics-section,
+  .executive-presentation .social-analyst .card,
+  .executive-presentation #brand-comparison>.card{padding:18px;border-radius:14px}
+  .executive-presentation .section-heading h2,
+  .executive-presentation .sa-heading h2{font-size:22px}
+  .executive-presentation .card-head h3,
+  .executive-presentation .management-summary h2,
+  .executive-presentation .epi-heading h2{font-size:21px}
+  .executive-presentation .management-summary-grid{grid-template-columns:minmax(0,1fr)}
+  .executive-presentation .compact-insight-card{padding:18px}
+}
+
+/* ---------- Print / PDF for presentation ----------
+   Note: the existing Print Summary button still prints only the
+   Management Summary (management-summary.css); that behaviour is unchanged. */
+@media print{
+  .executive-presentation .epi-segmented,
+  .executive-presentation .dashboard-quick-actions,
+  .executive-presentation .management-summary-actions,
+  .executive-presentation .compact-insight-open,
+  .executive-presentation .section-heading .button,
+  .executive-presentation .sa-actions{display:none!important}
+  .executive-presentation .management-summary,
+  .executive-presentation .epi-workspace,
+  .executive-presentation .analytics-section,
+  .executive-presentation .social-analyst .card,
+  .executive-presentation .compact-insight-card,
+  .executive-presentation .executive-presentation-metric,
+  .executive-presentation .brand-summary-card{
+    box-shadow:none;break-inside:avoid;
+  }
+}
