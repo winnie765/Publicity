@@ -29,7 +29,7 @@ export default function WorkspaceNavigation({page,trash=false,postsOnly=false,on
   {item('workvivo',Network,page===5)}
   {item('followers',Users,page===10)}
   {item('trends',Globe,page===18)}
-  <div className="workspace-nav-section workspace-nav-section--amber">AI &amp; Content</div>
+  <div className="workspace-nav-section workspace-nav-section--amber">Reports &amp; Site</div>
   {item('reports',FileText,page===12)}
   {item('publicSite',Globe,page===15)}
   <div className="workspace-nav-section workspace-nav-section--green">Administration</div>
