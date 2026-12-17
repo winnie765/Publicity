@@ -8,7 +8,6 @@ import {publicMediaUrls} from './public-media-urls';
 import {validImageDimensions,type ImageDimensions} from './image-dimensions';
 import {validateSocialDisplayLayout,validateSocialBrandOrder,socialPublicBrandOrder} from './social-display-layout';
 import {publicAccountBindings,resolvedPublicSocialLinks,validatePublicAccountRefs} from './public-account-links';
-import {publicPostPerformance} from './public-post-performance';
 import {publicContentShowcases} from './public-content-showcases';
 import type {BrandPageFields} from './brand-pages';
 import {authoredBrandPage} from './brand-pages';
@@ -118,8 +117,8 @@ export async function publicPortalData(store:Storage,today=new Date().toLocaleDa
  const stories=[...legacy,...direct,...eventStories].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(b.featuredContent)-Number(a.featuredContent)||a.sortOrder-b.sortOrder||b.date.localeCompare(a.date));
  const sourcePostIds=new Map(publications.filter(p=>p.postId).map(p=>[p.id,p.postId]));
  const publicIds=new Set(stories.filter(story=>['Facebook','Instagram'].includes(story.platform)).map(story=>sourcePostIds.get(story.id)||(story.id.startsWith('post-')?story.id.slice(5):'')));
- const publicPosts=data.posts.filter(post=>publicIds.has(post.id)&&['Facebook','Instagram'].includes(post.platform)&&post.status!=='draft'&&post.date<=today),performanceFor=publicPostPerformance(publicPosts),publicPostById=new Map(publicPosts.map(post=>[post.id,post]));
- const publicStories=stories.map(story=>{const post=publicPostById.get(sourcePostIds.get(story.id)||(story.id.startsWith('post-')?story.id.slice(5):''));return post?{...story,performance:performanceFor(post)}:story;});
+ const publicPosts=data.posts.filter(post=>publicIds.has(post.id)&&['Facebook','Instagram'].includes(post.platform)&&post.status!=='draft'&&post.date<=today),publicPostById=new Map(publicPosts.map(post=>[post.id,post]));
+ const publicStories=stories.map(story=>{const post=publicPostById.get(sourcePostIds.get(story.id)||(story.id.startsWith('post-')?story.id.slice(5):''));return post?{...story,postDate:post.date}:story;});
  const latest=impacts.filter(i=>i.published&&i.date<=today).sort((a,b)=>b.date.localeCompare(a.date))[0];
  const publicSocialAccounts=resolvedPublicSocialLinks(home||defaultPublicHome,data.config);
  const publicHome={...defaultPublicHome,translations:publicTranslations(home?.translations,includeScheduled),featuredPostIds:home?.featuredPostIds,showcasesEnabled:home?.showcasesEnabled!==false,showcaseTitle:home?.showcaseTitle??defaultPublicHome.showcaseTitle,showcaseDescription:home?.showcaseDescription??'',heroVisible:home?.heroVisible!==false,heroSlides:home?.heroSlides===undefined?undefined:validateGallery(home.heroSlides),values:validateManagedValues(home?.values)?.map(value=>({...value,translations:publicTranslations(value.translations,includeScheduled)})),socialAccounts:publicSocialAccounts,socialLayout:validateSocialDisplayLayout(home?.socialLayout),socialPublicBrandOrder:socialPublicBrandOrder(home||defaultPublicHome,data.config).filter(brand=>publicSocialAccounts.some(a=>a.brand===brand)),additionalValues:validateAdditionalValues(home?.additionalValues).map(value=>({...value,translations:publicTranslations(value.translations,includeScheduled)})),...Object.fromEntries(publicHomeFields.map(key=>[key,typeof home?.[key]==='string'?home[key]:defaultPublicHome[key]])),pageCopy:Object.fromEntries(Object.entries(validatePageCopy(home?.pageCopy)).map(([key,copy])=>[key,{...copy,translations:publicTranslations(copy.translations,includeScheduled)}])) as ReturnType<typeof validatePageCopy>,heroImageUrl:databaseImageSource(home?.heroImageUrl||'')};
