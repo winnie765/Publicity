@@ -221,3 +221,11 @@
     box-shadow:none;break-inside:avoid;
   }
 }
+
+/* Executive report header (HQ / management presentation) */
+.executive-presentation .executive-report-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:26px 28px;margin-bottom:22px;border:1px solid var(--pro-border,#d9e2dc);border-top:3px solid var(--green,#1f5d8c);border-radius:18px;background:var(--pro-surface,#fff);box-shadow:0 10px 30px rgba(20,50,40,.07)}
+.executive-presentation .executive-report-header h2{font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--pro-ink);margin:6px 0 0}
+.executive-presentation .executive-report-header p{font-size:13.5px;color:var(--pro-muted);margin-top:6px}
+.executive-presentation .executive-report-controls{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.executive-presentation .management-summary-actions .button{background:none;border:0;box-shadow:none;padding:4px 2px;font-size:12.5px;color:var(--pro-muted);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.executive-presentation .executive-report-header{padding:20px}.executive-presentation .executive-report-header h2{font-size:24px}.executive-presentation .executive-report-controls{align-items:flex-start}}
