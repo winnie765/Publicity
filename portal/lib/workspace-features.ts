@@ -1,5 +1,5 @@
 /** Section accent per destination (six-accent colour system, 2026-12-09).
-    green Administration/brand, blue Analytics, amber AI & Content,
+    green Administration/brand, blue Analytics, amber Reports & Site,
     teal Followers & Social Media Posts, terracotta Reports, plum
     Workvivo & community. Used for the sidebar active-row tint and the
     page accent class on <main>; labels and routes are unchanged. */

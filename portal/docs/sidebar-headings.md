@@ -2,7 +2,7 @@
 
 Reviewed 10 December 2026.
 
-Private Workspace, Analytics, AI & Content and Administration now share one heading rule in `app/workspace-navigation.css`: 14px, weight 700, 1.5 line height and 0.04em letter spacing. The rule uses the existing primary-blue theme value, including its readable Dark-mode variant. No new blue shade is introduced. The theme's legacy variable name is `--green`, but workspace-blue.css already defines it as blue.
+Private Workspace, Analytics, Reports & Site and Administration now share one heading rule in `app/workspace-navigation.css`: 14px, weight 700, 1.5 line height and 0.04em letter spacing. The rule uses the existing primary-blue theme value, including its readable Dark-mode variant. No new blue shade is introduced. The theme's legacy variable name is `--green`, but workspace-blue.css already defines it as blue.
 
 One grouped selector covers `.workspace-label` and `.workspace-nav-section`, so future navigation categories inherit the same styling. Old category-specific heading colours were removed. Section spacing is consistently 8px above and 4px below; the Private Workspace label aligns with the other heading text without adding a navigation icon.
 

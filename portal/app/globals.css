@@ -4,7 +4,7 @@
    brand token. Chart and status accents retain their meanings. Six accents, one per
    section, so every page reads in its own colour at a glance:
    green (--accent-green-bg) for Administration / brand, blue
-   (--accent-blue) for Analytics, amber (--accent-amber) for AI & Content,
+   (--accent-blue) for Analytics, amber (--accent-amber) for Reports & Site,
    teal (--accent-teal) for Followers & Social Media Posts, terracotta
    (--accent-terracotta) for Reports, plum (--accent-plum) for Workvivo &
    community. Rose (--accent-rose-text on --accent-rose-bg) is for
@@ -124,7 +124,7 @@ section.filters{display:block;padding:24px}.filters-top-row{display:flex;align-i
    .page-accent--<accent> class on <main> (set in portal.tsx from
    lib/workspace-features.ts), so every page benefits without per-page
    rules. Section map: green Administration/brand, blue Analytics,
-   amber AI & Content, teal Followers & Social Media Posts, terracotta
+   amber Reports & Site, teal Followers & Social Media Posts, terracotta
    Reports, plum Workvivo & community. */
 /* Badge variants: tinted background + strong text per category. */
 .badge.blue{color:var(--accent-blue);background:var(--accent-blue-bg)}
@@ -135,7 +135,7 @@ section.filters{display:block;padding:24px}.filters-top-row{display:flex;align-i
 .badge.rose{color:var(--accent-rose-text);background:var(--accent-rose-bg)}
 /* Tinted secondary buttons, used consistently by context: blue for
    analytics and View Public Site, teal for post actions, plum for
-   Workvivo actions, amber for AI & Content actions, terracotta for
+   Workvivo actions, amber for Reports & Site actions, terracotta for
    report actions. Primary actions stay filled green. */
 .button.tint-blue{background:var(--accent-blue-bg);border-color:#c3d6e6;color:var(--accent-blue)}
 .button.tint-blue:hover{background:color-mix(in srgb,var(--accent-blue) 14%,#fff)}
