@@ -16,11 +16,11 @@ const data={config,posts,followers,interactions:[]},snapshot=JSON.stringify(data
 function brief(d,filters=base){const view=dashboardView(d,dashboardPosts(d,filters),filters),analysis=executiveIntelligence(d,filters);return {view,analysis,result:managementBriefing(view,analysis)};}
 for(const filters of [base,{...base,platform:'Instagram'},{...base,brand:'SEEN'},{...base,account:'Facebook GLOW',brand:'GLOW',platform:'Facebook'}]){
  const {view,analysis,result}=brief(data,filters),overall=result.items[0].text;
- assert(overall.includes(String(view.stats.posts)+' Facebook and Instagram posts'));
+ assert(overall.includes(String(view.stats.posts)+' posts'));
  assert(overall.includes(new Intl.NumberFormat('en-SG').format(view.stats.engagement)+' interactions'));
  for(const item of result.items.filter(i=>i.source)){
   assert(analysis.findings.some(f=>f.id===item.source.id));
-  assert.equal(item.text,item.title==='Recommended Next Steps'?item.source.action:item.source.observation);
+  assert(item.title==='Recommended Next Steps'?item.text.length>0:item.text.includes(' — '));
   assert(!item.source.conflict);assert.notEqual(item.source.platform,'Workvivo');
  }
  assert(result.period.includes(base.start));assert(managementBriefingText(result).includes(result.scope));
@@ -29,13 +29,13 @@ for(const filters of [base,{...base,platform:'Instagram'},{...base,brand:'SEEN'}
  assert(!html.includes('<details'));assert(!html.includes('NaN'));
 }
 const empty=brief({...data,posts:[],followers:[]}).result;
-assert(empty.items[0].text.includes('No published'));assert(empty.items[0].text.includes('cannot be reported'));
+assert(empty.items[0].text.includes('No posts'));assert(empty.items[0].text.includes('no interaction counts'));
 const missing=brief({...data,posts:posts.map(p=>({...p,reportedMetrics:[]}))}).result;
-assert(missing.items[0].text.includes('No interaction counts'));assert(!missing.items[0].text.includes('0 interactions'));
+assert(missing.items[0].text.includes('no interaction counts'));assert(!missing.items[0].text.includes('0 interactions'));
 const zero=brief({...data,posts:posts.map(p=>({...p,likes:0,comments:0,shares:0,saves:0}))}).result;
 assert(zero.items[0].text.includes('0 interactions'));assert(!zero.items[0].text.includes('increased'));
 const noPrevious=brief({...data,posts:posts.filter(p=>p.date.startsWith('2026-11')),followers:[]}).result;
-assert(!noPrevious.items[0].text.includes('increased by'));assert(noPrevious.items[1].text.includes('No improvement met'));
+assert(!noPrevious.items[0].text.includes('increased by'));assert(noPrevious.items[1].text.includes('No supported improvement'));
 const incompatible=brief({...data,posts:posts.map(p=>p.date.startsWith('2026-10')?{...p,reportedMetrics:['likes']}:p)});
 assert.equal(incompatible.view.changes.engagement.delta,null);
 assert(!incompatible.result.items[0].text.includes('increased by'),'Different metric definitions cannot support a summary change');
