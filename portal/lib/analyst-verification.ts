@@ -29,8 +29,12 @@ export function verifyAnalystOutput(response:AIResponse,analysis:AnalystAnalysis
  if(!Array.isArray(response.report?.insights))return {policy:analystVerificationPolicy,accepted,rejected:[{evidenceId:'',reason:'Malformed AI response'}]};
  for(const item of response.report.insights){
   if(!item||!Array.isArray(item.evidenceIds)){rejected.push({evidenceId:'',reason:'Malformed evidence references'});continue;}
-  const id=item.evidenceIds?.[0]||'',candidate=analysis.candidates.find(c=>c.factId===id);
-  let reason=item.evidenceIds?.length!==1||!candidate?'Invalid evidence reference':seen.has(id)?'Repeated recommendation':null;
+  // Normalise citations only: duplicates and a SUMMARY companion citation do not
+  // change which single candidate an insight is tied to. Two candidate citations,
+  // SUMMARY alone, or an unknown identifier still fail below.
+  const cited=[...new Set(item.evidenceIds)].filter(id=>id!=='SUMMARY');
+  const id=cited[0]||'',candidate=analysis.candidates.find(c=>c.factId===id);
+  let reason=cited.length!==1||!candidate?'Invalid evidence reference':seen.has(id)?'Repeated recommendation':null;
   if(candidate&&!reason){const ids=[...candidate.examples.map(p=>p.id),...candidate.baselinePostIds];if(ids.some(id=>!(analysis.sourcePostIds||[]).includes(id)))reason='A cited source post no longer exists in the calculated scope';}
   if(candidate&&!reason){const proof=candidate.proof;if(!proof||!proof.eligible||proof.issues.length)reason='Source-level comparison checks did not pass';else if(candidate.kind!=='measurement'){
    const all=[...proof.current,...proof.comparison],baseline=proof.comparison.length?proof.comparison.reduce((n,p)=>n+(p.value??0),0)/proof.comparison.length:null;

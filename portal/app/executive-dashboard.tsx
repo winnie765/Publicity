@@ -14,6 +14,7 @@ import type {Filters} from '../lib/intelligence/types';
 import {comparisonMode,type PeriodMode} from '../lib/benchmark-period';
 import {dashboardView,change} from './dashboard-intelligence';
 import {Section,number} from './analytics-ui';
+import SocialAnalyst from './social-analyst';
 import {workspaceFeatures as features} from '../lib/workspace-features';
 type Props={initialComparison?:PeriodMode;decisionSupport?:React.ReactNode;data:Dataset;posts:Post[];start:string;end:string;onOpen:(p:Post)=>void;onNavigate:(page:number)=>void;aiSummary?:React.ReactNode;filters?:Filters;revision?:string;enabled?:boolean;onQuickAction?:(kind:'posts'|'followers'|'interactions',platform?:string)=>void};
 function Delta({value,label}:{value:ReturnType<typeof change>;label:string}){const Icon=value.delta===null||value.delta===0?Minus:value.delta>0?ArrowUpRight:ArrowDownRight;return <div className={'dashboard-delta '+(value.delta===null||value.delta===0?'neutral':value.delta>0?'up':'down')}><Icon size={14}/><span>{value.delta===null?'Comparison unavailable':(value.delta>0?'+':'')+number(value.delta)+(value.percentage===null?' · no positive baseline': ' ('+(value.percentage>0?'+':'')+number(value.percentage)+'%)')}<small>{label}</small></span></div>}
@@ -33,8 +34,8 @@ export default function ExecutiveDashboard({data,posts,start,end,filters={},init
  
  <p className="method-note">{interactionDefinitionText}</p>
  <Section title="Platform Summary" sub="Which platform contributes recorded activity?"><div className="platform-performance-grid">{view.platforms.map(p=><PlatformPerformanceCard key={p.platform} platform={p.platform} stats={p.stats} reported={p.reported} metric={p.metric} href={features.analytics.href+'?'+new URLSearchParams({...selectedFilters,platform:p.platform}).toString()}/>)}</div></Section>
- <ExecutivePerformanceIntelligence comparisonMode={mode} initialAnalysis={intelligence} data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/>
+ <ExecutivePerformanceIntelligence comparisonMode={mode} initialAnalysis={intelligence} data={data} filters={{...selectedFilters,start:view.start,end:view.end}}/><div id="ai-insights"><SocialAnalyst embedded/></div>
  <div id="brand-comparison" className="dashboard-metric-notes"><ExecutiveBrandComparison config={data.config} mode={mode} filters={selectedFilters} posts={view.selected} prior={view.prior} start={view.start} end={view.end} previousLabel={view.previous.label}/></div>
- <Section title="Explore the Detail"><div className="dashboard-quick-actions">{(['analytics','followers','analyst'] as const).map(id=><Link className="button" key={id} href={features[id].href}>{features[id].label} <ArrowRight size={14}/></Link>)}</div></Section>
+ <Section title="Explore the Detail"><div className="dashboard-quick-actions">{(['analytics','followers'] as const).map(id=><Link className="button" key={id} href={features[id].href}>{features[id].label} <ArrowRight size={14}/></Link>)}<a className="button" href="#ai-insights">AI Insights <ArrowRight size={14}/></a></div></Section>
  </div>;
 }

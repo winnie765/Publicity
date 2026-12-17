@@ -23,7 +23,7 @@ try{
  await input('password',env.WORKSPACE_PASSWORD);await evaluate('document.querySelector("form").requestSubmit()');await until("location.pathname==='/workspace'");await until("fetch('/api/session').then(r=>r.json()).then(d=>d.authenticated===true)");await send('Page.reload');await until("fetch('/api/session').then(r=>r.json()).then(d=>d.authenticated===true)");assert.equal(await evaluate("document.querySelector('input[autocomplete=one-time-code]')!==null"),false);
  if(aiReview){
   for(const route of ['/workspace/content','/workspace/assistant','/api/content-studio'])assert.equal(await evaluate('fetch('+JSON.stringify(route)+').then(r=>r.status)'),404,route);
-  await send('Page.navigate',{url:base+'/workspace/analyst'});await until("document.body.textContent.includes('AI Insights')");await pause(700);
+  await send('Page.navigate',{url:base+'/workspace'});await until("document.body.textContent.includes('AI Insights')");await pause(700);
   assert(!await evaluate("document.body.textContent.includes('AI Content Studio')||document.body.textContent.includes('Content Intelligence')"));
   for(const width of [1440,768,390]){await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width===390});await pause(400);assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(dir,'ai-insights-'+width+'.png'),Buffer.from(shot.data,'base64'));}
   console.log('PASS AI browser: production login/permissions, removed Content Intelligence/AI Content Studio routes 404, AI Insights renders, desktop/tablet/mobile no overflow. No live model calls.');
