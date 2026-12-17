@@ -29,18 +29,19 @@ export function managementBriefing(view:ReturnType<typeof dashboardView>,analysi
  const achievement=findings.find(f=>f.kind!=='quality'&&f.category==='improved');
  const attention=findings.find(f=>f.kind==='quality')||findings.find(f=>f.category==='declined');
  const next=attention||achievement;
- let overall=stats.posts?`${number(stats.posts)} Facebook and Instagram posts were published. `:'No published Facebook or Instagram posts match this selection. ';
- overall+=stats.measured?`${number(stats.engagement)} interactions were recorded across ${number(stats.measured)} posts with measurements. The average was ${number(stats.average!)} interactions per post with recorded measurements.`:'No interaction counts are available, so an interaction total or average cannot be reported.';
+ let overall=stats.posts?`${number(stats.posts)} posts`:'No posts in this selection';
+ overall+=stats.measured?` · ${number(stats.engagement)} interactions (${number(stats.measured)} measured) · avg ${number(stats.average!)}/post`:' · no interaction counts recorded';
  const movement=view.changes.engagement;
- if(movement.delta!==null)overall+=` Recorded interactions ${movement.delta>0?'increased by':movement.delta<0?'decreased by':'were unchanged at'} ${number(Math.abs(movement.delta===0?stats.engagement:movement.delta))}${movement.delta===0?'':' compared with the previous comparable period'}.`;
+ if(movement.delta!==null)overall+=movement.delta===0?' · unchanged vs previous period':` · interactions ${movement.delta>0?'+':'−'}${number(Math.abs(movement.delta))} vs previous period`;
+ overall+='.';
  return {period:view.previous.summary+' | '+view.start+' to '+view.end+'; comparison '+view.previous.start+' to '+view.previous.end,scope:[analysis?.filters.platform||'Facebook and Instagram',analysis?.filters.brand,analysis?.filters.account,analysis?.filters.location].filter(Boolean).join(' / '),items:[
   {title:'Overall Performance',text:overall},
-  {title:'Main Achievements',text:achievement?keyFindingPresentation(achievement).result:'No improvement met the existing fair-comparison checks for this selection. This is not evidence that performance was poor.',source:achievement},
-  {title:'Areas for Improvement',text:attention?keyFindingPresentation(attention).result:stats.posts===0?'Add or select published records before drawing conclusions.':'No supported decline or missing-interaction finding was identified. Review the Data Quality section for other incomplete fields.',source:attention},
-  {title:'Recommended Next Steps',text:next?keyFindingPresentation(next).action||plainInsightText(next.action):stats.measured?'Review the strongest source posts within each platform. Use a fair comparison before deciding which content to repeat.':'Record available interaction counts from the original platforms. Leave figures blank when they are unknown.',source:next},
+  {title:'Main Achievements',text:achievement?keyFindingPresentation(achievement).title+' — '+keyFindingPresentation(achievement).short:'No supported improvement found.',source:achievement},
+  {title:'Areas for Improvement',text:attention?keyFindingPresentation(attention).title+' — '+keyFindingPresentation(attention).short:stats.posts===0?'Add or select published records first.':'No supported decline found.',source:attention},
+  {title:'Recommended Next Steps',text:next?keyFindingPresentation(next).action||plainInsightText(next.action):stats.measured?'Review strongest posts per platform before repeating content.':'Record interaction counts; leave unknown figures blank.',source:next},
  ]};
 }
-export function managementBriefingText(briefing:ManagementBriefing){return ['Tzu Chi Community Care','Management Summary',briefing.period,briefing.scope,...briefing.items.flatMap(item=>[item.title,item.text]),'Calculated from saved records. Observed differences do not prove their causes.'].join('\n\n');}
+export function managementBriefingText(briefing:ManagementBriefing){return ['Tzu Chi Community Care','Management Summary',briefing.period,briefing.scope,...briefing.items.flatMap(item=>[item.title,item.text]),'Calculated from saved records. Differences do not prove causes.'].join('\n\n');}
 
 /** Uses already calculated monthly values; no follower calculation is repeated. */
 export function followerMonthExplanation(selection:string,month:string|undefined,total:number|null|undefined,change:number|null|undefined,percentage:number|null|undefined){

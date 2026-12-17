@@ -118,6 +118,7 @@
 .executive-presentation .compact-insight-title{font-size:19px;font-weight:680;letter-spacing:-.01em;color:var(--pro-ink)}
 .executive-presentation .compact-insight-sections h4{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
 .executive-presentation .compact-insight-sections p{font-size:14.5px;line-height:1.65;color:var(--pro-body)}
+.executive-presentation .compact-insight-observation{font-size:16px;font-weight:600;line-height:1.45;color:var(--pro-ink);margin:6px 0 2px}
 .executive-presentation .compact-insight-card>footer{
   display:block;min-width:0;max-width:100%;
   border-top:1px solid var(--pro-line);padding-top:14px;
