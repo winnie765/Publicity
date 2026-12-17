@@ -69,7 +69,6 @@ const FacebookFollowersPanel=dynamic(()=>import('./facebook-followers-panel'),{l
 const MonthlyReportGenerator=dynamic(()=>import('./monthly-report-generator'),{loading:()=> <WorkspacePending/>});
 const IndustryTrends=dynamic(()=>import('./industry-trends'),{loading:()=> <WorkspacePending/>});
 const PostContentIntelligence=dynamic(()=>import('./post-content-intelligence'),{loading:()=> <p role="status">Opening post analysis...</p>});
-const Analyst=dynamic(()=>import('./social-analyst'),{loading:()=> <WorkspacePending/>});
 const navRoutes=primaryPageRoutes;
 const fmt=(n:number)=>new Intl.NumberFormat('en-SG',{maximumFractionDigits:0}).format(n);
 const compact=(n:number)=>new Intl.NumberFormat('en-SG',{notation:'compact',maximumFractionDigits:1}).format(n);
@@ -134,7 +133,6 @@ export default function Portal({initialPage=0,initialReportsArchive=false,initia
  {!loading&&page===2&&<AnalyticsDecisionSupport data={data} scope="top-hits" filters={aiFilters} revision={aiRevision} enabled={!loading}/>}
 
  {page===0&&!loading&&<ExecutiveDashboard data={data} posts={ps} start={start} end={end} onOpen={setDetail} filters={aiFilters} revision={aiRevision} enabled={!loading} onQuickAction={(kind,platform)=>{if(kind==='followers'){setDashboardFollowerForm(true);setKind('followers');setEditor({id:crypto.randomUUID(),date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'}),account:followerAccounts(data)[0]?.name||'Facebook SEEN',followers:0});}else{setDashboardFollowerForm(false);newRecord(kind,platform||'Facebook')}}} onNavigate={page=>router.push(navRoutes[page])}/>}
- {page===19&&<Analyst/>}
  {page===18&&<IndustryTrends/>}
  {page===12&&<MonthlyReportGenerator initialArchive={initialReportsArchive}/>}
  {page===16&&<RecordManager key={initialPostsOnly?'posts':initialRecordsTrash?'trash':'records'} postsOnly={initialPostsOnly} initialTrash={initialRecordsTrash} data={data} onChange={()=>refresh(false,true)}/>}
