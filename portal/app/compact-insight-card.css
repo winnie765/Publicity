@@ -14,12 +14,26 @@
 .compact-insight-open{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--green,#28598c);font:inherit;font-size:13px;font-weight:700;padding:6px 0;cursor:pointer;text-align:left}
 .compact-insight-card footer>small{display:block;font-size:11px;line-height:1.5;color:var(--muted,#526176)}
 .compact-insight-open:focus-visible,.compact-insight-dialog button:focus-visible{outline:3px solid var(--green,#28598c);outline-offset:4px}
-.compact-insight-dialog{width:min(880px,calc(100% - 32px));max-height:85dvh;box-sizing:border-box;border:1px solid var(--line,#dce3eb);border-radius:18px;padding:0;color:var(--dark,#20354b);background:var(--white,#fff);overflow:auto;box-shadow:0 20px 70px #102c4c33}
+.compact-insight-dialog{display:flex;flex-direction:column;width:min(780px,calc(100% - 32px));max-height:88dvh;box-sizing:border-box;border:1px solid var(--line,#dce3eb);border-radius:18px;padding:0;color:var(--dark,#20354b);background:var(--white,#fff);overflow:hidden;box-shadow:0 20px 70px #102c4c33}
 .compact-insight-dialog::backdrop{background:#102c4c88}
-.compact-insight-dialog-heading{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:18px 22px;background:var(--white,#fff);border-bottom:1px solid var(--line,#dce3eb)}
-.compact-insight-dialog-heading h2{font-size:19px;line-height:1.4;margin:0;overflow-wrap:anywhere}
-.compact-insight-dialog-heading button{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border:1px solid var(--line,#dce3eb);border-radius:10px;background:var(--white,#fff);color:var(--green,#28598c);cursor:pointer}
-.compact-insight-full{padding:22px;line-height:1.65;overflow-wrap:anywhere}
-.compact-insight-full :is(.epi-key-card,.epi-breakdown-card){margin:0;box-shadow:none}
-@media(max-width:600px){.compact-insight-card{padding:18px}.compact-insight-full{padding:16px}}
+.compact-insight-dialog-heading{flex:none;display:flex;align-items:flex-start;gap:16px;justify-content:space-between;padding:20px 28px 16px;background:var(--white,#fff);border-bottom:3px solid var(--green,#28598c)}
+.compact-insight-dialog-label{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green,#28598c)}
+.compact-insight-dialog-heading h2{font-size:23px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.compact-insight-dialog-heading button{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border:1px solid var(--line,#dce3eb);border-radius:10px;background:var(--white,#fff);color:var(--green,#28598c);cursor:pointer}
+.compact-insight-full{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0;font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+/* The full content card fills the dialog: no inset card-within-card. */
+.compact-insight-full>article{margin:0;padding:8px 28px 28px;border:0;border-radius:0;background:transparent;box-shadow:none}
+/* Title and label already appear once in the dialog header. */
+.compact-insight-full>article>.badge,.compact-insight-full>article>h3,.compact-insight-full .epi-key-scope,.compact-insight-full .epi-scope,.compact-insight-full .epi-key-card>h4,.compact-insight-full .epi-breakdown-card>h5,.compact-insight-full .ai-insight-heading,.compact-insight-full .briefing-insight-title,.compact-insight-full .follower-evidence-card>header,.compact-insight-full .follower-impact-card>header{display:none}
+.compact-insight-full :is(h4,h5){font-size:16px;line-height:1.45;color:var(--green,#28598c)}
+.compact-insight-full p{font-size:16px}
+/* Cards that force their own frame with !important lose it inside the dialog;
+   their inner sections keep side padding aligned with the header. */
+.compact-insight-full>article.strategic-insight-card{padding:4px 0 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.compact-insight-full .ai-strategy-step{font-size:16px}
+.compact-insight-full .ai-strategy-step h4{font-size:14px}
+.compact-insight-full .finding-explanation>div{margin:16px 0}
+.compact-insight-full .finding-explanation h5{font-size:16px;margin:0 0 6px}
+.compact-insight-full .finding-explanation p{font-size:16px}
+@media(max-width:600px){.compact-insight-card{padding:18px}.compact-insight-dialog{width:calc(100% - 20px);max-height:92dvh}.compact-insight-dialog-heading{padding:16px 18px 12px}.compact-insight-dialog-heading h2{font-size:20px}.compact-insight-full>article{padding:4px 18px 22px}}
 @media print{.compact-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compact-insight-card{break-inside:avoid}.compact-insight-dialog{position:static;max-height:none;overflow:visible;width:100%;box-shadow:none}.compact-insight-dialog-heading button{display:none}}
