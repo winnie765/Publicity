@@ -23,7 +23,7 @@
 .public-site .ps-post-grid .ps-card-copy>.ps-link:hover{text-decoration:underline}
 .public-site .ps-post-grid .ps-content-card:not(:has(.ps-card-image)){border-top:3px solid #6085a5;height:auto;align-self:start}
 .public-site .ps-post-grid .ps-card-copy :is(a,summary):focus-visible{outline:3px solid #1f5d8c;outline-offset:4px;border-radius:3px}
-.public-site :is(.ps-section,.ps-header,.ps-article,.ps-hero,.ps-footer){max-width:1320px}
+.public-site :is(.ps-section,.ps-header,.ps-article,.ps-hero){max-width:1320px}
 .public-site .ps-section{padding:clamp(36px,5vw,64px) clamp(20px,4vw,52px)}
 .public-site .ps-section-heading{margin-bottom:28px;gap:20px}
 .public-site .ps-section h2{font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-.7px}
