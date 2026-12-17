@@ -88,7 +88,7 @@ await cmsAction(store,{kind:'programme',action:'publish',record:profile,baseUpda
 const raw=await publicPortalData(store,'2026-12-15'),snapshot=JSON.stringify(raw),en=localizePublicData(raw,'en'),zh=localizePublicData(raw,'zh-CN');
 assert.equal(zh.home.heroTitle,'携手关怀社区');assert.equal(en.home.heroTitle,defaultPublicHome.heroTitle);assert.equal(zh.home.values.length,8);assert.equal(zh.home.values[7].title,'价值 7');
 assert.equal(zh.programmes.find(p=>p.brand==='GLOW').overview,'员工审核的品牌说明');assert.equal(zh.programmes.find(p=>p.brand==='GLOW').displayName,'GLOW');assert.equal(zh.programmes.find(p=>p.brand==='GLOW').officialWebsiteUrl,profile.officialWebsiteUrl);
-for(const [index,story] of en.stories.entries()){assert.equal(zh.stories[index].id,story.id);assert.equal(zh.stories[index].url,story.url);assert.deepEqual(zh.stories[index].imagePosition,story.imagePosition);assert.deepEqual(zh.stories[index].performance,story.performance);}
+for(const [index,story] of en.stories.entries()){assert.equal(zh.stories[index].id,story.id);assert.equal(zh.stories[index].url,story.url);assert.deepEqual(zh.stories[index].imagePosition,story.imagePosition);assert(!Object.hasOwn(story,'performance'));}
 assert.deepEqual(zh.showcases,en.showcases);assert.equal(JSON.stringify(raw),snapshot,'Language projection is immutable');
 const source=zh.stories.find(s=>s.id==='post-'+first.id);assert.equal(source.title,'员工修订中文');
 const html=renderToStaticMarkup(React.createElement(PublicLanguageProvider,{initialLanguage:'zh-CN'},React.createElement(HighlightCard,{story:source})));assert(html.includes('员工修订中文'));assert(html.includes('查看帖文'));assert(html.includes('translate="no"'));assert(html.includes('object-position:50% 10%'));assert(html.includes(first.original_post_url));
