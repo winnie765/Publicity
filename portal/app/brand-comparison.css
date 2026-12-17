@@ -13,3 +13,12 @@
 .brand-platform-conclusion{font-size:14px;line-height:1.7;margin:16px 0 8px;overflow-wrap:anywhere}
 @media(max-width:760px){.brand-platform-comparison .brand-summary-card dl>div{flex-direction:column;align-items:stretch}.brand-platform-comparison .brand-summary-card dd{margin:auto 0 4px}.brand-format-comparison ul{display:grid;gap:6px}.brand-platform-comparison .brand-summary-card{padding:16px}}
 @media(max-width:760px){.brand-summary-card dl>div{flex-direction:row}.brand-summary-card dd{margin:8px 0;padding-top:0}}
+.brand-compare-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.brand-compare-table th,.brand-compare-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+.brand-compare-table th:first-child,.brand-compare-table td:first-child{text-align:left;white-space:normal}
+.brand-compare-table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--line)}
+.brand-compare-table td small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.brand-compare-table td.brand-best{font-weight:700;color:var(--dark)}
+.brand-compare-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.brand-evidence-details{margin-top:8px;font-size:13px}
+.brand-evidence-details>summary{cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
