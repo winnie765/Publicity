@@ -33,6 +33,16 @@ for(const invalid of [
 assert.equal(verifyAnalystOutput({...response,cached:true,report:{insights:[{...insight,finding:'Changed by 900%.'}]}},analysis).accepted.length,0);
 assert.equal(verifyAnalystOutput(response,{...analysis,sourcePostIds:[]}).accepted.length,0);
 assert.equal(verifyAnalystOutput(response,{...analysis,candidates:[{...candidate,peers:1}]}).accepted.length,0);
+// Citation normalisation: a SUMMARY companion or duplicate citation still ties the
+// insight to exactly one candidate; two candidates or SUMMARY alone still fail.
+assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,evidenceIds:[candidate.factId,'SUMMARY']}]}},analysis).accepted.length,1);
+assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,evidenceIds:[candidate.factId,candidate.factId]}]}},analysis).accepted.length,1);
+assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,evidenceIds:[candidate.factId,(analysis.candidates.find(c=>c.id!==candidate.id)?.factId||'ANALYST999')]}]}},analysis).accepted.length,0);
+// Safeguards unchanged: invented numbers, demographic claims and outcome promises
+// are still withheld even with a valid citation.
+for(const invalid of [{...insight,confidenceReason:'Based on 3 posts per group.'},{...insight,explanation:'This format may suit seniors who prefer short updates.'},{...insight,recommendation:'Publish more reels, which will improve engagement.'},{...insight,finding:'Interactions increased by 12%.'}])assert.equal(verifyAnalystOutput({...response,report:{insights:[invalid]}},analysis).accepted.length,0,JSON.stringify(invalid));
+console.log('PASS: SUMMARY companion citation normalised; invented numbers, demographic claims and outcome promises still withheld.');
+
 assert.equal(verifyAnalystOutput({...response,report:{insights:[insight,insight]}},analysis).accepted.length,1);
 assert.equal(verifyAnalystOutput({...response,mode:'calculated'},analysis).accepted.length,0);
 assert.equal(verifyAnalystOutput({...response,report:{insights:null}},analysis).accepted.length,0);
