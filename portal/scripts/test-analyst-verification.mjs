@@ -4,7 +4,7 @@ const load=testCompiler('.sites-runtime/analyst-verification-tests');
 const {blankPost,defaultConfig}=await load('app/model.ts');
 const {analystAnalysis,analystEvidence}=await load('lib/social-analyst.ts');
 const {buildAnalystProof}=await load('lib/social-analyst.ts');
-const {verifyAnalystOutput}=await load('lib/analyst-verification.ts');
+const {verifyAnalystOutput,unsupportedNamedTerm}=await load('lib/analyst-verification.ts');
 const config={...structuredClone(defaultConfig),brands:['GLOW'],types:['Reel','Picture'],accounts:[{name:'Facebook GLOW',platform:'Facebook',brand:'GLOW'}]};
 const p=(id,month,likes,format='Reel')=>({...blankPost(),id,title:'Private source '+id,account:'Facebook GLOW',brand:'GLOW',platform:'Facebook',date:'2026-'+month+'-05',status:'published',type:format,likes,comments:0,shares:0,saves:0,views:month==='10'?200:100,reportedMetrics:['likes','comments','shares','saves','views']});
 const data={config,followers:[],interactions:[],posts:[...[0,1,2].map(n=>p('reel'+n,'10',20)),...[0,1,2].map(n=>p('picture'+n,'10',10,'Picture')),...[0,1,2].map(n=>p('old'+n,'09',10))]},filters={platform:'Facebook',account:'Facebook GLOW',brand:'GLOW',start:'2026-10-01',end:'2026-10-31'},analysis=await analystAnalysis(data,filters),candidate=analysis.candidates.find(c=>c.kind==='format');assert(candidate);
@@ -63,6 +63,27 @@ for(const [explanation,term] of [['Bright Community posted stronger stories.','B
  assert.equal(result.rejected[0].term,term,explanation);
 }
 console.log('PASS: platform/format/metric capitalisation retained; invented organisation and account names still withheld with term reported.');
+// Platform names are never unsupported named references, wherever they appear:
+// sentence-initial "On Facebook" (the live 17 Dec 2026 withholding), mid-sentence
+// mentions, and ordinary sentence-initial words before supported vocabulary.
+for(const explanation of [
+ 'On Facebook, this format recorded a stronger response than the matched group.',
+ 'Posts on Facebook in this format recorded stronger interactions than the matched group.',
+ 'Overall, Recorded Interactions were stronger for this format than the matched group.',
+ 'The Executive Dashboard shows a stronger recorded response for this format.',
+ 'Monthly Review evidence suggests this format is worth a comparable follow-up test.',
+ 'Top Posts in this format recorded a stronger response than the matched group.',
+])assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,explanation}]}},analysis).accepted.length,1,explanation);
+for(const text of ['On Instagram, this format recorded a stronger response.','Posts on Instagram recorded stronger interactions.','On Workvivo, staff shared this format more widely.','The Workvivo page recorded a stronger response.'])assert.equal(unsupportedNamedTerm(text),undefined,text);
+// An invented name is still withheld even after a sentence-initial ordinary word
+// or next to a platform name.
+for(const [explanation,term] of [['On Bright Community, stories recorded a stronger response.','Bright Community'],['Facebook posts from Harbour Lights Foundation recorded a stronger response.','Harbour Lights Foundation']]){
+ const result=verifyAnalystOutput({...response,report:{insights:[{...insight,explanation}]}},analysis);
+ assert.equal(result.accepted.length,0,explanation);
+ assert.equal(result.rejected[0].reason,'Unsupported named account or organisation reference',explanation);
+ assert.equal(result.rejected[0].term,term,explanation);
+}
+console.log('PASS: platform names and sentence-initial ordinary words retained; invented names still withheld beside them.');
 
 assert.equal(verifyAnalystOutput({...response,report:{insights:[insight,insight]}},analysis).accepted.length,1);
 assert.equal(verifyAnalystOutput({...response,mode:'calculated'},analysis).accepted.length,0);

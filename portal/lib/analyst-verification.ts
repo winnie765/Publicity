@@ -4,14 +4,23 @@ import type {AnalystAnalysis} from './social-analyst';
 export const analystVerificationPolicy='analyst-source-proof-v2';
 export type ReviewedInsight=StrategyInsight&{verification:{policy:string;finding:'Calculated from current records';interpretation:'Hypothesis — staff review required';action:'Suggested experiment';evidenceId:string;findingReplaced:boolean}};
 const textFields=['title','finding','explanation','recommendation','confidenceReason','expectedImpact'] as const;
-// Capitalised platform, format and metric vocabulary supplied in the prompt and
-// evidence pack is supported context, not a named organisation. Anything else in
-// Title Case, or a capitalised name before account/brand/centre, still withholds:
-// an invented organisation or account name is never supplied to the model.
-const supportedNamedContext=/\b(?:Facebook|Instagram|Workvivo)\s+(?:Views|Reach|Account|Page|Profile|Posts|Reels|Stories|Content|Engagement|Interactions)\b|\b(?:Reel|Video|Picture|Poster|Story|Photo)\s+(?:Posts|Content|Format|Stories|Reels)\b|Facebook Views|Instagram Reach|Photo Album|Tzu Chi|Community Care|Community Engagement|Community Centre|Community Center|Social Media|Recorded Interactions|Recorded Engagement|Content Performance|Call To Action|Recommended Action|Why It Matters|What Happened/gi;
+// Capitalised platform, format, metric and section vocabulary supplied in the
+// prompt and evidence pack is supported context, not a named organisation.
+// Platform names themselves are never unsupported named references, wherever
+// they appear ("On Facebook", "posts on Instagram", "the Workvivo page"), and
+// an ordinary sentence-initial word ("On", "Overall", "The") is capitalised by
+// grammar, not because it names anything. Anything else in Title Case, or a
+// capitalised name before account/brand/centre, still withholds: an invented
+// organisation or account name is never supplied to the model.
+const supportedNamedContext=/\b(?:Reel|Video|Picture|Poster|Story|Photo|Carousel)\s+(?:Posts|Content|Format|Stories|Reels|Performance|Engagement|Interactions|Response)\b|\b(?:Recorded|Total|Average|Monthly|Weekly|Daily|Overall|Matched|Comparable|Selected|Current|Previous)\s+(?:Interactions|Engagement|Performance|Response|Results|Posts|Content|Group|Period|Month|Findings)\b|Photo Album|Tzu Chi|Community Care|Community Engagement|Community Centre|Community Center|Social Media|Content Performance|Call To Action|Recommended Action|Why It Matters|What Happened|Executive Dashboard|Executive Summary|Brand Comparison|Monthly Review|Top Posts|Featured Posts|Content Opportunities|AI Insights|Calculated Findings|Recorded Evidence|Staff Review|Suggested Experiment|Next Steps|Key Takeaway|Key Findings/gi;
+const platformName=/\b(?:Facebook|Instagram|Workvivo)\b/gi;
+const sentenceInitialWord=/(^|[.!?]\s+)(On|In|At|For|With|The|This|That|These|Those|Our|Your|Their|When|While|After|Before|During|Across|Within|Among|Overall|Notably|Here|There)\b/g;
 export function unsupportedNamedTerm(assertions:string){
- const namedClaims=assertions.replace(supportedNamedContext,'supported context');
- return namedClaims.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3}\b/)?.[0]||assertions.match(/\b(?!The\b|This\b|Same\b|Selected\b|Current\b|Previous\b|Our\b|Your\b|Facebook\b|Instagram\b|Workvivo\b|Community\b|Care\b|Activity\b|Social\b|Media\b)[A-Z][a-z]+\s+(?:account|brand|centre)\b/)?.[0];
+ const namedClaims=assertions
+  .replace(supportedNamedContext,'supported context')
+  .replace(platformName,'platform')
+  .replace(sentenceInitialWord,(_match,prefix:string,word:string)=>prefix+word.toLowerCase());
+ return namedClaims.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3}\b/)?.[0]||namedClaims.match(/\b(?!The\b|This\b|Same\b|Selected\b|Current\b|Previous\b|Our\b|Your\b|Community\b|Care\b|Activity\b|Social\b|Media\b)[A-Z][a-z]+\s+(?:account|brand|centre)\b/)?.[0];
 }
 /** Qualitative screening is conservative; passing it never certifies prose as factual. */
 export function qualitativeRejection(item:StrategyInsight,platform:string,direction:'up'|'down'|'none'='none',metric?:'facebook_views'|'instagram_views'|'instagram_reach'){
