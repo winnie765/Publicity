@@ -36,8 +36,6 @@
 .public-site .ps-invitation{background:#204e73;color:#fff;border-color:#204e73}
 .public-site .ps-invitation :is(span,p){color:#fff}
 .public-site .ps-invitation>svg{color:#bcd6ee}
-.public-site .ps-footer{background:#17364f;color:#edf3f8;border-top-color:#41637e}
-.public-site .ps-footer :is(small,a,p){color:#edf3f8}
 .public-site :is(a,button,summary,input,select):focus-visible{outline:3px solid #2f6da3;outline-offset:4px}
 
 .public-site .ps-hero-image:after{background:linear-gradient(transparent,#173d60e0)}
