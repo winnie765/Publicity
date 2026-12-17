@@ -42,6 +42,27 @@ assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,evid
 // are still withheld even with a valid citation.
 for(const invalid of [{...insight,confidenceReason:'Based on 3 posts per group.'},{...insight,explanation:'This format may suit seniors who prefer short updates.'},{...insight,recommendation:'Publish more reels, which will improve engagement.'},{...insight,finding:'Interactions increased by 12%.'}])assert.equal(verifyAnalystOutput({...response,report:{insights:[invalid]}},analysis).accepted.length,0,JSON.stringify(invalid));
 console.log('PASS: SUMMARY companion citation normalised; invented numbers, demographic claims and outcome promises still withheld.');
+// Named-reference screening: capitalised platform/format/metric vocabulary from the
+// prompt and evidence pack is supported context and must be retained, while an
+// invented organisation or account name is still withheld, with the term reported.
+for(const explanation of [
+ 'The Facebook account recorded a stronger response in this format.',
+ 'Recorded Interactions were stronger for this format than the matched group.',
+ 'Social Media content in this format drew a stronger recorded response.',
+ 'Community Engagement appears stronger in this group, so a comparable test may help.',
+ 'A clear Call To Action may help staff test whether the format repeats.',
+ 'Facebook Posts in this format recorded stronger interactions than the matched group.',
+ 'Reel Posts recorded a stronger response, so staff can test a comparable follow-up.',
+ 'Content Performance was stronger within the matched group.',
+ 'The Community centre posts recorded a stronger response in this format.',
+])assert.equal(verifyAnalystOutput({...response,report:{insights:[{...insight,explanation}]}},analysis).accepted.length,1,explanation);
+for(const [explanation,term] of [['Bright Community posted stronger stories.','Bright Community'],['Harbour Lights Foundation posted stronger stories.','Harbour Lights Foundation'],['Sunshine account recorded better results.','Sunshine account']]){
+ const result=verifyAnalystOutput({...response,report:{insights:[{...insight,explanation}]}},analysis);
+ assert.equal(result.accepted.length,0,explanation);
+ assert.equal(result.rejected[0].reason,'Unsupported named account or organisation reference',explanation);
+ assert.equal(result.rejected[0].term,term,explanation);
+}
+console.log('PASS: platform/format/metric capitalisation retained; invented organisation and account names still withheld with term reported.');
 
 assert.equal(verifyAnalystOutput({...response,report:{insights:[insight,insight]}},analysis).accepted.length,1);
 assert.equal(verifyAnalystOutput({...response,mode:'calculated'},analysis).accepted.length,0);
