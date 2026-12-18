@@ -47,12 +47,12 @@ export async function administerWorkspaceAccount(input:AccountAdministration,act
   if(input.action==='create'){
    const email=normalizeWorkEmail(input.email),role=offline?'administrator':input.role||'staff';if(!['administrator','staff'].includes(role))throw Error('Choose a supported role.');
    if(await read(store,emailId(email)))throw Error('This work email is already registered.');
-   const id='workspace-user-'+randomUUID(),account:WorkspaceAccount={id,email,passwordHash:passwordHash!,role,active:true,permissions:permissions(input.permissions??staffPermissions.filter(p=>p!=='dataManagement')),revision:randomUUID(),createdAt:now};
+   const id='workspace-user-'+randomUUID(),account:WorkspaceAccount={id,email,passwordHash:passwordHash!,role,active:true,permissions:permissions(input.permissions??staffPermissions.filter(p=>p!=='dataManagement')),revision:randomUUID(),createdAt:now,passwordChangedAt:now};
    await store.apply([{type:'insert',record:{id,kind:accountKind,payload:account,updatedAt:now}},{type:'insert',record:{id:emailId(email),kind:emailKind,payload:{accountId:id},updatedAt:now}},audit(actor?.id||'Authorised IT provisioning','Create authorised workspace account',id)]);return account;
   }
   const previous=all.find(a=>a.id===input.id);if(!previous)throw Error('Choose an existing authorised account.');
   const next={...previous,revision:randomUUID()};
-  if(input.action==='resetPassword'){next.passwordHash=passwordHash!;if(offline&&previous.role==='administrator')next.active=true;}
+  if(input.action==='resetPassword'){next.passwordHash=passwordHash!;next.passwordChangedAt=now;next.mustChangePassword=true;if(offline&&previous.role==='administrator')next.active=true;}
   else if(input.action==='update'){
    if(input.email!==undefined)next.email=normalizeWorkEmail(input.email);
    if(input.role!==undefined){if(!['administrator','staff'].includes(input.role))throw Error('Choose a supported role.');next.role=input.role;}
@@ -70,7 +70,7 @@ export async function administerWorkspaceAccount(input:AccountAdministration,act
 export async function changeOwnPassword(account:WorkspaceAccount,newPassword:string,confirmation:string,store:Storage=getStorage()){
  validatePasswordConfirmation(newPassword,confirmation);
  const hash=await hashAccountPassword(newPassword);
- return locked(store,async()=>{const current=await accountById(account.id,store);if(!current?.active||current.revision!==account.revision)throw Error('Sign in again before changing your password.');await store.apply([{type:'upsert',record:{id:current.id,kind:accountKind,payload:{...current,passwordHash:hash,revision:randomUUID()},updatedAt:new Date().toISOString()}},audit(current.id,'Change own password and revoke sessions',current.id)]);});
+ return locked(store,async()=>{const current=await accountById(account.id,store);if(!current?.active||current.revision!==account.revision)throw Error('Sign in again before changing your password.');await store.apply([{type:'upsert',record:{id:current.id,kind:accountKind,payload:{...current,passwordHash:hash,passwordChangedAt:new Date().toISOString(),mustChangePassword:false,revision:randomUUID()},updatedAt:new Date().toISOString()}},audit(current.id,'Change own password and revoke sessions',current.id)]);});
 }
 export async function clearAbandonedAccountLock(store:Storage=getStorage()){
  await store.apply([{type:'purge',id:lockId,kind:'workspace_account_lock'},audit('Authorised IT recovery','Clear abandoned account administration lock',lockId)]);

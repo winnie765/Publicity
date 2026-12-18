@@ -36,7 +36,7 @@ export async function POST(request:Request){if(workspaceAuthMode()==='supabase')
    if(!account){console.info('workspace_access',{outcome:'rejected'});return json({error:'Invalid email or password.'},401);}
    const session=await createAccountSession(account);
    await getStorage().apply([{type:'audit',entry:{id:crypto.randomUUID(),actor:account.id,action:'Security: Successful account sign-in',record_id:account.id,date:new Date().toISOString()}}]);
-   return json({ok:true},200,cookieHeader(request,session));
+   return json({ok:true,mustChangePassword:!!account.mustChangePassword||!account.passwordChangedAt||Date.now()-Date.parse(account.passwordChangedAt)>=30*24*3600_000},200,cookieHeader(request,session));
   }
   if(body.action!==undefined&&body.action!=='password')return json({error:'Choose a supported sign-in action.'},400);
   if(!passwordConfigured())return json({error:'Workspace access is locked until WORKSPACE_PASSWORD is configured as a hosting secret (at least 8 characters).'},503);
