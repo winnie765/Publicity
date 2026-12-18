@@ -51,8 +51,8 @@ export async function administerWorkspaceAccount(input:AccountAdministration,act
    await store.apply([{type:'insert',record:{id,kind:accountKind,payload:account,updatedAt:now}},{type:'insert',record:{id:emailId(email),kind:emailKind,payload:{accountId:id},updatedAt:now}},audit(actor?.id||'Authorised IT provisioning','Create authorised workspace account',id)]);return account;
   }
   const previous=all.find(a=>a.id===input.id);if(!previous)throw Error('Choose an existing authorised account.');
-  const next={...previous,revision:randomUUID()};
-  if(input.action==='resetPassword'){next.passwordHash=passwordHash!;next.passwordChangedAt=now;next.mustChangePassword=true;if(offline&&previous.role==='administrator')next.active=true;}
+  const next={...previous,revision:randomUUID(),mustChangePassword:false};
+  if(input.action==='resetPassword'){next.passwordHash=passwordHash!;next.passwordChangedAt=now;next.mustChangePassword=false;if(offline&&previous.role==='administrator')next.active=true;}
   else if(input.action==='update'){
    if(input.email!==undefined)next.email=normalizeWorkEmail(input.email);
    if(input.role!==undefined){if(!['administrator','staff'].includes(input.role))throw Error('Choose a supported role.');next.role=input.role;}
@@ -66,6 +66,17 @@ export async function administerWorkspaceAccount(input:AccountAdministration,act
   changes.push({type:'upsert',record:{id:next.id,kind:accountKind,payload:next,updatedAt:now}},audit(actor?.id||'Authorised IT recovery',input.action==='resetPassword'?'Reset workspace password and revoke sessions':'Update workspace account and revoke sessions',next.id));
   await store.apply(changes);return next;
  });
+}
+/**
+ * Legacy temporary-password flags no longer force an immediate change: the
+ * password set by the administrator is the account password, due again only
+ * at 30-day expiry. Clear the flag on sign-in, preserving revision so the
+ * new session stays valid; a missing timestamp starts the 30-day clock now.
+ */
+export async function clearLegacyTemporaryPasswordFlag(account:WorkspaceAccount,store:Storage=getStorage()){
+ const valid=typeof account.passwordChangedAt==='string'&&Number.isFinite(Date.parse(account.passwordChangedAt));
+ if(!account.mustChangePassword&&valid)return account;
+ try{return await locked(store,async()=>{const current=await accountById(account.id,store);if(!current||current.revision!==account.revision)return current||account;const currentValid=typeof current.passwordChangedAt==='string'&&Number.isFinite(Date.parse(current.passwordChangedAt));if(!current.mustChangePassword&&currentValid)return current;const now=new Date().toISOString(),next={...current,mustChangePassword:false,passwordChangedAt:currentValid?current.passwordChangedAt:now};await store.apply([{type:'upsert',record:{id:next.id,kind:accountKind,payload:next,updatedAt:now}}]);return next;});}catch{return account;} // Flag is ignored by every guard; never block sign-in on cleanup.
 }
 export async function changeOwnPassword(account:WorkspaceAccount,newPassword:string,confirmation:string,store:Storage=getStorage()){
  validatePasswordConfirmation(newPassword,confirmation);

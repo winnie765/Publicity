@@ -12,13 +12,13 @@ for(const bad of ['Ab1!short','abcdefghijkl','123456789012','Abcdefghijk!','Abcd
 }
 assert.throws(()=>validatePasswordConfirmation('Abcdef12345!','Abcdef12345?'),/do not match/);
 
-// Monthly expiry: 30 days; missing timestamp (existing accounts) = expired.
+// Monthly expiry only: 30 days after change/reset; missing timestamp is not due (no temporary forced change).
 const now=Date.parse('2026-12-18T00:00:00Z');
 assert.equal(passwordExpired(new Date(now).toISOString(),now),false);
 assert.equal(passwordExpired(new Date(now-PASSWORD_MAX_AGE_MS+1000).toISOString(),now),false);
 assert.equal(passwordExpired(new Date(now-PASSWORD_MAX_AGE_MS).toISOString(),now),true);
-assert.equal(passwordExpired(undefined,now),true);
-assert.equal(passwordExpired('not-a-date',now),true);
+assert.equal(passwordExpired(undefined,now),false);
+assert.equal(passwordExpired('not-a-date',now),false);
 
 // Forced change: expired account may only reach account/password/session paths.
 const base={id:'workspace-user-00000000-0000-4000-8000-000000000000',email:'admin@tzuchi.example',role:'administrator',active:true,permissions:[],revision:'r',createdAt:new Date(now).toISOString()};
@@ -28,4 +28,9 @@ assert.equal(await accountRequestAllowed(new Request('http://localhost/workspace
 assert.equal(await accountRequestAllowed(new Request('http://localhost/api/account/password',{method:'POST'}),expired),true);
 const fresh={...base,passwordChangedAt:new Date().toISOString()};
 assert.equal(await accountRequestAllowed(new Request('http://localhost/workspace'),fresh),true);
+// Legacy temporary-password flag is ignored: reset password stands until 30-day expiry.
+const legacyTemporary={...fresh,mustChangePassword:true};
+assert.equal(await accountRequestAllowed(new Request('http://localhost/workspace'),legacyTemporary),true);
+const legacyNoTimestamp={...base,mustChangePassword:true};
+assert.equal(await accountRequestAllowed(new Request('http://localhost/workspace'),legacyNoTimestamp),true);
 console.log('password policy tests passed');

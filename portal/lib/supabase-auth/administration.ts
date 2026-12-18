@@ -1,7 +1,7 @@
 ﻿import 'server-only';
 import {normalizeWorkEmail,staffPermissions,type WorkspaceAccount,type StaffPermission,type WorkspaceRole} from '../workspace-account-types';
 import {validateStaffPassword} from './password-policy';
-import {passwordExpired} from '../workspace-passwords';
+import {passwordExpired} from '../workspace-account-types';
 import {supabaseAdminClient,supabaseRequestContext,clearSupabaseCookies} from './clients';
 import {readMember,listMembers,saveMember,revokeStaffSessions,staffAudit,staffAdministrationLock} from './store';
 import {staffView,uuid} from './types';
@@ -10,7 +10,7 @@ export type StaffAdministration={action:'create'|'update'|'reset'|'deactivate'|'
 function name(value:unknown){if(typeof value!=='string'||!value.trim()||value.trim().length>120)throw Error('Enter a staff name between 1 and 120 characters.');return value.trim();}
 function role(value:unknown){if(value!=='administrator'&&value!=='staff')throw Error('Choose Administrator or Staff.');return value;}
 function permissions(value:unknown){if(!Array.isArray(value)||value.some(p=>!staffPermissions.includes(p)))throw Error('Choose supported staff permissions.');return [...new Set(value)] as StaffPermission[];}
-async function assertAdministrator(actor:WorkspaceAccount){const current=await readMember(actor.id);if(!current?.active||current.must_change_password||passwordExpired(current.password_changed_at)||current.role!=='administrator'||current.revision!==actor.revision)throw Error('Administrator access is required.');return current;}
+async function assertAdministrator(actor:WorkspaceAccount){const current=await readMember(actor.id);if(!current?.active||passwordExpired(current.password_changed_at)||current.role!=='administrator'||current.revision!==actor.revision)throw Error('Administrator access is required.');return current;}
 export async function staffDirectory(){const client=supabaseAdminClient();return Promise.all((await listMembers()).map(async m=>{const {data,error}=await client.auth.admin.getUserById(m.user_id);if(error&&error.status!==404)throw Error('Staff identities are temporarily unavailable.');return {...staffView(m,data.user?.last_sign_in_at||null),active:m.active&&!!data.user&&!(data.user.banned_until&&Date.parse(data.user.banned_until)>Date.now()),identityAvailable:!!data.user};}));}
 async function createApprovedMember(input:StaffAdministration,actor:string|null){
  if(input.approvalConfirmed!==true)throw Error('Confirm organisational approval of this work email before creating access.');
@@ -20,8 +20,8 @@ async function createApprovedMember(input:StaffAdministration,actor:string|null)
  const client=supabaseAdminClient(),{data,error}=await client.auth.admin.createUser({email,password:input.password,email_confirm:true});
  if(error||!data.user){if(error?.code==='weak_password')throw Error('Use a stronger password that meets the Supabase project policy.');if(error?.status===422)throw Error('This work email is already registered or requires IT review.');throw Error('The staff identity could not be created. Please retry.');}
  try{
-  const m=await saveMember({user_id:data.user.id,name:staffName,email,role:staffRole,active:true,must_change_password:true,password_changed_at:new Date().toISOString(),permissions:approved,revision:crypto.randomUUID(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
-  await staffAudit(actor,m.user_id,'Provision approved staff account; first password change required');return m;
+  const m=await saveMember({user_id:data.user.id,name:staffName,email,role:staffRole,active:true,must_change_password:false,password_changed_at:new Date().toISOString(),permissions:approved,revision:crypto.randomUUID(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
+  await staffAudit(actor,m.user_id,'Provision approved staff account');return m;
  }catch{await staffAudit(actor,data.user.id,'Provisioning incomplete; identity has no approved workspace membership').catch(()=>{});throw Error('Staff setup did not complete. Contact IT before retrying this email; no workspace access was granted.');}
 }
 export async function administerStaff(input:StaffAdministration,actor:WorkspaceAccount){
@@ -29,11 +29,11 @@ export async function administerStaff(input:StaffAdministration,actor:WorkspaceA
   await assertAdministrator(actor);
   if(input.action==='create')return createApprovedMember(input,actor.id);
   if(!uuid(input.id))throw Error('Choose an existing staff account.');const previous=await readMember(input.id);if(!previous)throw Error('Choose an existing staff account.');
-  let next={...previous,revision:crypto.randomUUID()};const update:{email?:string;email_confirm?:boolean;password?:string;ban_duration?:string}={};
+  let next={...previous,revision:crypto.randomUUID(),must_change_password:false};const update:{email?:string;email_confirm?:boolean;password?:string;ban_duration?:string}={};
   if(input.action==='update'){
    next={...next,name:name(input.name),email:normalizeWorkEmail(input.email),role:role(input.role),permissions:permissions(input.permissions??previous.permissions)};
    if(next.email!==previous.email){if(input.approvalConfirmed!==true)throw Error('Confirm organisational approval of the changed work email.');if((await listMembers()).some(m=>m.user_id!==next.user_id&&m.email===next.email))throw Error('This work email is already registered.');update.email=next.email;update.email_confirm=true;}
-  }else if(input.action==='reset'){validateStaffPassword(input.password,input.confirmPassword);next.must_change_password=true;next.password_changed_at=new Date().toISOString();update.password=input.password;}
+  }else if(input.action==='reset'){validateStaffPassword(input.password,input.confirmPassword);next.must_change_password=false;next.password_changed_at=new Date().toISOString();update.password=input.password;}
   else if(input.action==='deactivate'){if(input.deactivationConfirmed!==true)throw Error('Confirm deactivation of this staff account.');next.active=false;update.ban_duration='876000h';}
   else if(input.action==='reactivate'){next.active=true;update.ban_duration='none';}
   else throw Error('Choose a supported staff action.');
@@ -64,10 +64,10 @@ export async function bootstrapExistingSupabaseAdministrator(id:string,email:str
   const client=supabaseAdminClient(),{data,error}=await client.auth.admin.getUserById(id);
   if(error||data.user?.email?.toLowerCase()!==approvedEmail)throw Error('Administrator credential verification failed.');
   const confirmed=await client.auth.admin.updateUserById(id,{email_confirm:true});if(confirmed.error)throw Error('Administrator credential verification failed.');
-  const member=await saveMember({user_id:id,name:approvedName,email:approvedEmail,role:'administrator',active:true,must_change_password:true,password_changed_at:new Date().toISOString(),permissions:[],revision:crypto.randomUUID(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
+  const member=await saveMember({user_id:id,name:approvedName,email:approvedEmail,role:'administrator',active:true,must_change_password:false,password_changed_at:new Date().toISOString(),permissions:[],revision:crypto.randomUUID(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
   await staffAudit(null,id,'Authorised IT approved exact existing administrator identity');return member;
  });
 }
 export async function recoverSupabaseAdministrator(id:string,password:string,confirmation:string){
- validateStaffPassword(password,confirmation);return staffAdministrationLock(async()=>{const member=uuid(id)?await readMember(id):null;if(member?.role!=='administrator')throw Error('Identify an existing administrator for authorised recovery.');const revision=crypto.randomUUID();await saveMember({...member,active:false,revision});await revokeStaffSessions(id);const {error}=await supabaseAdminClient().auth.admin.updateUserById(id,{password,ban_duration:'none'});if(error)throw Error('Administrator recovery did not complete. Contact authorised IT.');await saveMember({...member,active:true,must_change_password:true,password_changed_at:new Date().toISOString(),revision});await staffAudit(null,id,'Authorised offline administrator recovery; first password change required');});
+ validateStaffPassword(password,confirmation);return staffAdministrationLock(async()=>{const member=uuid(id)?await readMember(id):null;if(member?.role!=='administrator')throw Error('Identify an existing administrator for authorised recovery.');const revision=crypto.randomUUID();await saveMember({...member,active:false,revision});await revokeStaffSessions(id);const {error}=await supabaseAdminClient().auth.admin.updateUserById(id,{password,ban_duration:'none'});if(error)throw Error('Administrator recovery did not complete. Contact authorised IT.');await saveMember({...member,active:true,must_change_password:false,password_changed_at:new Date().toISOString(),revision});await staffAudit(null,id,'Authorised offline administrator recovery');});
 }

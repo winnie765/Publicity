@@ -1,8 +1,8 @@
 import {authenticated,cookieHeader,createSession,createAccountSession,passwordConfigured,passwordMatches,sessionCookie,workspaceConfigured,requestAccount} from '../../../lib/workspace-security';
 import {passwordAttempt,loginAttempt,clearLoginFailures,revokeSession} from '../../../lib/workspace-auth-state';
 import {workspaceAuthMode} from '../../../lib/workspace-env';
-import {verifyWorkspaceAccount,listWorkspaceAccounts} from '../../../lib/workspace-accounts';
-import {normalizeWorkEmail,publicAccount} from '../../../lib/workspace-account-types';
+import {verifyWorkspaceAccount,listWorkspaceAccounts,clearLegacyTemporaryPasswordFlag} from '../../../lib/workspace-accounts';
+import {normalizeWorkEmail,publicAccount,passwordExpired} from '../../../lib/workspace-account-types';
 import {getStorage} from '../../../lib/storage';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -34,12 +34,13 @@ export async function POST(request:Request){if(workspaceAuthMode()==='supabase')
    if(typeof body.password!=='string'||!body.password||body.password.length>128)return json({error:'Invalid email or password.'},400);
    const attempt=await loginAttempt(email);
    if(!attempt.allowed){console.info('workspace_access',{outcome:'account_locked'});return json({error:lockoutMessage(attempt.retryAfterSeconds)},429,undefined,attempt.retryAfterSeconds);}
-   const account=await verifyWorkspaceAccount(email,body.password);
-   if(!account){console.info('workspace_access',{outcome:'rejected'});return json({error:'Invalid email or password.'},401);}
+   const verified=await verifyWorkspaceAccount(email,body.password);
+   if(!verified){console.info('workspace_access',{outcome:'rejected'});return json({error:'Invalid email or password.'},401);}
+   const account=await clearLegacyTemporaryPasswordFlag(verified);
    await clearLoginFailures(email);
    const session=await createAccountSession(account);
    await getStorage().apply([{type:'audit',entry:{id:crypto.randomUUID(),actor:account.id,action:'Security: Successful account sign-in',record_id:account.id,date:new Date().toISOString()}}]);
-   return json({ok:true,mustChangePassword:!!account.mustChangePassword||!account.passwordChangedAt||Date.now()-Date.parse(account.passwordChangedAt)>=30*24*3600_000},200,cookieHeader(request,session));
+   return json({ok:true,mustChangePassword:passwordExpired(account.passwordChangedAt)},200,cookieHeader(request,session));
   }
   if(body.action!==undefined&&body.action!=='password')return json({error:'Choose a supported sign-in action.'},400);
   if(!passwordConfigured())return json({error:'Workspace access is locked until WORKSPACE_PASSWORD is configured as a hosting secret (at least 8 characters).'},503);

@@ -41,17 +41,17 @@ try{
   if(action==='verify'){
    const client=clients.supabaseCredentialClient(),{data,error}=await client.auth.signInWithPassword({email:email.trim().toLowerCase(),password:await secret('Account password (hidden): ')}),member=data.user?await state.readMember(data.user.id):null;
    if(error||!member?.active||member.role!=='administrator'||member.email!==data.user?.email)throw Error('Administrator credential verification failed.');
-   await client.auth.signOut({scope:'local'});console.log('Supabase administrator credentials verified. '+(member.must_change_password?'A password change is required at first website sign-in.':'Ready for website sign-in.'));
+   await client.auth.signOut({scope:'local'});console.log('Supabase administrator credentials verified. Ready for website sign-in.');
   }else{
    if(await question('Confirm IT authorisation, approved identity and project target. Type '+action.toUpperCase()+': ')!==action.toUpperCase())throw Error('Cancelled.');
    if(action==='bootstrap-existing'){
     const id=await question('Exact approved existing Supabase Auth user UUID: '),name=await question('Administrator staff name: ');await api.bootstrapExistingSupabaseAdministrator(id,email,name);console.log('Approved existing Supabase identity linked. Verify credentials before cutover.');
    }else{
     const name=action==='bootstrap'?await question('Administrator staff name: '):'';
-    const password=await secret('New temporary password (15+ characters, maximum 72 bytes, hidden): '),confirmation=await secret('Confirm temporary password (hidden): ');
+    const password=await secret('New password (12+ characters with letters, numbers and special characters, maximum 72 bytes, hidden): '),confirmation=await secret('Confirm new password (hidden): ');
     if(action==='bootstrap')await api.bootstrapSupabaseAdministrator({action:'create',name,email,password,confirmPassword:confirmation,approvalConfirmed:true});
     else{const member=(await state.listMembers()).find(m=>m.email===email.trim().toLowerCase());if(!member||member.role!=='administrator')throw Error('Identify an existing administrator for authorised recovery.');await api.recoverSupabaseAdministrator(member.user_id,password,confirmation);}
-    console.log('Supabase administrator '+(action==='bootstrap'?'provisioned':'recovered')+'. Verify credentials, then change the temporary password on first website sign-in.');
+    console.log('Supabase administrator '+(action==='bootstrap'?'provisioned':'recovered')+'. Verify credentials before website sign-in.');
    }
   }
  }
