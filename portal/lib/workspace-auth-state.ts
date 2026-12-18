@@ -21,6 +21,37 @@ async function cleanup(now:number,store:Storage){
  const expired=(await store.readRecords([sessionKind,attemptKind])).filter(r=>[sessionKind,attemptKind].includes(r.kind)&&typeof r.payload.expiresAt==='number'&&r.payload.expiresAt<=now);
  for(let i=0;i<expired.length;i+=1000)await store.apply(expired.slice(i,i+1000).map(r=>({type:'purge' as const,id:r.id,kind:r.kind})));
 }
+export const loginFailureLimit=5,loginLockoutMs=windowMs;
+export type LoginAttemptResult={allowed:true}|{allowed:false,retryAfterSeconds:number};
+/** Per-account login lockout: only failed attempts for the same email count.
+ * A slot is reserved server-side before the password is checked, kept when the
+ * password is wrong, and cleared on success, so concurrent guesses cannot slip
+ * past the limit. There is deliberately no IP/device or global login limit:
+ * a different account signing in on the same shared laptop is never blocked
+ * by another account's failures. After 5 failures within 15 minutes that
+ * account must wait until the oldest of those failures leaves the window.
+ */
+async function loginScope(email:string){return 'login-'+await digest('account:'+email.trim().toLowerCase());}
+const loginIds=(scope:string,now:number)=>{const bucket=Math.floor(now/windowMs);return [bucket,bucket-1].flatMap(period=>Array.from({length:loginFailureLimit},(_,i)=>'workspace-attempt-'+period+'-'+scope+'-'+i));};
+export async function loginAttempt(email:string,now=Date.now(),store:Storage=getStorage()):Promise<LoginAttemptResult>{
+ const scope=await loginScope(email),bucket=Math.floor(now/windowMs),allIds=loginIds(scope,now);
+ const read=async()=>store.readRecordsByIds?await store.readRecordsByIds(allIds):(await store.readRecords([attemptKind])).filter(r=>allIds.includes(r.id));
+ for(let retry=0;retry<4;retry++){
+  const rows=await read(),recent=rows.filter(r=>r.kind===attemptKind&&r.payload.scope===scope&&typeof r.payload.at==='number'&&r.payload.at>now-windowMs).sort((a,b)=>(a.payload.at as number)-(b.payload.at as number)),occupied=new Set(rows.map(r=>r.id));
+  if(recent.length>=loginFailureLimit)return{allowed:false,retryAfterSeconds:Math.max(1,Math.ceil(((recent[recent.length-loginFailureLimit].payload.at as number)+windowMs-now)/1000))};
+  const id=Array.from({length:loginFailureLimit},(_,i)=>'workspace-attempt-'+bucket+'-'+scope+'-'+i).find(value=>!occupied.has(value));
+  if(!id)return{allowed:false,retryAfterSeconds:Math.ceil(windowMs/1000)};
+  try{await store.apply([{type:'insert',record:{id,kind:attemptKind,payload:{at:now,expiresAt:now+windowMs,scope},updatedAt:new Date(now).toISOString()}}]);}
+  catch(error){const after=await read();if(after.some(r=>r.id===id))continue;throw error;}
+  return{allowed:true};
+ }
+ return{allowed:false,retryAfterSeconds:Math.ceil(windowMs/1000)};
+}
+/** Successful sign-in, own password change and admin reset clear the lockout. */
+export async function clearLoginFailures(email:string,now=Date.now(),store:Storage=getStorage()){
+ const scope=await loginScope(email);
+ await store.apply(loginIds(scope,now).map(id=>({type:'purge' as const,id,kind:attemptKind})));
+}
 /** Unique insert-only slots enforce rolling-window limits atomically using existing storage.
  * Prisma transactions and the Supabase apply RPC both reject duplicate inserts and roll back batches.
  * No read/modify/write counter, process memory, email secret or new database table is required.

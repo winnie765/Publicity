@@ -1,5 +1,5 @@
 import {authenticated,cookieHeader,createSession,createAccountSession,passwordConfigured,passwordMatches,sessionCookie,workspaceConfigured,requestAccount} from '../../../lib/workspace-security';
-import {passwordAttempt,revokeSession} from '../../../lib/workspace-auth-state';
+import {passwordAttempt,loginAttempt,clearLoginFailures,revokeSession} from '../../../lib/workspace-auth-state';
 import {workspaceAuthMode} from '../../../lib/workspace-env';
 import {verifyWorkspaceAccount,listWorkspaceAccounts} from '../../../lib/workspace-accounts';
 import {normalizeWorkEmail,publicAccount} from '../../../lib/workspace-account-types';
@@ -7,7 +7,8 @@ import {getStorage} from '../../../lib/storage';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export const maxDuration=60;
-function json(value:unknown,status=200,cookie?:string){return Response.json(value,{status,headers:{'Cache-Control':'no-store',...(status===429?{'Retry-After':'900'}:{}),...(cookie?{'Set-Cookie':cookie}:{})}});}
+function json(value:unknown,status=200,cookie?:string,retryAfterSeconds=900){return Response.json(value,{status,headers:{'Cache-Control':'no-store',...(status===429?{'Retry-After':String(retryAfterSeconds)}:{}),...(cookie?{'Set-Cookie':cookie}:{})}});}
+const lockoutMessage=(retryAfterSeconds:number)=>'Too many failed attempts for this account. Try again in '+Math.max(1,Math.ceil(retryAfterSeconds/60))+' minute'+(Math.ceil(retryAfterSeconds/60)===1?'':'s')+'.';
 export async function GET(request:Request){if(workspaceAuthMode()==='supabase')return (await import('../../../lib/supabase-auth/handlers')).supabaseSessionGet(request);
  try{
   const mode=workspaceAuthMode(),account=await requestAccount(request);
@@ -31,9 +32,11 @@ export async function POST(request:Request){if(workspaceAuthMode()==='supabase')
    if(body.action!==undefined&&body.action!=='login')return json({error:'Choose a supported sign-in action.'},400);
    let email:string;try{email=normalizeWorkEmail(body.email);}catch{return json({error:'Invalid email or password.'},400);}
    if(typeof body.password!=='string'||!body.password||body.password.length>128)return json({error:'Invalid email or password.'},400);
-   if(!await passwordAttempt(request,Date.now(),undefined,email))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
+   const attempt=await loginAttempt(email);
+   if(!attempt.allowed){console.info('workspace_access',{outcome:'account_locked'});return json({error:lockoutMessage(attempt.retryAfterSeconds)},429,undefined,attempt.retryAfterSeconds);}
    const account=await verifyWorkspaceAccount(email,body.password);
    if(!account){console.info('workspace_access',{outcome:'rejected'});return json({error:'Invalid email or password.'},401);}
+   await clearLoginFailures(email);
    const session=await createAccountSession(account);
    await getStorage().apply([{type:'audit',entry:{id:crypto.randomUUID(),actor:account.id,action:'Security: Successful account sign-in',record_id:account.id,date:new Date().toISOString()}}]);
    return json({ok:true,mustChangePassword:!!account.mustChangePassword||!account.passwordChangedAt||Date.now()-Date.parse(account.passwordChangedAt)>=30*24*3600_000},200,cookieHeader(request,session));
