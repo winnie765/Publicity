@@ -26,6 +26,4 @@ export async function verifyAccountPassword(password:string,hash?:string){
  return timingSafeEqual(actual,Buffer.from(parts[5],'hex'))&&valid;
 }
 
-export const PASSWORD_MAX_AGE_MS=30*24*3600_000;
-/** Monthly expiry. Missing/invalid timestamp (existing accounts) counts as expired: forced change at next sign-in, clock starts then. */
-export function passwordExpired(changedAt:unknown,now=Date.now()){const t=typeof changedAt==='string'?Date.parse(changedAt):NaN;return !Number.isFinite(t)||now-t>=PASSWORD_MAX_AGE_MS;}
+export {PASSWORD_MAX_AGE_MS,passwordExpired} from './workspace-account-types';

@@ -1,8 +1,9 @@
 import type {WorkspaceAccount,StaffPermission} from './workspace-account-types';
 import {getStorage} from './storage';
+import {passwordExpired} from './workspace-account-types';
 
 export async function accountRequestAllowed(request:Request,account:WorkspaceAccount){
- const initialPath=new URL(request.url).pathname;if((account.mustChangePassword||!account.passwordChangedAt||Date.now()-Date.parse(account.passwordChangedAt)>=30*24*3600_000)&&!['/workspace/account','/api/account/password','/api/session'].includes(initialPath))return false;
+ const initialPath=new URL(request.url).pathname;if(passwordExpired(account.passwordChangedAt)&&!['/workspace/account','/api/account/password','/api/session'].includes(initialPath))return false;
  if(account.role==='administrator')return true;
  const has=(permission:StaffPermission)=>account.permissions.includes(permission);
  const path=new URL(request.url).pathname,write=!['GET','HEAD'].includes(request.method);
