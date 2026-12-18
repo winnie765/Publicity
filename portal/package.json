@@ -58,6 +58,7 @@
     "test:sidebar": "node scripts/test-sidebar-layout.mjs",
     "test:sidebar-browser": "node scripts/test-sidebar-browser.mjs",
     "test:password-policy": "node scripts/test-password-policy.mjs",
+    "test:login-lockout": "node scripts/test-login-lockout.mjs",
     "test:password-login": "node scripts/test-password-login.mjs",
     "test:password-login-browser": "node scripts/test-password-login-browser.mjs",
     "test:simple-add-post": "node scripts/test-simple-add-post.mjs",
