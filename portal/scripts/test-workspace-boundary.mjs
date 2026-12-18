@@ -53,7 +53,8 @@ await assert.rejects(()=>saveWorkspaceRecord(store,{kind:'home',action:'save',re
 await saveWorkspaceRecord(store,{kind:'publication',action:'save',record:{...story,published:true,featuredStory:false}});assert.equal((await publicPortalData(store)).stories[0].featuredStory,false);
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM records WHERE kind='public_content'").get().n,1,'Promotion reuses a publication linked to the existing post.');
 await saveWorkspaceRecord(store,{kind:'publication',action:'save',record:{...story,published:false}});assert.equal((await publicPortalData(store)).stories.length,0,'Unpublishing removes public visibility without deleting the source.');assert(sql.prepare("SELECT id FROM records WHERE id=?").get(post.id));
-for(const path of ['/stories','/stories/public-story','/programmes/glow','/programmes/seen','/activities','/partners','/what-were-doing'])assert.equal((await middleware(new NextRequest(origin+path))).status,200);
+for(const path of ['/stories','/programmes/glow','/programmes/seen','/activities','/partners','/what-were-doing'])assert.equal((await middleware(new NextRequest(origin+path))).status,200);
+assert.equal((await middleware(new NextRequest(origin+'/stories/public-story'))).status,404,'direct public story page removed');
 for(const path of ['/workspace/site-manager','/workspace/advisor','/workspace/dashboard-builder'])assert((await middleware(new NextRequest(origin+path))).headers.get('location').includes('/workspace/login'));
 const api=await load('app/api/workspace/route.ts');assert.equal((await api.GET(new Request(origin+'/api/workspace'))).status,401);assert.equal((await api.GET(new Request(origin+'/api/workspace',{headers}))).status,200);
 delete process.env.WORKSPACE_PASSWORD;assert(!await security.authenticated(new Request(origin+'/workspace',{headers})));assert.equal((await session.GET(new Request(origin+'/api/session'))).status,200);
